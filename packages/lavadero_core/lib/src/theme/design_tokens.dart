@@ -1,27 +1,28 @@
 import 'package:flutter/material.dart';
 
-/// Identidad "Aqua premium" compartida entre `mobile_app` y `admin_web`:
-/// azul océano profundo + turquesa brillante sobre superficies claras y
-/// aireadas (o grafito azulado en oscuro). Es el ÚNICO archivo del proyecto
+/// Identidad "Agua fresca" compartida entre `mobile_app` y `admin_web`:
+/// azul petróleo profundo + cian agua sobre papel cálido y aireado (o
+/// petróleo-grafito en oscuro). Transmite limpieza y confianza, sin el
+/// azul-violeta genérico. Es el ÚNICO archivo del proyecto
 /// donde se permite `Color(0x...)`; las pantallas leen el `ColorScheme` del
 /// tema o estos tokens con nombre.
 abstract final class LavaderoColors {
   // ── Marca ──────────────────────────────────────────────────────────────
-  static const Color ocean = Color(0xFF0B5CFF);
-  static const Color oceanBright = Color(0xFF5B8CFF);
-  static const Color oceanDeep = Color(0xFF07215C);
-  static const Color aqua = Color(0xFF13C8D6);
-  static const Color aquaBright = Color(0xFF5EE6EE);
+  static const Color ocean = Color(0xFF0C6E82);
+  static const Color oceanBright = Color(0xFF39A7BA);
+  static const Color oceanDeep = Color(0xFF063B47);
+  static const Color aqua = Color(0xFF17B6C6);
+  static const Color aquaBright = Color(0xFF5FE3EE);
 
   /// Aqua oscurecido para el extremo de los degradados que llevan texto o
   /// íconos blancos encima: 6:1 contra blanco (el `aqua` de marca da ~2:1 y
   /// no pasa WCAG AA).
-  static const Color aquaDeep = Color(0xFF0B6B8A);
+  static const Color aquaDeep = Color(0xFF0A6276);
 
   /// Texto secundario SÓLIDO sobre los degradados de marca (en vez de blanco
   /// translúcido, que sobre `ocean` cae por debajo de 4.5:1): ≥4.6:1 en todo
   /// el recorrido de [LavaderoGradients.deep]/[LavaderoGradients.brandStrong].
-  static const Color onBrandMuted = Color(0xFFEAF1FF);
+  static const Color onBrandMuted = Color(0xFFEAF4F0);
 
   /// Alias históricos (usados por pantallas existentes).
   static const Color primary = ocean;
@@ -29,48 +30,48 @@ abstract final class LavaderoColors {
   static const Color secondary = aqua;
 
   // ── Semánticos ─────────────────────────────────────────────────────────
-  static const Color success = Color(0xFF0FA97A);
-  static const Color warning = Color(0xFFE8900C);
-  static const Color error = Color(0xFFE5484D);
-  static const Color info = Color(0xFF3B82F6);
+  static const Color success = Color(0xFF0E9C72);
+  static const Color warning = Color(0xFFC97C17);
+  static const Color error = Color(0xFFD64550);
+  static const Color info = Color(0xFF2E7D9A);
 
   // ── Neutros claros ─────────────────────────────────────────────────────
-  static const Color canvas = Color(0xFFF4F7FB);
+  static const Color canvas = Color(0xFFF5F6F1);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFEDF2F8);
-  static const Color surfaceSunken = Color(0xFFE4EBF4);
-  static const Color line = Color(0xFFE2E8F1);
-  static const Color lineStrong = Color(0xFFC9D4E3);
-  static const Color ink = Color(0xFF0B1B32);
-  static const Color inkSecondary = Color(0xFF55657E);
-  static const Color inkTertiary = Color(0xFF8796AD);
-  static const Color oceanContainer = Color(0xFFE4EDFF);
-  static const Color onOceanContainer = Color(0xFF062A78);
-  static const Color aquaContainer = Color(0xFFDDF8FA);
-  static const Color onAquaContainer = Color(0xFF00525A);
-  static const Color errorContainer = Color(0xFFFDE8E8);
-  static const Color onErrorContainer = Color(0xFF8A1C20);
+  static const Color surfaceMuted = Color(0xFFECEFEA);
+  static const Color surfaceSunken = Color(0xFFE2E7E0);
+  static const Color line = Color(0xFFE3E7E0);
+  static const Color lineStrong = Color(0xFFC9D2CB);
+  static const Color ink = Color(0xFF122530);
+  static const Color inkSecondary = Color(0xFF495B63);
+  static const Color inkTertiary = Color(0xFF7C8C92);
+  static const Color oceanContainer = Color(0xFFD7EEF2);
+  static const Color onOceanContainer = Color(0xFF064251);
+  static const Color aquaContainer = Color(0xFFD4F2F5);
+  static const Color onAquaContainer = Color(0xFF064A55);
+  static const Color errorContainer = Color(0xFFFBE6E7);
+  static const Color onErrorContainer = Color(0xFF7E1C22);
 
   // ── Neutros oscuros ────────────────────────────────────────────────────
-  static const Color canvasDark = Color(0xFF060D19);
-  static const Color surfaceDark = Color(0xFF0D1727);
-  static const Color surfaceMutedDark = Color(0xFF132136);
-  static const Color surfaceSunkenDark = Color(0xFF1A2A42);
-  static const Color lineDark = Color(0xFF1D2C44);
-  static const Color lineStrongDark = Color(0xFF2B3D59);
-  static const Color inkDark = Color(0xFFE9F0FA);
-  static const Color inkSecondaryDark = Color(0xFF9AABC3);
-  static const Color inkTertiaryDark = Color(0xFF6B7C96);
-  static const Color oceanContainerDark = Color(0xFF0F2A63);
-  static const Color onOceanContainerDark = Color(0xFFD6E3FF);
-  static const Color aquaContainerDark = Color(0xFF053C44);
-  static const Color onAquaContainerDark = Color(0xFFB8F3F7);
-  static const Color errorContainerDark = Color(0xFF4A1416);
-  static const Color onErrorContainerDark = Color(0xFFFFD9D9);
+  static const Color canvasDark = Color(0xFF07141A);
+  static const Color surfaceDark = Color(0xFF0C1C24);
+  static const Color surfaceMutedDark = Color(0xFF122730);
+  static const Color surfaceSunkenDark = Color(0xFF18323D);
+  static const Color lineDark = Color(0xFF1C333D);
+  static const Color lineStrongDark = Color(0xFF2A4651);
+  static const Color inkDark = Color(0xFFE8F1F0);
+  static const Color inkSecondaryDark = Color(0xFF9DB2B5);
+  static const Color inkTertiaryDark = Color(0xFF6E868C);
+  static const Color oceanContainerDark = Color(0xFF0A3B47);
+  static const Color onOceanContainerDark = Color(0xFFCFEAEF);
+  static const Color aquaContainerDark = Color(0xFF06333B);
+  static const Color onAquaContainerDark = Color(0xFFB6F0F5);
+  static const Color errorContainerDark = Color(0xFF431417);
+  static const Color onErrorContainerDark = Color(0xFFFFD9DB);
 
   // ── Utilitarios ────────────────────────────────────────────────────────
   static const Color white = Color(0xFFFFFFFF);
-  static const Color shadow = Color(0xFF0B1B32);
+  static const Color shadow = Color(0xFF0E2129);
   static const Color shadowDark = Color(0xFF000000);
   static const Color transparent = Color(0x00000000);
 }
