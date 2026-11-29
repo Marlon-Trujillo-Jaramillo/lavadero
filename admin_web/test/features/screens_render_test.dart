@@ -63,7 +63,12 @@ void main() {
     moneda: 'COP',
     activo: false,
   );
-  Reserva reserva(String id, int hora, ReservaEstado estado) => Reserva(
+  Reserva reserva(
+    String id,
+    int hora,
+    ReservaEstado estado, {
+    String? telefono,
+  }) => Reserva(
     id: id,
     sucursalId: 'b1',
     servicioId: 's1',
@@ -74,6 +79,8 @@ void main() {
     precio: 45000,
     moneda: 'COP',
     estado: estado,
+    clienteNombre: 'Ana Pérez',
+    clienteTelefono: telefono,
   );
   const planes = [
     SubscriptionPlan(
@@ -214,7 +221,7 @@ void main() {
       (_) async => [
         reserva('r1', 9, ReservaEstado.completada),
         reserva('r2', 9, ReservaEstado.enProgreso),
-        reserva('r3', 11, ReservaEstado.pendiente),
+        reserva('r3', 11, ReservaEstado.pendiente, telefono: '3001234567'),
         reserva('r4', 15, ReservaEstado.cancelada),
       ],
     );
@@ -459,6 +466,15 @@ void main() {
     await tester.pumpAndSettle();
     verifyNever(() => scheduling.cancelar(any()));
   });
+
+  testWidgets(
+    'agenda: "Avisar por WhatsApp" solo en reservas con teléfono válido',
+    (tester) async {
+      await pintar(tester, const AgendaScreen(), tamanios['escritorio']!);
+      // Solo r3 tiene teléfono; las otras tres reservas no muestran la acción.
+      expect(find.byTooltip('Avisar por WhatsApp'), findsOneWidget);
+    },
+  );
 
   testWidgets('suscripción: "Pagar con Wompi" inicia el pago del plan', (
     tester,

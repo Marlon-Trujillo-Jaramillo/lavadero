@@ -18,6 +18,8 @@ class Reserva {
     this.vehiculoPlaca,
     this.promocionId,
     this.precioLista,
+    this.clienteNombre,
+    this.clienteTelefono,
   });
 
   factory Reserva.fromJson(Map<String, dynamic> json) => Reserva(
@@ -35,6 +37,8 @@ class Reserva {
     vehiculoPlaca: json['vehiculoPlaca'] as String?,
     promocionId: json['promocionId'] as String?,
     precioLista: (json['precioLista'] as num?)?.toDouble(),
+    clienteNombre: json['clienteNombre'] as String?,
+    clienteTelefono: json['clienteTelefono'] as String?,
   );
 
   final String id;
@@ -57,6 +61,11 @@ class Reserva {
   final String? promocionId;
   final double? precioLista;
 
+  /// Contacto del cliente para los avisos por WhatsApp (spec 015). Opcionales: el backend aún no
+  /// los expone (ver PR de la fase 1), así que pueden venir ausentes.
+  final String? clienteNombre;
+  final String? clienteTelefono;
+
   /// Lo que se ahorró el cliente, o 0 si no hubo promoción.
   double get descuento => precioLista == null ? 0 : precioLista! - precio;
 
@@ -77,7 +86,9 @@ class Reserva {
           other.vehiculoId == vehiculoId &&
           other.vehiculoPlaca == vehiculoPlaca &&
           other.promocionId == promocionId &&
-          other.precioLista == precioLista;
+          other.precioLista == precioLista &&
+          other.clienteNombre == clienteNombre &&
+          other.clienteTelefono == clienteTelefono;
 
   @override
   int get hashCode => Object.hash(
@@ -95,6 +106,8 @@ class Reserva {
     vehiculoPlaca,
     promocionId,
     precioLista,
+    clienteNombre,
+    clienteTelefono,
   );
 
   @override

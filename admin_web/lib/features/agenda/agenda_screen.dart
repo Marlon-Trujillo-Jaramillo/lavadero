@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../app/di/providers.dart';
 import '../shared/widgets/admin_page.dart';
 import 'application/agenda_controller.dart';
 
@@ -126,6 +127,10 @@ class _Cuerpo extends StatelessWidget {
                         reserva: reserva,
                         nombreServicio:
                             state.servicios[reserva.servicioId]?.nombre,
+                        nombreSucursal: state.sucursales
+                            .where((s) => s.id == reserva.sucursalId)
+                            .firstOrNull
+                            ?.nombre,
                         cambiandoEstado: state.cambiandoEstadoId == reserva.id,
                         accionesHabilitadas: !hayAccionEnCurso,
                         controller: controller,
@@ -445,10 +450,11 @@ class _EncabezadoHora extends StatelessWidget {
   }
 }
 
-class _ReservaFila extends StatelessWidget {
+class _ReservaFila extends ConsumerWidget {
   const _ReservaFila({
     required this.reserva,
     required this.nombreServicio,
+    required this.nombreSucursal,
     required this.cambiandoEstado,
     required this.accionesHabilitadas,
     required this.controller,
@@ -456,6 +462,7 @@ class _ReservaFila extends StatelessWidget {
 
   final Reserva reserva;
   final String? nombreServicio;
+  final String? nombreSucursal;
   final bool cambiandoEstado;
   final bool accionesHabilitadas;
   final AgendaController controller;
@@ -478,8 +485,23 @@ class _ReservaFila extends StatelessWidget {
     if (confirmado) await controller.cancelar(reserva.id);
   }
 
+  /// Abre WhatsApp con el aviso ya escrito (spec 015, fase 1). `null` si no hay teléfono válido.
+  Uri? get _enlaceWhatsapp => AvisosWhatsapp.enlace(
+    reserva,
+    sucursal: nombreSucursal ?? 'el lavadero',
+    servicio: nombreServicio,
+  );
+
+  Future<void> _avisar(WidgetRef ref, Uri enlace) async {
+    try {
+      await ref.read(abrirUrlExternaProvider)(enlace);
+    } on Object {
+      // Sin navegador/handler disponible no hay nada útil que hacer desde la agenda.
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final color = reserva.estado.colorDe(context);
@@ -554,6 +576,12 @@ class _ReservaFila extends StatelessWidget {
       children: [
         ReservaEstadoBadge(estado: reserva.estado),
         ..._acciones(context),
+        if (_enlaceWhatsapp case final enlace?)
+          IconButton(
+            tooltip: 'Avisar por WhatsApp',
+            icon: const Icon(Icons.chat_outlined),
+            onPressed: () => _avisar(ref, enlace),
+          ),
       ],
     );
 
