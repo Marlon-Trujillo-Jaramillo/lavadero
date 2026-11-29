@@ -1,0 +1,146 @@
+package com.lavadero.bootstrap.demo;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.UUID;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+// Contra Postgres real y conectado como el rol de la app (sujeto a RLS): el refresco crea el
+// tenant del demo si falta, escribe todo, es idempotente, regenera cuando envejece y no toca a
+// otros tenants.
+@Testcontainers
+class RefrescoDatosDemoIntegrationTest {
+
+  @Container
+  static final PostgreSQLContainer<?> POSTGRES =
+      new PostgreSQLContainer<>("postgres:16-alpine").withDatabaseName("lavadero_test");
+
+  private static JdbcTemplate app;
+  private static DataSourceTransactionManager transacciones;
+  private static final UUID PLAN = UUID.fromString("00000000-0000-0000-0000-000000000001");
+
+  @BeforeAll
+  static void migrar() {
+    Flyway.configure()
+        .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
+        .locations("classpath:db/migration")
+        .load()
+        .migrate();
+    var dataSource =
+        new DriverManagerDataSource(POSTGRES.getJdbcUrl(), "lavadero_app", "lavadero_app");
+    app = new JdbcTemplate(dataSource);
+    transacciones = new DataSourceTransactionManager(dataSource);
+  }
+
+  private static RefrescoDatosDemo refresco(Instant ahora) {
+    Clock reloj = Clock.fixed(ahora, ZoneOffset.UTC);
+    return new RefrescoDatosDemo(
+        app,
+        transacciones,
+        new BCryptPasswordEncoder(4),
+        reloj,
+        new GeneradorDatosDemo(reloj),
+        new EscritorDatosDemo(app),
+        "demo",
+        "demo@lavadero.app",
+        "ClaveDeLaPrueba1",
+        6);
+  }
+
+  private static Instant bogota(int dia, int hora) {
+    return LocalDateTime.of(2026, 12, dia, hora, 20).toInstant(ZoneOffset.ofHours(-5));
+  }
+
+  private static <T> T comoTenant(UUID tenantId, java.util.function.Supplier<T> accion) {
+    return new TransactionTemplate(transacciones)
+        .execute(
+            status -> {
+              app.queryForObject(
+                  "select set_config('app.current_tenant_id', ?, true)",
+                  String.class,
+                  tenantId.toString());
+              return accion.get();
+            });
+  }
+
+  private static long contar(UUID tenantId, String tabla) {
+    return comoTenant(
+        tenantId, () -> app.queryForObject("select count(*) from " + tabla, Long.class));
+  }
+
+  private static UUID tenantDemo() {
+    return app.queryForObject("select id from tenant where slug = 'demo'", UUID.class);
+  }
+
+  @Test
+  void creaElTenantEscribeTodoYEsIdempotenteHastaQueEnvejece() {
+    assertThat(refresco(bogota(2, 10)).refrescarSiHaceFalta()).isTrue();
+    UUID demo = tenantDemo();
+
+    assertThat(contar(demo, "reserva")).isGreaterThan(300);
+    assertThat(contar(demo, "servicio")).isEqualTo(9);
+    assertThat(contar(demo, "insumo")).isEqualTo(8);
+    assertThat(contar(demo, "gasto")).isGreaterThan(10);
+    assertThat(contar(demo, "vehiculo")).isGreaterThanOrEqualTo(107);
+    assertThat(contar(demo, "usuario")).isEqualTo(107 + 2); // clientes + admin + empleado
+    long completadasFuturas =
+        comoTenant(
+            demo,
+            () ->
+                app.queryForObject(
+                    "select count(*) from reserva where estado = 'COMPLETADA'"
+                        + " and fecha_hora_inicio > ?",
+                    Long.class,
+                    java.sql.Timestamp.from(bogota(2, 10))));
+    assertThat(completadasFuturas).isZero();
+
+    // Misma hora: no regenera. Misma jornada pero mas de 6 h despues: si. Otro dia: si.
+    long antes = contar(demo, "reserva");
+    assertThat(refresco(bogota(2, 11)).refrescarSiHaceFalta()).isFalse();
+    assertThat(contar(demo, "reserva")).isEqualTo(antes);
+    assertThat(refresco(bogota(2, 10).plus(Duration.ofHours(7))).refrescarSiHaceFalta()).isTrue();
+    assertThat(refresco(bogota(3, 10)).refrescarSiHaceFalta()).isTrue();
+    assertThat(contar(demo, "usuario")).isEqualTo(107 + 2);
+    assertThat(tenantDemo()).isEqualTo(demo);
+  }
+
+  @Test
+  void noTocaLosDatosDeOtrosTenants() {
+    UUID otro = UUID.randomUUID();
+    app.update(
+        "insert into tenant (id, nombre, nit, slug, estado, subscription_plan_id, fecha_creacion)"
+            + " values (?, 'Otro Lavadero', 'NIT-OTRO', 'otro-lavadero', 'ACTIVO', ?, now())",
+        otro,
+        PLAN);
+    comoTenant(
+        otro,
+        () ->
+            app.update(
+                "insert into servicio (id, tenant_id, nombre, duracion_estimada_minutos, precio,"
+                    + " moneda, activo) values (?, ?, 'Servicio ajeno', 30, 10000, 'COP', true)",
+                UUID.randomUUID(),
+                otro));
+
+    refresco(bogota(2, 10)).refrescarSiHaceFalta();
+    refresco(bogota(3, 10)).refrescarSiHaceFalta();
+
+    assertThat(contar(otro, "servicio")).isEqualTo(1);
+    assertThat(contar(otro, "reserva")).isZero();
+    assertThat(contar(tenantDemo(), "servicio")).isEqualTo(9);
+  }
+}
