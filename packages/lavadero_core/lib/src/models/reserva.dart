@@ -61,8 +61,8 @@ class Reserva {
   final String? promocionId;
   final double? precioLista;
 
-  /// Contacto del cliente para los avisos por WhatsApp (spec 015). Opcionales: el backend aún no
-  /// los expone (ver PR de la fase 1), así que pueden venir ausentes.
+  /// Contacto del cliente para los avisos por WhatsApp (spec 015). Solo la agenda del staff los
+  /// trae, y [clienteTelefono] únicamente si el cliente aceptó recibir avisos; si no, es `null`.
   final String? clienteNombre;
   final String? clienteTelefono;
 

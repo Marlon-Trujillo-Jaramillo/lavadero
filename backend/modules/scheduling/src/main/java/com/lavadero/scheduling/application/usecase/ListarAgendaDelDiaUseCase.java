@@ -2,30 +2,47 @@ package com.lavadero.scheduling.application.usecase;
 
 import com.lavadero.scheduling.application.command.AgendaDiaQuery;
 import com.lavadero.scheduling.application.dto.ReservaDto;
+import com.lavadero.scheduling.domain.model.ContactoAvisos;
+import com.lavadero.scheduling.domain.model.Reserva;
+import com.lavadero.scheduling.domain.repository.ContactoClienteRepository;
 import com.lavadero.scheduling.domain.repository.ReservaRepository;
 import com.lavadero.shared.application.UseCase;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Agenda de una sucursal para un rango de tiempo (típicamente un día) — vista de empleado. */
+/**
+ * Agenda de una sucursal para un rango de tiempo (típicamente un día) — vista de empleado. Cada
+ * reserva trae el nombre del cliente y, solo si aceptó avisos por WhatsApp, su celular (spec 015).
+ */
 @Service
 public class ListarAgendaDelDiaUseCase implements UseCase<AgendaDiaQuery, List<ReservaDto>> {
 
   private final ReservaRepository reservaRepository;
+  private final ContactoClienteRepository contactoClienteRepository;
 
-  public ListarAgendaDelDiaUseCase(ReservaRepository reservaRepository) {
+  public ListarAgendaDelDiaUseCase(
+      ReservaRepository reservaRepository, ContactoClienteRepository contactoClienteRepository) {
     this.reservaRepository = reservaRepository;
+    this.contactoClienteRepository = contactoClienteRepository;
   }
 
   @Override
   @Transactional(readOnly = true)
   public List<ReservaDto> execute(AgendaDiaQuery input) {
     input.alcance().verificar(input.sucursalId());
-    return reservaRepository
-        .findPorSucursalYRango(input.sucursalId(), input.desde(), input.hasta())
-        .stream()
-        .map(ReservaMapper::toDto)
-        .toList();
+    List<Reserva> reservas =
+        reservaRepository.findPorSucursalYRango(input.sucursalId(), input.desde(), input.hasta());
+    List<UUID> clientes = reservas.stream().map(Reserva::getClienteId).distinct().toList();
+    Map<UUID, ContactoAvisos> contactos = contactoClienteRepository.contactosParaAvisos(clientes);
+    return reservas.stream().map(reserva -> conContacto(reserva, contactos)).toList();
+  }
+
+  private static ReservaDto conContacto(Reserva reserva, Map<UUID, ContactoAvisos> contactos) {
+    ReservaDto dto = ReservaMapper.toDto(reserva);
+    ContactoAvisos contacto = contactos.get(reserva.getClienteId());
+    return contacto == null ? dto : dto.conContacto(contacto.nombre(), contacto.telefono());
   }
 }

@@ -1,6 +1,7 @@
 package com.lavadero.identity.infrastructure.persistence;
 
 import com.lavadero.identity.domain.model.Rol;
+import com.lavadero.identity.domain.model.TelefonoCelular;
 import com.lavadero.identity.domain.model.Usuario;
 import com.lavadero.identity.domain.model.UsuarioEstado;
 import com.lavadero.identity.domain.repository.UsuarioRepository;
@@ -62,7 +63,10 @@ class UsuarioRepositoryAdapter implements UsuarioRepository {
             usuario.getRoles(),
             usuario.isMfaEnabled(),
             usuario.getEstado().name(),
-            usuario.getSucursalId().orElse(null));
+            usuario.getSucursalId().orElse(null),
+            usuario.getTelefono().map(TelefonoCelular::valor).orElse(null),
+            usuario.isAceptaWhatsapp(),
+            usuario.getAceptaWhatsappEn().orElse(null));
     jpaRepository.save(entity);
     return usuario;
   }
@@ -77,6 +81,9 @@ class UsuarioRepositoryAdapter implements UsuarioRepository {
         entity.getRoles(),
         entity.isMfaEnabled(),
         UsuarioEstado.valueOf(entity.getEstado()),
-        entity.getSucursalId());
+        entity.getSucursalId(),
+        entity.getTelefono() == null ? null : new TelefonoCelular(entity.getTelefono()),
+        entity.isAceptaWhatsapp(),
+        entity.getAceptaWhatsappEn());
   }
 }

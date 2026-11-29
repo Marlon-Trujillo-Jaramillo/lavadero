@@ -18,4 +18,31 @@ public record ReservaDto(
     UUID vehiculoId,
     String vehiculoPlaca,
     UUID promocionId,
-    BigDecimal precioLista) {}
+    BigDecimal precioLista,
+    String clienteNombre,
+    String clienteTelefono) {
+
+  /**
+   * Copia con el contacto del cliente para los avisos por WhatsApp (solo la agenda del staff lo
+   * llena; en el resto de endpoints ambos campos son {@code null}).
+   */
+  public ReservaDto conContacto(String nombre, String telefono) {
+    return new ReservaDto(
+        id,
+        sucursalId,
+        servicioId,
+        clienteId,
+        fechaHoraInicio,
+        fechaHoraFin,
+        duracionEstimadaMinutos,
+        precio,
+        moneda,
+        estado,
+        vehiculoId,
+        vehiculoPlaca,
+        promocionId,
+        precioLista,
+        nombre,
+        telefono);
+  }
+}

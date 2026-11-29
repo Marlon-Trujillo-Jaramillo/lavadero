@@ -19,7 +19,9 @@ public record ReservaResponse(
     UUID vehiculoId,
     String vehiculoPlaca,
     UUID promocionId,
-    BigDecimal precioLista) {
+    BigDecimal precioLista,
+    String clienteNombre,
+    String clienteTelefono) {
 
   public static ReservaResponse from(ReservaDto dto) {
     return new ReservaResponse(
@@ -36,6 +38,8 @@ public record ReservaResponse(
         dto.vehiculoId(),
         dto.vehiculoPlaca(),
         dto.promocionId(),
-        dto.precioLista());
+        dto.precioLista(),
+        dto.clienteNombre(),
+        dto.clienteTelefono());
   }
 }

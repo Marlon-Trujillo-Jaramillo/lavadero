@@ -1,6 +1,7 @@
 package com.lavadero.identity.domain.model;
 
 import com.lavadero.shared.domain.AggregateRoot;
+import java.time.Instant;
 import java.util.EnumSet;
 import java.util.Objects;
 import java.util.Optional;
@@ -22,7 +23,11 @@ public class Usuario extends AggregateRoot<UUID> {
   private boolean mfaEnabled;
   private UsuarioEstado estado;
   private UUID sucursalId;
+  private TelefonoCelular telefono;
+  private boolean aceptaWhatsapp;
+  private Instant aceptaWhatsappEn;
 
+  /** Usuario sin celular ni consentimiento de WhatsApp (el caso de todo el que no es cliente). */
   public Usuario(
       UUID id,
       UUID tenantId,
@@ -33,6 +38,34 @@ public class Usuario extends AggregateRoot<UUID> {
       boolean mfaEnabled,
       UsuarioEstado estado,
       UUID sucursalId) {
+    this(
+        id,
+        tenantId,
+        email,
+        nombre,
+        passwordHash,
+        roles,
+        mfaEnabled,
+        estado,
+        sucursalId,
+        null,
+        false,
+        null);
+  }
+
+  public Usuario(
+      UUID id,
+      UUID tenantId,
+      String email,
+      String nombre,
+      String passwordHash,
+      Set<Rol> roles,
+      boolean mfaEnabled,
+      UsuarioEstado estado,
+      UUID sucursalId,
+      TelefonoCelular telefono,
+      boolean aceptaWhatsapp,
+      Instant aceptaWhatsappEn) {
     super(id);
     this.email = requireEmail(email);
     this.nombre = nombre;
@@ -41,6 +74,9 @@ public class Usuario extends AggregateRoot<UUID> {
     this.mfaEnabled = mfaEnabled;
     this.estado = Objects.requireNonNull(estado);
     this.sucursalId = sucursalId;
+    this.telefono = telefono;
+    this.aceptaWhatsapp = aceptaWhatsapp;
+    this.aceptaWhatsappEn = aceptaWhatsappEn;
 
     boolean esSuperAdmin = this.roles.contains(Rol.SUPER_ADMIN);
     if (esSuperAdmin && tenantId != null) {
@@ -122,6 +158,43 @@ public class Usuario extends AggregateRoot<UUID> {
 
   public void bloquear() {
     this.estado = UsuarioEstado.BLOQUEADO;
+  }
+
+  /**
+   * Actualiza el celular y el consentimiento para avisos por WhatsApp (spec 015). Un celular vacío
+   * lo borra. Aceptar exige un celular válido. La fecha del consentimiento se sella al aceptar, o
+   * al cambiar de número estando aceptado (el consentimiento era para el número anterior); se
+   * conserva si nada de eso cambia y se limpia al retirarlo. El celular se conserva al retirar el
+   * consentimiento: es un dato de contacto del cliente, no de los avisos.
+   */
+  public void actualizarContacto(String telefonoCrudo, boolean aceptaWhatsapp, Instant ahora) {
+    Objects.requireNonNull(ahora);
+    TelefonoCelular nuevo =
+        telefonoCrudo == null || telefonoCrudo.isBlank() ? null : TelefonoCelular.de(telefonoCrudo);
+    if (aceptaWhatsapp && nuevo == null) {
+      throw new IllegalArgumentException(
+          "Indica tu celular para recibir avisos de tu reserva por WhatsApp");
+    }
+    boolean yaAceptadoConEsteNumero = this.aceptaWhatsapp && Objects.equals(this.telefono, nuevo);
+    if (!aceptaWhatsapp) {
+      this.aceptaWhatsappEn = null;
+    } else if (!yaAceptadoConEsteNumero) {
+      this.aceptaWhatsappEn = ahora;
+    }
+    this.telefono = nuevo;
+    this.aceptaWhatsapp = aceptaWhatsapp;
+  }
+
+  public Optional<TelefonoCelular> getTelefono() {
+    return Optional.ofNullable(telefono);
+  }
+
+  public boolean isAceptaWhatsapp() {
+    return aceptaWhatsapp;
+  }
+
+  public Optional<Instant> getAceptaWhatsappEn() {
+    return Optional.ofNullable(aceptaWhatsappEn);
   }
 
   public Optional<UUID> getTenantId() {

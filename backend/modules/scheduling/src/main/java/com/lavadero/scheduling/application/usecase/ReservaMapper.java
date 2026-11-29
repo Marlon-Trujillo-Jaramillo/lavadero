@@ -27,6 +27,8 @@ final class ReservaMapper {
         reserva.getVehiculo().map(VehiculoReservado::vehiculoId).orElse(null),
         reserva.getVehiculo().map(v -> v.placa().valor()).orElse(null),
         reserva.getPromocion().map(PromocionAplicada::promocionId).orElse(null),
-        reserva.getPromocion().map(p -> p.precioLista().monto()).orElse(null));
+        reserva.getPromocion().map(p -> p.precioLista().monto()).orElse(null),
+        null,
+        null);
   }
 }
