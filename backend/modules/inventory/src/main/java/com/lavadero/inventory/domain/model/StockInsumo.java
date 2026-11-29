@@ -10,9 +10,9 @@ import java.util.UUID;
 public record StockInsumo(UUID insumoId, UUID sucursalId, BigDecimal cantidad, BigDecimal minimo) {
 
   /**
-   * Hay que reponer si está en o bajo su mínimo (cuando hay un mínimo definido, mayor que cero) o si
-   * la existencia es negativa: aunque no tenga mínimo, un negativo significa que se gastó más de lo
-   * registrado y hay que contar la bodega.
+   * Hay que reponer si está en o bajo su mínimo (cuando hay un mínimo definido, mayor que cero) o
+   * si la existencia es negativa: aunque no tenga mínimo, un negativo significa que se gastó más de
+   * lo registrado y hay que contar la bodega.
    */
   public boolean bajoMinimo() {
     if (cantidad.signum() < 0) {
