@@ -1,0 +1,16 @@
+# Perfil del despliegue de demostración (Render). Se activa con SPRING_PROFILES_ACTIVE=demo
+# (ver render.yaml). Sin este perfil NADA del paquete com.lavadero.bootstrap.demo existe.
+lavadero:
+  demo:
+    # Segundo seguro además del perfil: sin esta bandera en true el refresco no se crea.
+    refresco-habilitado: true
+    # Tenant que se siembra y se regenera (el login del demo usa este slug).
+    slug: demo
+    admin-email: demo@lavadero.app
+    # Solo se usa si hay que CREAR el admin (base vacía). Es la misma clave pública que ya
+    # muestra la pantalla de login del demo; puede cambiarse con LAVADERO_DEMO_ADMIN_PASSWORD.
+    admin-password: ${LAVADERO_DEMO_ADMIN_PASSWORD:LavaderoDemo2026}
+    # Se regenera si los datos son de otro día (Bogotá) o tienen más de estas horas.
+    max-edad-horas: 6
+    # Cada cuánto se revisa si hay que regenerar (duración ISO-8601).
+    revision: PT30M

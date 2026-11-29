@@ -18,6 +18,11 @@ services:
     envVars:
       - key: SERVER_PORT
         value: "10000"
+      # Perfil de demo: activa application-demo.yml y el refresco automático de los datos del
+      # tenant `demo` (ver docs/demo.md). Sin esta variable el servicio corre como siempre pero
+      # los datos del demo no se regeneran.
+      - key: SPRING_PROFILES_ACTIVE
+        value: demo
       - key: JAVA_TOOL_OPTIONS
         value: "-XX:MaxRAMPercentage=70"
       - key: LAVADERO_MENSAJERIA_TRANSPORTE
