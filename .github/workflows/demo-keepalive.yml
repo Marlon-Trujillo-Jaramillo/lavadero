@@ -1,0 +1,21 @@
+# Mantiene despierto el backend del demo público (Render, plan gratuito), que
+# se duerme tras ~15 min sin tráfico y tarda 30-60 s en volver: así el primer
+# visitante del demo no espera. Solo hace una petición GET a /actuator/health.
+name: demo-keepalive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping al backend del demo
+        run: |
+          curl --silent --show-error --fail --max-time 120 \
+            https://lavadero-demo-api.onrender.com/actuator/health
