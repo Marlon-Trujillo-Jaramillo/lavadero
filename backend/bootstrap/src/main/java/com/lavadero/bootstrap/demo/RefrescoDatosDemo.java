@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -189,12 +190,12 @@ public class RefrescoDatosDemo implements ApplicationRunner {
           jdbc.queryForObject(
               "select capacidad_simultanea from sucursal where id = ?", Integer.class, sucursalId);
     }
-    asegurarUsuario(tenantId, correoAdmin, "Administrador Demo", "ADMIN_TENANT", null);
+    asegurarUsuario(tenantId, correoAdmin, "Administrador Demo", "ADMIN_TENANT", null, true);
     UUID empleadoId = primerEmpleado(tenantId);
     if (empleadoId == null) {
       empleadoId =
           asegurarUsuario(
-              tenantId, "empleado@lavadero.app", "Empleado Demo", "EMPLEADO", sucursalId);
+              tenantId, "empleado@lavadero.app", "Empleado Demo", "EMPLEADO", sucursalId, false);
     }
     return new ContextoDemo(tenantId, sucursalId, Math.max(1, capacidad), empleadoId, MONEDA);
   }
@@ -209,8 +210,16 @@ public class RefrescoDatosDemo implements ApplicationRunner {
     return ids.isEmpty() ? null : ids.get(0);
   }
 
+  // Con restablecerClave, un usuario que ya existe vuelve a la clave publica del demo y a ACTIVO si
+  // alguien la cambio o lo bloqueo: la pantalla de login del demo muestra esa clave, asi que el
+  // demo debe poder entrar siempre.
   private UUID asegurarUsuario(
-      UUID tenantId, String correo, String nombre, String rol, UUID sucursalId) {
+      UUID tenantId,
+      String correo,
+      String nombre,
+      String rol,
+      UUID sucursalId,
+      boolean restablecerClave) {
     List<UUID> ids =
         jdbc.queryForList(
             "select id from usuario where tenant_id = ? and email = ?",
@@ -218,7 +227,11 @@ public class RefrescoDatosDemo implements ApplicationRunner {
             tenantId,
             correo);
     if (!ids.isEmpty()) {
-      return ids.get(0);
+      UUID existente = ids.get(0);
+      if (restablecerClave && !claveAdmin.isBlank()) {
+        restablecerSiHaceFalta(existente);
+      }
+      return existente;
     }
     if (claveAdmin.isBlank()) {
       throw new IllegalStateException(
@@ -238,5 +251,20 @@ public class RefrescoDatosDemo implements ApplicationRunner {
         sucursalId);
     jdbc.update("insert into usuario_rol (usuario_id, rol) values (?, ?)", id, rol);
     return id;
+  }
+
+  private void restablecerSiHaceFalta(UUID usuarioId) {
+    Map<String, Object> fila =
+        jdbc.queryForMap("select password_hash, estado from usuario where id = ?", usuarioId);
+    String hash = (String) fila.get("password_hash");
+    boolean claveOk = hash != null && codificador.matches(claveAdmin, hash);
+    if (claveOk && "ACTIVO".equals(fila.get("estado"))) {
+      return;
+    }
+    jdbc.update(
+        "update usuario set password_hash = ?, estado = 'ACTIVO' where id = ?",
+        codificador.encode(claveAdmin),
+        usuarioId);
+    LOG.info("Usuario admin del demo restablecido a la clave publica y estado ACTIVO");
   }
 }

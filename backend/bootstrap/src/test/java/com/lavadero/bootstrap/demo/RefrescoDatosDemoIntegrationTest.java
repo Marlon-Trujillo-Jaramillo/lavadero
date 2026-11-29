@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
@@ -142,5 +143,31 @@ class RefrescoDatosDemoIntegrationTest {
     assertThat(contar(otro, "servicio")).isEqualTo(1);
     assertThat(contar(otro, "reserva")).isZero();
     assertThat(contar(tenantDemo(), "servicio")).isEqualTo(9);
+  }
+
+  @Test
+  void restableceLaClavePublicaDelAdminSiAlguienLaCambio() {
+    refresco(bogota(4, 10)).refrescarSiHaceFalta();
+    UUID demo = tenantDemo();
+    BCryptPasswordEncoder bcrypt = new BCryptPasswordEncoder(4);
+    comoTenant(
+        demo,
+        () ->
+            app.update(
+                "update usuario set password_hash = ?, estado = 'INACTIVO'"
+                    + " where email = 'demo@lavadero.app'",
+                bcrypt.encode("OtraClaveCualquiera")));
+
+    // Aunque los datos sigan frescos (misma hora), el admin vuelve a la clave publica.
+    refresco(bogota(4, 11)).refrescarSiHaceFalta();
+
+    Map<String, Object> admin =
+        comoTenant(
+            demo,
+            () ->
+                app.queryForMap(
+                    "select password_hash, estado from usuario where email = 'demo@lavadero.app'"));
+    assertThat(bcrypt.matches("ClaveDeLaPrueba1", (String) admin.get("password_hash"))).isTrue();
+    assertThat(admin.get("estado")).isEqualTo("ACTIVO");
   }
 }
