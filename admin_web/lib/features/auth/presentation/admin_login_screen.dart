@@ -37,6 +37,15 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
+  /// El servidor de demostración (plan gratuito) se duerme tras un rato sin
+  /// uso y tarda hasta ~90 s en despertar, más que el timeout del cliente
+  /// (15 s). En modo demo, si el login falla por red, se reintenta hasta
+  /// [_demoWakeUpLimit] mostrando un aviso: cada intento ya está despertando
+  /// el servidor. (Un ping a /actuator/health no sirve: el navegador lo corta
+  /// por CORS antes de que llegue la respuesta.)
+  static const _demoWakeUpLimit = Duration(seconds: 120);
+  bool _wakingUp = false;
+
   @override
   void initState() {
     super.initState();
@@ -62,20 +71,39 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
       _errorMessage = null;
     });
     final tenantSlug = _tenantSlugController.text.trim();
+    final started = DateTime.now();
     try {
       ref.read(selectedTenantSlugProvider.notifier).state = tenantSlug;
-      await ref
-          .read(adminAuthControllerProvider.notifier)
-          .login(
-            tenantSlug: tenantSlug,
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          );
+      while (true) {
+        try {
+          await ref
+              .read(adminAuthControllerProvider.notifier)
+              .login(
+                tenantSlug: tenantSlug,
+                email: _emailController.text.trim(),
+                password: _passwordController.text,
+              );
+          break;
+        } on ApiException catch (e) {
+          final keepWaiting =
+              _demoMode &&
+              e.isNetworkError &&
+              DateTime.now().difference(started) < _demoWakeUpLimit;
+          if (!keepWaiting) rethrow;
+          if (mounted && !_wakingUp) setState(() => _wakingUp = true);
+          await Future<void>.delayed(const Duration(seconds: 3));
+        }
+      }
       // La navegación post-login la resuelve el redirect guard del router.
     } on ApiException catch (e) {
       setState(() => _errorMessage = e.message);
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _wakingUp = false;
+        });
+      }
     }
   }
 
@@ -140,6 +168,16 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                 onPressed: _submit,
                 child: const Text('Ingresar'),
               ),
+              if (_wakingUp) ...[
+                const SizedBox(height: LavaderoSpacing.sm),
+                Text(
+                  'Despertando el servidor de demostración… '
+                  'la primera vez puede tardar hasta un minuto.',
+                  key: const Key('demo-waking-up'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               if (!_demoMode) ...[
                 const SizedBox(height: LavaderoSpacing.sm),
                 TextButton(

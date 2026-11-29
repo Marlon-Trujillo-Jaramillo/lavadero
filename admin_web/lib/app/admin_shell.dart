@@ -41,7 +41,6 @@ class _AdminShellState extends ConsumerState<AdminShell> {
     reiniciarEstadoDeSesion(ProviderScope.containerOf(context, listen: false));
   }
 
-
   List<_Section> _sections(bool isSuperAdmin) => [
     const _Section(
       'Dashboard',
@@ -323,7 +322,10 @@ class _Sidebar extends StatelessWidget {
                 LavaderoSpacing.lg,
                 LavaderoSpacing.sm,
               ),
-              child: LavaderoLogo(size: LavaderoSizes.logoSm, showWordmark: true),
+              child: LavaderoLogo(
+                size: LavaderoSizes.logoSm,
+                showWordmark: true,
+              ),
             ),
             Expanded(
               child: ListView(

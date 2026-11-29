@@ -13,7 +13,9 @@ package com.lavadero.scheduling.domain.model.crm;
  *       depende de su propio ritmo: el doble de su intervalo promedio entre visitas, nunca menos de
  *       {@link #DIAS_MINIMOS_RIESGO} días. Con una sola visita no hay ritmo: {@link
  *       #DIAS_RIESGO_UNA_VISITA} días.
- *   <li>{@link #NUEVO}: su primera visita fue hace menos de {@link #DIAS_VENTANA_NUEVO} días.
+ *   <li>{@link #NUEVO}: su primera visita fue hace menos de {@link #DIAS_VENTANA_NUEVO} días y
+ *       todavía no llega a {@link #VISITAS_FRECUENTE} visitas (quien ya vino muchas veces en su
+ *       primer mes es frecuente, no nuevo).
  *   <li>{@link #FRECUENTE}: al menos {@link #VISITAS_FRECUENTE} visitas y vuelve, en promedio, cada
  *       {@link #DIAS_INTERVALO_FRECUENTE} días o menos.
  *   <li>{@link #OCASIONAL}: el resto.
