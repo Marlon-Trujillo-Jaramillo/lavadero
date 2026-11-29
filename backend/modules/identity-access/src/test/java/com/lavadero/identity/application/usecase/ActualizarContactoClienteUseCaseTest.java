@@ -61,8 +61,7 @@ class ActualizarContactoClienteUseCaseTest {
     when(usuarios.findById(ana.getId())).thenReturn(Optional.of(ana));
 
     assertThatThrownBy(
-            () ->
-                useCase.execute(new ActualizarContactoClienteCommand(ana.getId(), "12345", true)))
+            () -> useCase.execute(new ActualizarContactoClienteCommand(ana.getId(), "12345", true)))
         .isInstanceOf(IllegalArgumentException.class);
 
     verify(usuarios, never()).save(any());

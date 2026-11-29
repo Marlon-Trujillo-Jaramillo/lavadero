@@ -3,7 +3,6 @@ package com.lavadero.identity.application.usecase;
 import com.lavadero.identity.application.dto.ContactoClienteDto;
 import com.lavadero.identity.domain.model.TelefonoCelular;
 import com.lavadero.identity.domain.model.Usuario;
-import java.time.Instant;
 
 /** Mapeo compartido dominio→DTO entre los casos de uso de contacto del cliente. */
 final class ContactoClienteMapper {
