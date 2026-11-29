@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
 import 'package:go_router/go_router.dart';
 
+import '../../../app/di/environment.dart';
 import '../../../app/di/providers.dart';
 import '../../../app/router/app_routes.dart';
 import '../application/admin_auth_controller.dart';
@@ -37,6 +41,13 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
+  /// El servidor de demostración (plan gratuito) se duerme tras un rato sin
+  /// uso y tarda de 30 a 60 s en despertar, más que el timeout del cliente
+  /// (15 s). En modo demo se despierta en cuanto se abre el login, y al pulsar
+  /// «Ingresar» se espera a que responda antes de enviar las credenciales.
+  Future<void>? _wakeUp;
+  bool _wakingUp = false;
+
   @override
   void initState() {
     super.initState();
@@ -44,6 +55,27 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
       _tenantSlugController.text = _demoSlug;
       _emailController.text = _demoEmail;
       _passwordController.text = _demoPassword;
+      _wakeUp = _wakeDemoServer();
+    }
+  }
+
+  static Future<void> _wakeDemoServer() async {
+    final dio = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 90),
+        receiveTimeout: const Duration(seconds: 90),
+      ),
+    );
+    try {
+      // Basta con que la petición llegue: aunque el navegador no deje leer la
+      // respuesta (CORS fuera de /api), el servidor ya arrancó.
+      await dio.get<void>(
+        '${AppEnvironment.fromDartDefines().apiBaseUrl}/actuator/health',
+      );
+    } catch (_) {
+      // El login mostrará su propio error si de verdad no hay servidor.
+    } finally {
+      dio.close();
     }
   }
 
@@ -62,6 +94,16 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
       _errorMessage = null;
     });
     final tenantSlug = _tenantSlugController.text.trim();
+    final wakeUp = _wakeUp;
+    if (wakeUp != null) {
+      // Si tarda más de un instante, se avisa en lugar de dejar solo el spinner.
+      final notice = Timer(const Duration(seconds: 2), () {
+        if (mounted) setState(() => _wakingUp = true);
+      });
+      await wakeUp;
+      notice.cancel();
+      if (mounted) setState(() => _wakingUp = false);
+    }
     try {
       ref.read(selectedTenantSlugProvider.notifier).state = tenantSlug;
       await ref
@@ -140,6 +182,16 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                 onPressed: _submit,
                 child: const Text('Ingresar'),
               ),
+              if (_wakingUp) ...[
+                const SizedBox(height: LavaderoSpacing.sm),
+                Text(
+                  'Despertando el servidor de demostración… '
+                  'la primera vez puede tardar unos 30 segundos.',
+                  key: const Key('demo-waking-up'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               if (!_demoMode) ...[
                 const SizedBox(height: LavaderoSpacing.sm),
                 TextButton(

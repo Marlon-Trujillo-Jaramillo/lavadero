@@ -363,7 +363,8 @@ String _ultimaVisita(ClienteCrm cliente) {
   final dias = cliente.diasSinVenir();
   return switch (dias) {
     null => 'Nunca',
-    0 => 'Hoy',
+    // Una fecha futura (datos de prueba, reloj desfasado) se muestra como hoy.
+    final int d when d <= 0 => 'Hoy',
     1 => 'Ayer',
     _ => 'Hace $dias días',
   };

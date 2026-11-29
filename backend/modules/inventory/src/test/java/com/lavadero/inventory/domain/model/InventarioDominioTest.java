@@ -77,6 +77,20 @@ class InventarioDominioTest {
   }
 
   @Test
+  void unaExistenciaNegativaSiempreHayQueReponerla() {
+    UUID insumo = UUID.randomUUID();
+    UUID sucursal = UUID.randomUUID();
+
+    // Sin mínimo definido: negativo sí cuenta, cero o positivo no.
+    assertThat(
+            new StockInsumo(insumo, sucursal, new BigDecimal("-44"), BigDecimal.ZERO).bajoMinimo())
+        .isTrue();
+    assertThat(
+            new StockInsumo(insumo, sucursal, new BigDecimal("12"), BigDecimal.ZERO).bajoMinimo())
+        .isFalse();
+  }
+
+  @Test
   void unConsumoSinReservaNoExiste() {
     assertThatThrownBy(
             () ->

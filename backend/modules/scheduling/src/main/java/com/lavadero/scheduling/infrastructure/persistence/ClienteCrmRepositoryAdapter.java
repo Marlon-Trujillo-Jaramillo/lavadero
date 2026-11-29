@@ -84,7 +84,8 @@ class ClienteCrmRepositoryAdapter implements ClienteCrmRepository {
             when b.visitas = 1 then make_interval(days => :diasRiesgoUnaVisita)
             else greatest(make_interval(days => :diasMinimosRiesgo),
               2 * (b.ultima - b.primera) / (b.visitas - 1)) end then 'EN_RIESGO'
-          when b.primera >= :ahora - make_interval(days => :diasVentanaNuevo) then 'NUEVO'
+          when b.primera >= :ahora - make_interval(days => :diasVentanaNuevo)
+            and b.visitas < :visitasFrecuente then 'NUEVO'
           when b.visitas >= :visitasFrecuente and (b.ultima - b.primera) / (b.visitas - 1)
             <= make_interval(days => :diasIntervaloFrecuente) then 'FRECUENTE'
           else 'OCASIONAL' end as segmento

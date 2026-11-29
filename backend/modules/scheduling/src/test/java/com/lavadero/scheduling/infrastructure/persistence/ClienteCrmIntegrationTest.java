@@ -84,6 +84,9 @@ class ClienteCrmIntegrationTest {
     reserva(conProxima, lavado, AHORA.plus(Duration.ofDays(2)), ReservaEstado.PENDIENTE);
     UUID nuevo = cliente("Nuevo");
     visitasCadaNDias(nuevo, 1, 0, 10);
+    // Primer mes, pero ya vino 6 veces (cada 3 días): es frecuente, no nuevo.
+    UUID frecuenteDesdeElPrimerMes = cliente("Frecuente desde el primer mes");
+    visitasCadaNDias(frecuenteDesdeElPrimerMes, 6, 3, 2);
     UUID unaVisitaLejana = cliente("Una visita lejana");
     visitasCadaNDias(unaVisitaLejana, 1, 0, 61);
     UUID unaVisitaMedia = cliente("Una visita media");
@@ -104,13 +107,14 @@ class ClienteCrmIntegrationTest {
         .containsEntry(enRiesgo, SegmentoCliente.EN_RIESGO)
         .containsEntry(conProxima, SegmentoCliente.OCASIONAL)
         .containsEntry(nuevo, SegmentoCliente.NUEVO)
+        .containsEntry(frecuenteDesdeElPrimerMes, SegmentoCliente.FRECUENTE)
         .containsEntry(unaVisitaLejana, SegmentoCliente.EN_RIESGO)
         .containsEntry(unaVisitaMedia, SegmentoCliente.OCASIONAL)
         // Vuelve cada 40 días: a los 50 todavía no es raro (umbral = 2 × 40).
         .containsEntry(ritmoLento, SegmentoCliente.OCASIONAL)
         .containsEntry(soloCancelo, SegmentoCliente.SIN_VISITAS)
         .containsEntry(sinReservas, SegmentoCliente.SIN_VISITAS)
-        .hasSize(9); // el empleado no es cliente
+        .hasSize(10); // el empleado no es cliente
   }
 
   @Test
