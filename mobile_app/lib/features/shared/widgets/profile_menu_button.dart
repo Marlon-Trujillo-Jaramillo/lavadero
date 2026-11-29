@@ -4,6 +4,7 @@ import 'package:lavadero_core/lavadero_core.dart';
 
 import '../../../app/di/providers.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../client/profile/contacto_whatsapp_sheet.dart';
 import '../user_display.dart';
 
 /// Avatar del usuario en la cabecera de cada pantalla; al tocarlo abre una
@@ -48,6 +49,14 @@ class _ProfileSheet extends ConsumerStatefulWidget {
 
 class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
   bool _saliendo = false;
+
+  /// Cierra esta hoja y abre la de avisos desde el contexto del navegador,
+  /// que sigue vivo cuando la hoja de la cuenta ya no está.
+  void _abrirAvisos() {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    abrirContactoWhatsapp(navigator.context);
+  }
 
   Future<void> _logout() async {
     setState(() => _saliendo = true);
@@ -109,6 +118,17 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
               ],
             ),
             const SizedBox(height: LavaderoSpacing.lg),
+            if (user.isCliente) ...[
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const IconBadge(icon: Icons.chat_outlined),
+                title: const Text('Avisos por WhatsApp'),
+                subtitle: const Text('Tu celular y si quieres recibir avisos'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: _abrirAvisos,
+              ),
+              const SizedBox(height: LavaderoSpacing.md),
+            ],
             OutlinedButton.icon(
               onPressed: _saliendo ? null : _logout,
               style: OutlinedButton.styleFrom(
@@ -117,9 +137,9 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
               ),
               icon: _saliendo
                   ? InlineSpinner(
- size: LavaderoSizes.iconSm,
- color: scheme.error,
- )
+                      size: LavaderoSizes.iconSm,
+                      color: scheme.error,
+                    )
                   : const Icon(Icons.logout_rounded),
               label: const Text('Cerrar sesión'),
             ),

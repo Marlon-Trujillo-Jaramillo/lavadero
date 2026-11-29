@@ -11,6 +11,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
@@ -72,6 +73,14 @@ public class UsuarioJpaEntity {
   @Column(name = "sucursal_id")
   private UUID sucursalId;
 
+  private String telefono;
+
+  @Column(name = "acepta_whatsapp", nullable = false)
+  private boolean aceptaWhatsapp;
+
+  @Column(name = "acepta_whatsapp_en")
+  private Instant aceptaWhatsappEn;
+
   protected UsuarioJpaEntity() {}
 
   public UsuarioJpaEntity(
@@ -83,7 +92,10 @@ public class UsuarioJpaEntity {
       Set<Rol> roles,
       boolean mfaEnabled,
       String estado,
-      UUID sucursalId) {
+      UUID sucursalId,
+      String telefono,
+      boolean aceptaWhatsapp,
+      Instant aceptaWhatsappEn) {
     this.id = id;
     this.tenantId = tenantId;
     this.email = email;
@@ -94,6 +106,9 @@ public class UsuarioJpaEntity {
     this.mfaEnabled = mfaEnabled;
     this.estado = estado;
     this.sucursalId = sucursalId;
+    this.telefono = telefono;
+    this.aceptaWhatsapp = aceptaWhatsapp;
+    this.aceptaWhatsappEn = aceptaWhatsappEn;
   }
 
   public UUID getId() {
@@ -130,5 +145,17 @@ public class UsuarioJpaEntity {
 
   public UUID getSucursalId() {
     return sucursalId;
+  }
+
+  public String getTelefono() {
+    return telefono;
+  }
+
+  public boolean isAceptaWhatsapp() {
+    return aceptaWhatsapp;
+  }
+
+  public Instant getAceptaWhatsappEn() {
+    return aceptaWhatsappEn;
   }
 }

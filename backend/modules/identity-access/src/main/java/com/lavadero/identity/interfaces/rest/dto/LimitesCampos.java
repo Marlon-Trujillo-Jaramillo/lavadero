@@ -14,6 +14,7 @@ public final class LimitesCampos {
   public static final int EMAIL_MAX = 254;
   public static final int NOMBRE_MAX = 120;
   public static final int NIT_MAX = 30;
+  public static final int TELEFONO_MAX = 30;
   public static final int SLUG_MIN = 3;
   public static final int SLUG_MAX = 40;
 

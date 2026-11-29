@@ -3,6 +3,7 @@ export 'auth_tokens.dart';
 export 'checklist_item.dart';
 export 'checkout_pago.dart';
 export 'cliente_crm.dart';
+export 'contacto_cliente.dart';
 export 'empleado.dart';
 export 'gasto.dart';
 export 'incidencia.dart';

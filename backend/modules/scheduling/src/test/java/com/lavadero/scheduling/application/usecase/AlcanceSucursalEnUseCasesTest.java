@@ -16,6 +16,7 @@ import com.lavadero.scheduling.application.command.ResumenVentasQuery;
 import com.lavadero.scheduling.domain.model.Reserva;
 import com.lavadero.scheduling.domain.model.ReservaEstado;
 import com.lavadero.scheduling.domain.model.ResumenVentas;
+import com.lavadero.scheduling.domain.repository.ContactoClienteRepository;
 import com.lavadero.scheduling.domain.repository.PromocionRepository;
 import com.lavadero.scheduling.domain.repository.ReservaRepository;
 import com.lavadero.shared.application.exception.ForbiddenException;
@@ -43,6 +44,7 @@ class AlcanceSucursalEnUseCasesTest {
   private static final Instant AHORA = Instant.parse("2026-10-12T10:00:00Z");
 
   private final ReservaRepository reservas = mock(ReservaRepository.class);
+  private final ContactoClienteRepository contactos = mock(ContactoClienteRepository.class);
 
   private final AlcanceSucursal adminSucursal =
       AlcanceSucursal.de(principal(Set.of("ADMIN_SUCURSAL")));
@@ -52,7 +54,7 @@ class AlcanceSucursalEnUseCasesTest {
 
   @Test
   void adminSucursalNoVeLaAgendaDeOtraSucursal() {
-    var useCase = new ListarAgendaDelDiaUseCase(reservas);
+    var useCase = new ListarAgendaDelDiaUseCase(reservas, contactos);
 
     assertThatThrownBy(
             () ->
@@ -114,12 +116,12 @@ class AlcanceSucursalEnUseCasesTest {
         .isInstanceOf(ForbiddenException.class);
     assertThatThrownBy(
             () ->
-                new ListarAgendaDelDiaUseCase(reservas)
+                new ListarAgendaDelDiaUseCase(reservas, contactos)
                     .execute(
                         new AgendaDiaQuery(OTRA_SUCURSAL, AHORA, AHORA.plusSeconds(1), empleado)))
         .isInstanceOf(ForbiddenException.class);
     assertThat(
-            new ListarAgendaDelDiaUseCase(reservas)
+            new ListarAgendaDelDiaUseCase(reservas, contactos)
                 .execute(
                     new AgendaDiaQuery(SUCURSAL_PROPIA, AHORA, AHORA.plusSeconds(1), empleado)))
         .isEmpty();
