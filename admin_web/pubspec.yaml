@@ -31,6 +31,7 @@ dependencies:
     path: ../packages/lavadero_core
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -38,3 +39,15 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# Ícono de la app: `dart run flutter_launcher_icons` regenera las plataformas
+# desde assets/icon/ (fuentes SVG en la misma carpeta, paleta "Agua fresca").
+flutter_launcher_icons:
+  image_path: assets/icon/icon_full.png
+  android: false
+  ios: false
+  web:
+    generate: true
+    image_path: assets/icon/icon_full.png
+    background_color: "#F5F6F1"
+    theme_color: "#0C6E82"
