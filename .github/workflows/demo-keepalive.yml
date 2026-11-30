@@ -13,9 +13,12 @@ permissions: {}
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    # Un arranque en frío en la capa gratis puede tardar varios minutos (GitHub no garantiza
+    # el cron cada 10 min, así que el servicio a veces sí se duerme): se reintenta con paciencia.
+    timeout-minutes: 10
     steps:
       - name: Ping al backend del demo
         run: |
-          curl --silent --show-error --fail --max-time 120 \
+          curl --silent --show-error --fail --max-time 90 \
+            --retry 6 --retry-delay 20 --retry-all-errors \
             https://lavadero-demo-api.onrender.com/actuator/health

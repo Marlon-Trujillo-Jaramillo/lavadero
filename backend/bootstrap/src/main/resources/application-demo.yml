@@ -14,3 +14,10 @@ lavadero:
     max-edad-horas: 6
     # Cada cuánto se revisa si hay que regenerar (duración ISO-8601).
     revision: PT30M
+
+# Render gratis tiene ~0.1 CPU: arrancar el contexto completo toma ~3 min y el keepalive se rinde
+# antes. Con inicialización perezosa los beans se crean en la primera petición que los usa, así el
+# puerto abre mucho antes. Solo aplica al demo; producción sigue validando todo al arrancar.
+spring:
+  main:
+    lazy-initialization: true

@@ -23,8 +23,10 @@ services:
       # los datos del demo no se regeneran.
       - key: SPRING_PROFILES_ACTIVE
         value: demo
+      # TieredStopAtLevel=1 y SerialGC acortan el arranque con poca CPU (la capa gratis
+      # tiene ~0.1 vCPU); a cambio el pico de rendimiento es menor, aceptable para el demo.
       - key: JAVA_TOOL_OPTIONS
-        value: "-XX:MaxRAMPercentage=70"
+        value: "-XX:MaxRAMPercentage=70 -XX:TieredStopAtLevel=1 -XX:+UseSerialGC"
       - key: LAVADERO_MENSAJERIA_TRANSPORTE
         value: local
       - key: SPRING_DATASOURCE_USERNAME
