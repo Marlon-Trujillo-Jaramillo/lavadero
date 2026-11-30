@@ -1,6 +1,6 @@
 {
-    "name": "admin_web",
-    "short_name": "admin_web",
+    "name": "Lavadero — panel del lavadero",
+    "short_name": "Lavadero",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F5F6F1",

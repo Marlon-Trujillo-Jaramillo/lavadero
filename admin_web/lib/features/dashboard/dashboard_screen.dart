@@ -17,40 +17,56 @@ class DashboardScreen extends ConsumerWidget {
     final controller = ref.read(dashboardControllerProvider.notifier);
     final hoy = DateTime.now();
 
+    // El ListView ocupa todo el ancho (la rueda del mouse scrollea en
+    // cualquier parte) y el contenido va en la misma columna centrada que el
+    // resto de secciones (AdminPage), alineado con el título de la barra.
     return ListView(
       padding: const EdgeInsets.all(LavaderoSpacing.xl),
       children: [
-        _Saludo(fecha: hoy),
-        const SizedBox(height: LavaderoSpacing.lg),
-        switch (state) {
-          DashboardState(isLoading: true) => const _DashboardSkeleton(),
-          DashboardState(errorMessage: final message?) => ErrorBanner(
-            message: message,
-            onRetry: controller.cargar,
-          ),
-          DashboardState(
-            resumen: final resumen?,
-            :final serie,
-            :final resumenAyer,
-          ) =>
-            Column(
+        Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LavaderoSizes.contentMaxWidth,
+            ),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ResumenVentasView(resumen: resumen),
-                if (serie.length >= 2) ...[
-                  const SizedBox(height: LavaderoSpacing.lg),
-                  TendenciaVentas(
-                    serie: serie,
-                    hoy: resumen,
-                    ayer: resumenAyer,
-                  ),
-                ],
+                _Saludo(fecha: hoy),
+                const SizedBox(height: LavaderoSpacing.lg),
+                _contenido(state, controller),
               ],
             ),
-          _ => const SizedBox.shrink(),
-        },
+          ),
+        ),
       ],
     );
+  }
+
+  Widget _contenido(DashboardState state, DashboardController controller) {
+    return switch (state) {
+      DashboardState(isLoading: true) => const _DashboardSkeleton(),
+      DashboardState(errorMessage: final message?) => ErrorBanner(
+        message: message,
+        onRetry: controller.cargar,
+      ),
+      DashboardState(
+        resumen: final resumen?,
+        :final serie,
+        :final resumenAyer,
+      ) =>
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ResumenVentasView(resumen: resumen),
+            if (serie.length >= 2) ...[
+              const SizedBox(height: LavaderoSpacing.lg),
+              TendenciaVentas(serie: serie, hoy: resumen, ayer: resumenAyer),
+            ],
+          ],
+        ),
+      _ => const SizedBox.shrink(),
+    };
   }
 }
 

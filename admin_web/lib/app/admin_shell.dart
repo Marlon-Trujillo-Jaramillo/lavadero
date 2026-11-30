@@ -237,18 +237,32 @@ class _TopBar extends StatelessWidget {
           bottom: BorderSide(color: theme.colorScheme.outlineVariant),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(section.label, style: theme.textTheme.headlineSmall),
-          const SizedBox(height: LavaderoSpacing.xxs),
-          Text(
-            section.description,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+      // Misma columna centrada que el contenido (AdminPage): en pantallas
+      // anchas el título queda alineado con el borde izquierdo de las tarjetas.
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: LavaderoSizes.contentMaxWidth,
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(section.label, style: theme.textTheme.headlineSmall),
+                const SizedBox(height: LavaderoSpacing.xxs),
+                Text(
+                  section.description,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
