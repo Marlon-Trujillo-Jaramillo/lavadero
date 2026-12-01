@@ -105,6 +105,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
               UUID tenantId = asegurarTenant();
               fijarTenant(tenantId);
               ContextoDemo ctx = asegurarBase(tenantId);
+              escritor.asegurarFacturacion(ctx);
               Instant ahora = reloj.instant();
               if (!desactualizado(marcaDeGeneracion(tenantId), ahora, edadMaxima)) {
                 return false;
