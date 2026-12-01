@@ -56,18 +56,29 @@ public class EscritorDatosDemo {
 
   /**
    * Datos fiscales de ejemplo para que "Facturar" funcione en el demo (con el emisor simulado, que
-   * no envía nada a la DIAN). El consecutivo vuelve a 1 en cada refresco, igual que las facturas.
-   * NIT y resolución son ficticios.
+   * no envía nada a la DIAN). Al regenerar, las facturas se borran y el consecutivo vuelve a 1. NIT
+   * y resolución son ficticios.
    */
   private void configurarFacturacion(ContextoDemo ctx) {
     jdbc.update(
-        "insert into datos_fiscales (tenant_id, nit, razon_social, resolucion, prefijo, rango_desde,"
-            + " rango_hasta, siguiente_numero, porcentaje_iva, actualizado_en)"
-            + " values (?, '900123456-7', 'Lavadero Agua Fresca S.A.S.', '18760000001', 'SETT', 1,"
-            + " 5000, 1, 19, now())"
-            + " on conflict (tenant_id) do update set siguiente_numero = 1, actualizado_en = now()",
+        INSERTAR_DATOS_FISCALES + " do update set siguiente_numero = 1, actualizado_en = now()",
         ctx.tenantId());
   }
+
+  /**
+   * Crea los datos fiscales si faltan, sin tocar los existentes. Corre en cada revisión: un demo
+   * cuyos datos aún no tocaba regenerar (o anterior a la facturación) también puede facturar.
+   */
+  public void asegurarFacturacion(ContextoDemo ctx) {
+    jdbc.update(INSERTAR_DATOS_FISCALES + " do nothing", ctx.tenantId());
+  }
+
+  private static final String INSERTAR_DATOS_FISCALES =
+      "insert into datos_fiscales (tenant_id, nit, razon_social, resolucion, prefijo, rango_desde,"
+          + " rango_hasta, siguiente_numero, porcentaje_iva, actualizado_en)"
+          + " values (?, '900123456-7', 'Lavadero Agua Fresca S.A.S.', '18760000001', 'SETT', 1,"
+          + " 5000, 1, 19, now())"
+          + " on conflict (tenant_id)";
 
   private static Timestamp ts(Instant instante) {
     return instante == null ? null : Timestamp.from(instante);

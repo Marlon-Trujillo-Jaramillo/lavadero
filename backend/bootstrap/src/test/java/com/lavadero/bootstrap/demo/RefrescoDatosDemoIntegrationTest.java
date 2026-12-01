@@ -121,6 +121,19 @@ class RefrescoDatosDemoIntegrationTest {
   }
 
   @Test
+  void aseguraLosDatosFiscalesAunqueNoToqueRegenerar() {
+    assertThat(refresco(bogota(5, 10)).refrescarSiHaceFalta()).isTrue();
+    UUID demo = tenantDemo();
+    assertThat(contar(demo, "datos_fiscales")).isEqualTo(1);
+    // Un demo anterior a la facturación: datos frescos pero sin datos fiscales.
+    comoTenant(demo, () -> app.update("delete from datos_fiscales where tenant_id = ?", demo));
+
+    assertThat(refresco(bogota(5, 11)).refrescarSiHaceFalta()).isFalse();
+
+    assertThat(contar(demo, "datos_fiscales")).isEqualTo(1);
+  }
+
+  @Test
   void noTocaLosDatosDeOtrosTenants() {
     UUID otro = UUID.randomUUID();
     app.update(
