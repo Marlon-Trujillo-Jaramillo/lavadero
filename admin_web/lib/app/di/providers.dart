@@ -58,6 +58,10 @@ final asistenteRepositoryProvider = Provider<AsistenteRepository>((ref) {
   return AsistenteRepository(dio: ref.watch(apiClientProvider).dio);
 });
 
+final facturacionRepositoryProvider = Provider<FacturacionRepository>((ref) {
+  return FacturacionRepository(dio: ref.watch(apiClientProvider).dio);
+});
+
 final crmRepositoryProvider = Provider<CrmRepository>((ref) {
   return CrmRepository(dio: ref.watch(apiClientProvider).dio);
 });

@@ -1,0 +1,128 @@
+package com.lavadero.invoicing.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.lavadero.invoicing.domain.model.DatosFiscales;
+import com.lavadero.invoicing.domain.model.EstadoFactura;
+import com.lavadero.invoicing.domain.model.Factura;
+import com.lavadero.invoicing.domain.model.TotalesFactura;
+import com.lavadero.shared.domain.Money;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class FacturacionDominioTest {
+
+  private static final Instant AHORA = Instant.parse("2026-12-01T15:00:00Z");
+  private static final UUID TENANT = UUID.randomUUID();
+
+  @Test
+  void elIvaSeSacaDelPrecioYLaSumaCuadraAlCentavo() {
+    TotalesFactura t =
+        TotalesFactura.desdePrecioConIva(Money.cop(new BigDecimal("25000")), new BigDecimal("19"));
+
+    assertThat(t.subtotal().monto()).isEqualByComparingTo("21008.40");
+    assertThat(t.iva().monto()).isEqualByComparingTo("3991.60");
+    assertThat(t.subtotal().sumar(t.iva()).monto()).isEqualByComparingTo("25000");
+  }
+
+  @Test
+  void sinIvaElSubtotalEsElTotal() {
+    TotalesFactura t =
+        TotalesFactura.desdePrecioConIva(Money.cop(new BigDecimal("15000")), BigDecimal.ZERO);
+
+    assertThat(t.subtotal().monto()).isEqualByComparingTo("15000");
+    assertThat(t.iva().monto()).isEqualByComparingTo("0");
+  }
+
+  @Test
+  void cadaFacturaTomaElSiguienteNumeroHastaAgotarElRango() {
+    DatosFiscales datos = datos(1, 2);
+
+    assertThat(datos.tomarNumero(AHORA)).isEqualTo(1);
+    assertThat(datos.tomarNumero(AHORA)).isEqualTo(2);
+    assertThat(datos.numerosDisponibles()).isZero();
+    assertThatThrownBy(() -> datos.tomarNumero(AHORA))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("Se acabó el rango");
+  }
+
+  @Test
+  void editarLosDatosNoReiniciaLaNumeracion() {
+    DatosFiscales antes = datos(1, 100);
+    antes.tomarNumero(AHORA);
+    antes.tomarNumero(AHORA);
+
+    DatosFiscales despues =
+        DatosFiscales.configurar(
+            TENANT,
+            "900123456-7",
+            "Nuevo nombre S.A.S.",
+            "18760000001",
+            "sett",
+            1,
+            100,
+            new BigDecimal("19"),
+            antes,
+            AHORA);
+
+    assertThat(despues.getSiguienteNumero()).isEqualTo(3);
+    assertThat(despues.getPrefijo()).isEqualTo("SETT");
+  }
+
+  @Test
+  void unNitMalEscritoSeRechazaConUnMensajeClaro() {
+    assertThatThrownBy(
+            () ->
+                DatosFiscales.configurar(
+                    TENANT, "abc", "X", "18760000001", "SETT", 1, 10, BigDecimal.TEN, null, AHORA))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("NIT");
+  }
+
+  @Test
+  void unaFacturaRechazadaSePuedeReintentarPeroUnaAceptadaYaNoCambia() {
+    Factura factura = factura();
+    factura.rechazar("FAD06: esquema inválido", AHORA);
+    assertThat(factura.getEstado().reintentable()).isTrue();
+
+    factura.aceptar("cufe123", null, AHORA);
+
+    assertThat(factura.getEstado()).isEqualTo(EstadoFactura.ACEPTADA);
+    assertThat(factura.getMotivo()).isEmpty();
+    assertThatThrownBy(() -> factura.rechazar("otra cosa", AHORA))
+        .isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  void elNumeroCompletoLlevaElPrefijo() {
+    assertThat(factura().numeroCompleto()).isEqualTo("SETT7");
+  }
+
+  private static DatosFiscales datos(long desde, long hasta) {
+    return DatosFiscales.configurar(
+        TENANT,
+        "900123456-7",
+        "Lavadero S.A.S.",
+        "18760000001",
+        "SETT",
+        desde,
+        hasta,
+        new BigDecimal("19"),
+        null,
+        AHORA);
+  }
+
+  private static Factura factura() {
+    return Factura.pendiente(
+        TENANT,
+        UUID.randomUUID(),
+        UUID.randomUUID(),
+        "SETT",
+        7,
+        TotalesFactura.desdePrecioConIva(Money.cop(new BigDecimal("25000")), new BigDecimal("19")),
+        AHORA);
+  }
+}

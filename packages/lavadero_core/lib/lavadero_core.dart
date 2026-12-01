@@ -17,6 +17,7 @@ export 'src/avisos/avisos.dart';
 export 'src/billing/billing.dart';
 export 'src/catalog/catalog.dart';
 export 'src/crm/crm.dart';
+export 'src/facturacion/facturacion.dart';
 export 'src/format/formato.dart';
 export 'src/identity/identity.dart';
 export 'src/inventario/inventario.dart';

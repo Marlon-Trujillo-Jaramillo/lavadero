@@ -114,7 +114,8 @@ class LayeredArchitectureTest {
   @Test
   void ningunModuloUsaLaInfraestructuraNiLasInterfacesDeOtro() {
     List<String> modulos =
-        List.of("tenant", "identity", "catalog", "scheduling", "inventory", "assistant");
+        List.of(
+            "tenant", "identity", "catalog", "scheduling", "inventory", "assistant", "invoicing");
     for (String modulo : modulos) {
       String[] internosDeOtros =
           modulos.stream()
@@ -148,7 +149,8 @@ class LayeredArchitectureTest {
             "com.lavadero.tenant..",
             "com.lavadero.catalog..",
             "com.lavadero.identity..",
-            "com.lavadero.scheduling..")
+            "com.lavadero.scheduling..",
+            "com.lavadero.invoicing..")
         .should()
         .dependOnClassesThat()
         .resideInAPackage("com.lavadero.inventory..")
@@ -173,7 +175,8 @@ class LayeredArchitectureTest {
             "com.lavadero.identity..",
             "com.lavadero.scheduling..",
             "com.lavadero.inventory..",
-            "com.lavadero.assistant..")
+            "com.lavadero.assistant..",
+            "com.lavadero.invoicing..")
         .check(clases);
   }
 
@@ -190,10 +193,32 @@ class LayeredArchitectureTest {
             "com.lavadero.catalog..",
             "com.lavadero.identity..",
             "com.lavadero.scheduling..",
-            "com.lavadero.inventory..")
+            "com.lavadero.inventory..",
+            "com.lavadero.invoicing..")
         .should()
         .dependOnClassesThat()
         .resideInAPackage("com.lavadero.assistant..")
+        .check(clases);
+  }
+
+  /**
+   * invoicing (facturación electrónica) usa reservas, servicios y sucursales vía `application`, y
+   * nadie depende de él: un lavadero que no factura puede vivir sin este módulo.
+   */
+  @Test
+  void ningunModuloDependeDeLaFacturacion() {
+    noClasses()
+        .that()
+        .resideInAnyPackage(
+            "com.lavadero.tenant..",
+            "com.lavadero.catalog..",
+            "com.lavadero.identity..",
+            "com.lavadero.scheduling..",
+            "com.lavadero.inventory..",
+            "com.lavadero.assistant..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage("com.lavadero.invoicing..")
         .check(clases);
   }
 }

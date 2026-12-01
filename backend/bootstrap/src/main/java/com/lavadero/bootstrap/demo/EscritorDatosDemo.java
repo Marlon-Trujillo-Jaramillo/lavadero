@@ -24,6 +24,8 @@ public class EscritorDatosDemo {
     "delete from movimiento_inventario where tenant_id = ?",
     "delete from consumo_servicio where tenant_id = ?",
     "delete from stock_insumo where tenant_id = ?",
+    // Antes que reserva: la factura tiene FK a la reserva que factura.
+    "delete from factura where tenant_id = ?",
     "delete from reserva where tenant_id = ?",
     "delete from gasto where tenant_id = ?",
     "delete from promocion where tenant_id = ?",
@@ -49,6 +51,22 @@ public class EscritorDatosDemo {
     insertarReservas(ctx, datos);
     insertarInventario(ctx, datos);
     insertarGastos(ctx, datos);
+    configurarFacturacion(ctx);
+  }
+
+  /**
+   * Datos fiscales de ejemplo para que "Facturar" funcione en el demo (con el emisor simulado, que
+   * no envía nada a la DIAN). El consecutivo vuelve a 1 en cada refresco, igual que las facturas.
+   * NIT y resolución son ficticios.
+   */
+  private void configurarFacturacion(ContextoDemo ctx) {
+    jdbc.update(
+        "insert into datos_fiscales (tenant_id, nit, razon_social, resolucion, prefijo, rango_desde,"
+            + " rango_hasta, siguiente_numero, porcentaje_iva, actualizado_en)"
+            + " values (?, '900123456-7', 'Lavadero Agua Fresca S.A.S.', '18760000001', 'SETT', 1,"
+            + " 5000, 1, 19, now())"
+            + " on conflict (tenant_id) do update set siguiente_numero = 1, actualizado_en = now()",
+        ctx.tenantId());
   }
 
   private static Timestamp ts(Instant instante) {
