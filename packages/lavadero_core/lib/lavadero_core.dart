@@ -11,6 +11,7 @@
 ///   esqueletos de carga, layout de acceso, logo...).
 library lavadero_core;
 
+export 'src/asistente/asistente.dart';
 export 'src/auth/auth.dart';
 export 'src/avisos/avisos.dart';
 export 'src/billing/billing.dart';

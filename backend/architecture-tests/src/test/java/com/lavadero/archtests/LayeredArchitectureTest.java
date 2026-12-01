@@ -113,7 +113,8 @@ class LayeredArchitectureTest {
    */
   @Test
   void ningunModuloUsaLaInfraestructuraNiLasInterfacesDeOtro() {
-    List<String> modulos = List.of("tenant", "identity", "catalog", "scheduling", "inventory");
+    List<String> modulos =
+        List.of("tenant", "identity", "catalog", "scheduling", "inventory", "assistant");
     for (String modulo : modulos) {
       String[] internosDeOtros =
           modulos.stream()
@@ -171,7 +172,28 @@ class LayeredArchitectureTest {
             "com.lavadero.catalog..",
             "com.lavadero.identity..",
             "com.lavadero.scheduling..",
+            "com.lavadero.inventory..",
+            "com.lavadero.assistant..")
+        .check(clases);
+  }
+
+  /**
+   * assistant es la hoja de más arriba: usa la capa `application` de scheduling/catalog/tenant como
+   * herramientas, y nadie depende de él. Quitarlo del build no debe romper a nadie.
+   */
+  @Test
+  void ningunModuloDependeDelAsistente() {
+    noClasses()
+        .that()
+        .resideInAnyPackage(
+            "com.lavadero.tenant..",
+            "com.lavadero.catalog..",
+            "com.lavadero.identity..",
+            "com.lavadero.scheduling..",
             "com.lavadero.inventory..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage("com.lavadero.assistant..")
         .check(clases);
   }
 }

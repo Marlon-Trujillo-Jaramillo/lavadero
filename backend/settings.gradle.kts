@@ -17,6 +17,7 @@ include("modules:identity-access")
 include("modules:catalog")
 include("modules:scheduling")
 include("modules:inventory")
+include("modules:assistant")
 
 // Tests de arquitectura (ArchUnit) que escanean todos los módulos anteriores
 include("architecture-tests")
