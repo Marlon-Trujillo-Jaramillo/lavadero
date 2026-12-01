@@ -1,0 +1,23 @@
+package com.lavadero.invoicing.domain.repository;
+
+import com.lavadero.invoicing.domain.model.Factura;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+public interface FacturaRepository {
+
+  Factura save(Factura factura);
+
+  Optional<Factura> findById(UUID id);
+
+  Optional<Factura> findByReservaId(UUID reservaId);
+
+  /** Las más recientes primero. {@code sucursalId} null = todo el lavadero. */
+  List<Factura> recientes(UUID sucursalId, int limite);
+
+  /** De estas reservas, cuáles ya tienen factura. */
+  Set<UUID> reservasFacturadas(Collection<UUID> reservaIds);
+}

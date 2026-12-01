@@ -11,6 +11,7 @@ import '../features/crm/crm_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/employees/employees_screen.dart';
 import '../features/inventory/inventory_screen.dart';
+import '../features/invoicing/invoicing_screen.dart';
 import '../features/promotions/promotions_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/subscription/subscription_screen.dart';
@@ -125,6 +126,16 @@ class _AdminShellState extends ConsumerState<AdminShell> {
       _Group.negocio,
       PromotionsScreen(),
     ),
+    // Facturación electrónica: dueño y admin de sucursal (cada uno en su alcance).
+    if (!isSuperAdmin)
+      const _Section(
+        'Facturación',
+        'Facturas electrónicas de tus servicios',
+        Icons.receipt_long_outlined,
+        Icons.receipt_long_rounded,
+        _Group.negocio,
+        InvoicingScreen(),
+      ),
     // Pagos de la suscripción: `/api/v1/pagos` es solo ADMIN_TENANT.
     if (widget.user.hasRole(UserRole.adminTenant))
       const _Section(

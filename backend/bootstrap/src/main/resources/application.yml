@@ -106,6 +106,14 @@ lavadero:
       timeout-segundos: 20
       # Llamadas al modelo por lavadero y por minuto; pasado eso responde el motor de reglas.
       max-por-minuto: ${LAVADERO_ASISTENTE_IA_MAX_POR_MINUTO:20}
+  # Facturación electrónica (módulo invoicing, docs/specs/018). `simulado` = no envía nada a la
+  # DIAN (demo y desarrollo); `matias` = MATIAS API con su token (sandbox o producción).
+  facturacion:
+    proveedor: ${LAVADERO_FACTURACION_PROVEEDOR:simulado}
+    matias:
+      base-url: ${LAVADERO_FACTURACION_MATIAS_BASE_URL:https://sandbox-api.matias-api.com/api/ubl2.1}
+      token: ${LAVADERO_FACTURACION_MATIAS_TOKEN:}
+      timeout-segundos: 30
   payments:
     wompi:
       # Cobro de suscripciones (ver PagoController, tenant-management). Todo vacío por

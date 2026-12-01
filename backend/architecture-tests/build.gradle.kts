@@ -20,6 +20,7 @@ dependencies {
     testImplementation(project(":modules:scheduling"))
     testImplementation(project(":modules:inventory"))
     testImplementation(project(":modules:assistant"))
+    testImplementation(project(":modules:invoicing"))
     testImplementation(project(":messaging"))
 
     testImplementation("com.tngtech.archunit:archunit-junit5")

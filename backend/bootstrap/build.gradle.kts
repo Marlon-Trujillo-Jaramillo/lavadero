@@ -23,6 +23,7 @@ dependencies {
     implementation(project(":modules:scheduling"))
     implementation(project(":modules:inventory"))
     implementation(project(":modules:assistant"))
+    implementation(project(":modules:invoicing"))
     implementation(project(":messaging"))
 
     implementation("org.springframework.boot:spring-boot-starter-actuator")
