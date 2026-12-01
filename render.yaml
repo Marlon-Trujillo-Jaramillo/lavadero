@@ -46,3 +46,6 @@ services:
         sync: false
       - key: LAVADERO_SECURITY_JWT_SECRET
         sync: false
+      # Asistente con IA (opcional): llave gratuita de Groq. Sin ella responde el motor de reglas.
+      - key: LAVADERO_ASISTENTE_IA_API_KEY
+        sync: false

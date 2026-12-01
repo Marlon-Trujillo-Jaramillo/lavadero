@@ -23,9 +23,7 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(
-        bottom: LavaderoSpacing.smd,
-      ),
+      padding: const EdgeInsets.only(bottom: LavaderoSpacing.smd),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

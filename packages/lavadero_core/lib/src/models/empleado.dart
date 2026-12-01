@@ -9,12 +9,12 @@ class Empleado {
   });
 
   factory Empleado.fromJson(Map<String, dynamic> json) => Empleado(
-        id: json['id'] as String,
-        email: json['email'] as String,
-        nombre: json['nombre'] as String,
-        sucursalId: json['sucursalId'] as String?,
-        estado: json['estado'] as String,
-      );
+    id: json['id'] as String,
+    email: json['email'] as String,
+    nombre: json['nombre'] as String,
+    sucursalId: json['sucursalId'] as String?,
+    estado: json['estado'] as String,
+  );
 
   final String id;
   final String email;

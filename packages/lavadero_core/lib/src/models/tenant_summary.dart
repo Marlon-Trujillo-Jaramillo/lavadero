@@ -7,10 +7,10 @@ class TenantSummary {
   });
 
   factory TenantSummary.fromJson(Map<String, dynamic> json) => TenantSummary(
-        id: json['id'] as String,
-        slug: json['slug'] as String,
-        nombre: json['nombre'] as String,
-      );
+    id: json['id'] as String,
+    slug: json['slug'] as String,
+    nombre: json['nombre'] as String,
+  );
 
   final String id;
   final String slug;

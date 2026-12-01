@@ -13,13 +13,13 @@ class Vehiculo {
   });
 
   factory Vehiculo.fromJson(Map<String, dynamic> json) => Vehiculo(
-        id: json['id'] as String,
-        placa: json['placa'] as String,
-        tipo: TipoVehiculo.fromWireValue(json['tipo'] as String),
-        marca: json['marca'] as String?,
-        color: json['color'] as String?,
-        creadoEn: DateTime.parse(json['creadoEn'] as String),
-      );
+    id: json['id'] as String,
+    placa: json['placa'] as String,
+    tipo: TipoVehiculo.fromWireValue(json['tipo'] as String),
+    marca: json['marca'] as String?,
+    color: json['color'] as String?,
+    creadoEn: DateTime.parse(json['creadoEn'] as String),
+  );
 
   final String id;
   final String placa;
@@ -30,10 +30,10 @@ class Vehiculo {
 
   /// "Camioneta · Mazda · Rojo" (omite lo que no se registró).
   String get descripcion => [
-        tipo.label,
-        if (marca != null) marca!,
-        if (color != null) color!,
-      ].join(' · ');
+    tipo.label,
+    if (marca != null) marca!,
+    if (color != null) color!,
+  ].join(' · ');
 
   @override
   bool operator ==(Object other) =>
