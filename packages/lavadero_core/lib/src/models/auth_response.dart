@@ -10,11 +10,11 @@ class AuthResponse {
   });
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) => AuthResponse(
-    accessToken: json['accessToken'] as String,
-    refreshToken: json['refreshToken'] as String,
-    expiresIn: json['expiresIn'] as int,
-    user: UserProfile.fromJson(json['user'] as Map<String, dynamic>),
-  );
+        accessToken: json['accessToken'] as String,
+        refreshToken: json['refreshToken'] as String,
+        expiresIn: json['expiresIn'] as int,
+        user: UserProfile.fromJson(json['user'] as Map<String, dynamic>),
+      );
 
   final String accessToken;
   final String refreshToken;
@@ -22,11 +22,11 @@ class AuthResponse {
   final UserProfile user;
 
   Map<String, dynamic> toJson() => {
-    'accessToken': accessToken,
-    'refreshToken': refreshToken,
-    'expiresIn': expiresIn,
-    'user': user.toJson(),
-  };
+        'accessToken': accessToken,
+        'refreshToken': refreshToken,
+        'expiresIn': expiresIn,
+        'user': user.toJson(),
+      };
 
   @override
   bool operator ==(Object other) =>

@@ -29,6 +29,7 @@ class AuthLayout extends StatelessWidget {
   /// Botón de volver u otro control arriba del formulario.
   final Widget? leading;
 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -227,8 +228,7 @@ class _CompactLayout extends StatelessWidget {
               ),
               Container(
                 constraints: BoxConstraints(
-                  minHeight:
-                      MediaQuery.sizeOf(context).height -
+                  minHeight: MediaQuery.sizeOf(context).height -
                       LavaderoSizes.authHeaderHeight -
                       topInset,
                 ),

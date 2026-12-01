@@ -11,14 +11,14 @@ class ServiceItem {
   });
 
   factory ServiceItem.fromJson(Map<String, dynamic> json) => ServiceItem(
-    id: json['id'] as String,
-    nombre: json['nombre'] as String,
-    descripcion: json['descripcion'] as String?,
-    duracionEstimadaMinutos: json['duracionEstimadaMinutos'] as int,
-    precio: (json['precio'] as num).toDouble(),
-    moneda: json['moneda'] as String,
-    activo: json['activo'] as bool,
-  );
+        id: json['id'] as String,
+        nombre: json['nombre'] as String,
+        descripcion: json['descripcion'] as String?,
+        duracionEstimadaMinutos: json['duracionEstimadaMinutos'] as int,
+        precio: (json['precio'] as num).toDouble(),
+        moneda: json['moneda'] as String,
+        activo: json['activo'] as bool,
+      );
 
   final String id;
   final String nombre;
@@ -29,14 +29,14 @@ class ServiceItem {
   final bool activo;
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'nombre': nombre,
-    'descripcion': descripcion,
-    'duracionEstimadaMinutos': duracionEstimadaMinutos,
-    'precio': precio,
-    'moneda': moneda,
-    'activo': activo,
-  };
+        'id': id,
+        'nombre': nombre,
+        'descripcion': descripcion,
+        'duracionEstimadaMinutos': duracionEstimadaMinutos,
+        'precio': precio,
+        'moneda': moneda,
+        'activo': activo,
+      };
 
   @override
   bool operator ==(Object other) =>
@@ -52,14 +52,14 @@ class ServiceItem {
 
   @override
   int get hashCode => Object.hash(
-    id,
-    nombre,
-    descripcion,
-    duracionEstimadaMinutos,
-    precio,
-    moneda,
-    activo,
-  );
+        id,
+        nombre,
+        descripcion,
+        duracionEstimadaMinutos,
+        precio,
+        moneda,
+        activo,
+      );
 
   @override
   String toString() =>

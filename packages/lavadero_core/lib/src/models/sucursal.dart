@@ -8,11 +8,11 @@ class Sucursal {
   });
 
   factory Sucursal.fromJson(Map<String, dynamic> json) => Sucursal(
-    id: json['id'] as String,
-    nombre: json['nombre'] as String,
-    direccion: json['direccion'] as String?,
-    capacidadSimultanea: json['capacidadSimultanea'] as int,
-  );
+        id: json['id'] as String,
+        nombre: json['nombre'] as String,
+        direccion: json['direccion'] as String?,
+        capacidadSimultanea: json['capacidadSimultanea'] as int,
+      );
 
   final String id;
   final String nombre;

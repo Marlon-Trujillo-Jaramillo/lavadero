@@ -54,8 +54,7 @@ class _PressableState extends State<Pressable> {
     final scale = _pressed
         ? widget.pressedScale
         : (_hovered && _enabled ? 1.01 : 1.0);
-    final radius =
-        widget.borderRadius ?? BorderRadius.circular(LavaderoRadii.lg);
+    final radius = widget.borderRadius ?? BorderRadius.circular(LavaderoRadii.lg);
     return Semantics(
       button: true,
       enabled: _enabled,

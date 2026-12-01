@@ -19,8 +19,8 @@ class RefreshInterceptor extends Interceptor {
     required Dio refreshDio,
     required this.tokenStorage,
     this.onSessionExpired,
-  }) : _retryDio = retryDio,
-       _refreshDio = refreshDio;
+  })  : _retryDio = retryDio,
+        _refreshDio = refreshDio;
 
   final Dio _retryDio;
   final Dio _refreshDio;
