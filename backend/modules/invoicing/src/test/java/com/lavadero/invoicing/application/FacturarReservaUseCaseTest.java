@@ -137,6 +137,7 @@ class FacturarReservaUseCaseTest {
     rechazada.rechazar("FAD06", AHORA);
     when(obtenerReserva.execute(any())).thenReturn(completada);
     when(facturas.findByReservaId(completada.id())).thenReturn(Optional.of(rechazada));
+    when(transacciones.tomarTurnoDeEnvio(rechazada.getId())).thenReturn(Optional.of(rechazada));
     when(emisor.emitir(any())).thenReturn(ResultadoEmision.aceptada("cufe-abc", null));
 
     useCase.execute(comando(completada));
@@ -175,6 +176,19 @@ class FacturarReservaUseCaseTest {
     verify(emisor).emitir(enviada.capture());
     assertThat(enviada.getValue().adquirente().documento()).isEqualTo("1020304050");
     assertThat(enviada.getValue().adquirente().nombre()).isEqualTo("Ana Pérez");
+  }
+
+  @Test
+  void siOtroEnvioDeLaMismaFacturaEstaEnCursoNoLaVuelveAEnviar() {
+    ReservaDto completada = reserva("COMPLETADA");
+    Factura enCurso = facturaPendiente(7);
+    when(obtenerReserva.execute(any())).thenReturn(completada);
+    when(facturas.findByReservaId(completada.id())).thenReturn(Optional.of(enCurso));
+    when(transacciones.tomarTurnoDeEnvio(enCurso.getId())).thenReturn(Optional.empty());
+    when(facturas.findById(enCurso.getId())).thenReturn(Optional.of(enCurso));
+
+    assertThat(useCase.execute(comando(completada)).estado()).isEqualTo("PENDIENTE");
+    verify(emisor, never()).emitir(any());
   }
 
   private static FacturarReservaCommand comando(ReservaDto r) {

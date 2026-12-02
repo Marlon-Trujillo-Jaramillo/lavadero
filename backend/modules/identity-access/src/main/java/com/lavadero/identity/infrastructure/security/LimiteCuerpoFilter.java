@@ -19,8 +19,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Tope de tamaño del cuerpo para endpoints públicos que reciben un payload arbitrario (hoy, el
- * webhook de Wompi: sin JWT, cualquiera puede llamarlo). Sin esto, {@code @RequestBody String}
- * cargaría en memoria lo que mande el cliente.
+ * webhook de Wompi: sin JWT, cualquiera puede llamarlo) y el asistente (texto libre del cliente).
+ * Sin esto, {@code @RequestBody String} cargaría en memoria lo que mande el cliente.
  *
  * <p>Lee como mucho {@code limite + 1} bytes: si hay más, responde 413 sin tocar el controlador; si
  * no, re-entrega el cuerpo ya leído. Funciona igual con {@code Content-Length} que con cuerpo
@@ -29,7 +29,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class LimiteCuerpoFilter extends OncePerRequestFilter {
 
   static final Map<String, Integer> LIMITES_BYTES =
-      Map.of("/api/v1/pagos/webhook/wompi", 64 * 1024);
+      Map.of(
+          "/api/v1/pagos/webhook/wompi", 64 * 1024,
+          // El asistente acepta hasta 20 turnos de 1.500 caracteres (~33 KB); margen para escapes.
+          "/api/v1/asistente/mensajes", 128 * 1024,
+          "/api/v1/asistente/simulador", 128 * 1024);
 
   @Override
   protected void doFilterInternal(

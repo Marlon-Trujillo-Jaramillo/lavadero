@@ -14,16 +14,19 @@ import com.lavadero.scheduling.application.command.ReservaStaffCommand;
 import com.lavadero.scheduling.application.dto.ReservaDto;
 import com.lavadero.scheduling.application.usecase.ObtenerReservaUseCase;
 import com.lavadero.shared.application.UseCase;
+import com.lavadero.shared.application.exception.NotFoundException;
 import com.lavadero.shared.application.exception.ValidationException;
 import com.lavadero.shared.domain.Money;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
  * Factura un servicio completado. Primera vez: reserva el número y crea la factura PENDIENTE
  * (transacción corta), la envía al proveedor y guarda el resultado. Si ya existe y no fue aceptada,
- * la reenvía con el MISMO número; si ya fue aceptada, la devuelve tal cual (repetir no factura dos
- * veces).
+ * la reenvía con el MISMO número, pero solo si nadie más la está enviando (ver {@link
+ * TransaccionesFactura#tomarTurnoDeEnvio}); si ya fue aceptada, la devuelve tal cual (repetir no
+ * factura dos veces).
  *
  * <p>Sin {@code @Transactional}: el envío tarda segundos y no debe ocurrir con filas bloqueadas.
  * Las transacciones viven en {@link TransaccionesFactura}.
@@ -64,14 +67,24 @@ public class FacturarReservaUseCase implements UseCase<FacturarReservaCommand, F
     if (existente.isPresent() && existente.get().getEstado() == EstadoFactura.ACEPTADA) {
       return FacturaMapper.toDto(existente.get());
     }
-    Factura factura =
-        existente.orElseGet(
-            () ->
-                transacciones.reservarNumero(
-                    reserva.id(),
-                    reserva.sucursalId(),
-                    Money.de(reserva.precio(), reserva.moneda()),
-                    input.adquirente()));
+    Factura factura;
+    if (existente.isPresent()) {
+      UUID id = existente.get().getId();
+      Optional<Factura> turno = transacciones.tomarTurnoDeEnvio(id);
+      if (turno.isEmpty()) {
+        // Otro envío está en curso (o ya la aceptaron): se devuelve como está, sin reenviar.
+        return FacturaMapper.toDto(
+            facturaRepository.findById(id).orElseThrow(() -> NotFoundException.de("Factura", id)));
+      }
+      factura = turno.get();
+    } else {
+      factura =
+          transacciones.reservarNumero(
+              reserva.id(),
+              reserva.sucursalId(),
+              Money.de(reserva.precio(), reserva.moneda()),
+              input.adquirente());
+    }
 
     DatosFiscales datos = transacciones.datosFiscales();
     ResultadoEmision resultado =
