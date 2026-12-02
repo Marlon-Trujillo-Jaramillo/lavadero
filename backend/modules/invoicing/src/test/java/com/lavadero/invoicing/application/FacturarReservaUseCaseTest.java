@@ -61,6 +61,7 @@ class FacturarReservaUseCaseTest {
           100,
           new BigDecimal("19"),
           null,
+          0,
           AHORA);
 
   @BeforeEach

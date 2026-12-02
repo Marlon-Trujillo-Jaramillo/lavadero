@@ -75,7 +75,8 @@ void main() {
         mensaje: any(named: 'mensaje'),
       ),
     ).thenAnswer(
-      (_) async => const RespuestaAsistente(texto: 'Hola 👋', conIa: false),
+      (_) async =>
+          const RespuestaAsistente(texto: 'Hola 👋', conIa: false, firma: 'f1'),
     );
 
     await controller().enviar('hola');
@@ -90,6 +91,8 @@ void main() {
     ).captured;
     expect((llamadas.first as List).length, 0);
     expect((llamadas.last as List).length, 2);
+    // La respuesta vuelve con su firma: sin ella el servidor la descarta.
+    expect(((llamadas.last as List)[1] as MensajeAsistente).firma, 'f1');
     expect(estado().mensajes.map((m) => m.texto), [
       'hola',
       'Hola 👋',

@@ -70,8 +70,10 @@ public class DatosFiscales extends AggregateRoot<UUID> {
   }
 
   /**
-   * Datos nuevos o editados. Al editar se conserva el consecutivo si sigue dentro del rango nuevo:
-   * cambiar la razón social no debe reiniciar la numeración.
+   * Datos nuevos o editados. El consecutivo nunca baja de lo ya usado: {@code ultimoEmitido} es el
+   * número más alto con el que ya hay factura bajo el prefijo nuevo (0 si ninguna), y si el prefijo
+   * no cambia se conserva el consecutivo anterior. Así cambiar el rango, la razón social o volver a
+   * un prefijo usado no choca con facturas emitidas.
    */
   public static DatosFiscales configurar(
       UUID tenantId,
@@ -83,12 +85,12 @@ public class DatosFiscales extends AggregateRoot<UUID> {
       long rangoHasta,
       BigDecimal porcentajeIva,
       DatosFiscales anteriores,
+      long ultimoEmitido,
       Instant ahora) {
-    long siguiente = rangoDesde;
+    long siguiente = Math.max(rangoDesde, ultimoEmitido + 1);
     if (anteriores != null
-        && anteriores.prefijo.equalsIgnoreCase(prefijo == null ? "" : prefijo.strip())
-        && anteriores.siguienteNumero >= rangoDesde) {
-      siguiente = anteriores.siguienteNumero;
+        && anteriores.prefijo.equalsIgnoreCase(prefijo == null ? "" : prefijo.strip())) {
+      siguiente = Math.max(siguiente, anteriores.siguienteNumero);
     }
     return new DatosFiscales(
         tenantId,

@@ -76,6 +76,12 @@ class FacturaRepositoryAdapter implements FacturaRepository {
 
   @Override
   @Transactional(readOnly = true)
+  public long ultimoNumero(String prefijo) {
+    return jpaRepository.ultimoNumero(prefijo);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public Set<UUID> reservasFacturadas(Collection<UUID> reservaIds) {
     return reservaIds.isEmpty()
         ? Set.of()
