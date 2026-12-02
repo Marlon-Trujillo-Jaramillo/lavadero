@@ -1,6 +1,7 @@
 package com.lavadero.invoicing.domain.model;
 
 import com.lavadero.shared.domain.AggregateRoot;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
@@ -112,6 +113,24 @@ public class Factura extends AggregateRoot<UUID> {
   public void fallaEnvio(String motivo, Instant ahora) {
     cambiar(EstadoFactura.ERROR_ENVIO, ahora);
     this.motivo = recortar(motivo);
+  }
+
+  /**
+   * Si se puede mandar (o volver a mandar) al proveedor ahora. Nunca si ya fue aceptada. Si está
+   * PENDIENTE o EN_PROCESO y cambió hace menos de {@code turno}, otro envío está en curso o la DIAN
+   * aún la procesa: mandarla otra vez emitiría el mismo número dos veces.
+   */
+  public boolean puedeEnviarse(Instant ahora, Duration turno) {
+    if (estado == EstadoFactura.ACEPTADA) {
+      return false;
+    }
+    boolean enVuelo = estado == EstadoFactura.PENDIENTE || estado == EstadoFactura.EN_PROCESO;
+    return !enVuelo || !actualizadaEn.plus(turno).isAfter(ahora);
+  }
+
+  /** Marca que esta petición la está enviando; las demás esperan a que termine el turno. */
+  public void tomarTurnoDeEnvio(Instant ahora) {
+    quedoEnProceso("Enviando al proveedor", ahora);
   }
 
   /** Una factura aceptada ya es definitiva ante la DIAN: no vuelve a ningún otro estado. */

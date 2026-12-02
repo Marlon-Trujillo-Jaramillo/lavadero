@@ -85,6 +85,22 @@ class FiltrosWebhookPublicoTest {
     assertThat(estado(filtro, "/api/v1/auth/login")).isEqualTo(429);
   }
 
+  @Test
+  void elAsistenteTieneTopeDeCuerpoYLimitePorIp() throws Exception {
+    for (String ruta : new String[] {"/api/v1/asistente/mensajes", "/api/v1/asistente/simulador"}) {
+      MockHttpServletResponse grande = new MockHttpServletResponse();
+      new LimiteCuerpoFilter()
+          .doFilter(post(ruta, new byte[128 * 1024 + 1]), grande, new MockFilterChain());
+      assertThat(grande.getStatus()).isEqualTo(413);
+
+      RateLimitFilter filtro = new RateLimitFilter();
+      for (int i = 0; i < 30; i++) {
+        assertThat(estado(filtro, ruta)).isEqualTo(200);
+      }
+      assertThat(estado(filtro, ruta)).isEqualTo(429);
+    }
+  }
+
   private static int estado(RateLimitFilter filtro, String ruta) throws Exception {
     MockHttpServletResponse response = new MockHttpServletResponse();
     filtro.doFilter(post(ruta, new byte[0]), response, new MockFilterChain());

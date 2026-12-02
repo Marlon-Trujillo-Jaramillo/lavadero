@@ -61,6 +61,12 @@ class FacturaRepositoryAdapter implements FacturaRepository {
   }
 
   @Override
+  @Transactional
+  public Optional<Factura> findByIdParaActualizar(UUID id) {
+    return jpaRepository.bloquear(id).map(FacturaRepositoryAdapter::toDomain);
+  }
+
+  @Override
   @Transactional(readOnly = true)
   public Optional<Factura> findByReservaId(UUID reservaId) {
     return jpaRepository.findByReservaId(reservaId).map(FacturaRepositoryAdapter::toDomain);
