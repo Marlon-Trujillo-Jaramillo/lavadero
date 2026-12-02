@@ -119,11 +119,21 @@ public class EmisorMatias implements EmisorFacturas {
         .put("payment_method_id", 1)
         .put("means_payment_id", 10)
         .put("value_paid", total);
-    c.putObject("customer")
-        .put("company_name", "Consumidor final")
-        .put("dni", CONSUMIDOR_FINAL_DNI)
-        .put("identity_document_id", "13")
-        .put("country_id", "45");
+    ObjectNode cliente = c.putObject("customer").put("country_id", "45");
+    if (s.adquirente() == null) {
+      cliente
+          .put("company_name", "Consumidor final")
+          .put("dni", CONSUMIDOR_FINAL_DNI)
+          .put("identity_document_id", "13");
+    } else {
+      // Pendiente de confirmar con MATIAS: si su catálogo usa los códigos DIAN de tipo de
+      // documento.
+      cliente
+          .put("company_name", s.adquirente().nombre())
+          .put("dni", s.adquirente().documento().replaceAll("-\\d$", ""))
+          .put("identity_document_id", s.adquirente().tipoDocumento().codigoDian());
+      s.adquirente().correoOpcional().ifPresent(correo -> cliente.put("email", correo));
+    }
     ObjectNode linea = c.putArray("lines").addObject();
     linea
         .put("invoiced_quantity", "1")

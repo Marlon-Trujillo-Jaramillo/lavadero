@@ -23,6 +23,41 @@ enum EstadoFactura {
   );
 }
 
+/// Tipo de documento del cliente que pide factura a su nombre.
+enum TipoDocumentoCliente {
+  cc('CC', 'Cédula de ciudadanía'),
+  nit('NIT', 'NIT'),
+  ce('CE', 'Cédula de extranjería'),
+  pp('PP', 'Pasaporte');
+
+  const TipoDocumentoCliente(this.wireValue, this.label);
+
+  final String wireValue;
+  final String label;
+}
+
+/// Cliente que pide la factura a su nombre (si no, va a consumidor final).
+class ClienteFactura {
+  const ClienteFactura({
+    required this.tipoDocumento,
+    required this.documento,
+    required this.nombre,
+    this.correo,
+  });
+
+  final TipoDocumentoCliente tipoDocumento;
+  final String documento;
+  final String nombre;
+  final String? correo;
+
+  Map<String, dynamic> toJson() => {
+    'tipoDocumento': tipoDocumento.wireValue,
+    'documento': documento.trim(),
+    'nombre': nombre.trim(),
+    if (correo != null && correo!.trim().isNotEmpty) 'correo': correo!.trim(),
+  };
+}
+
 /// Datos con que el lavadero factura: NIT, razón social y resolución.
 class DatosFiscales {
   const DatosFiscales({
@@ -92,6 +127,7 @@ class Factura {
     this.cufe,
     this.pdfUrl,
     this.motivo,
+    this.cliente,
   });
 
   factory Factura.fromJson(Map<String, dynamic> json) => Factura(
@@ -106,6 +142,7 @@ class Factura {
     cufe: json['cufe'] as String?,
     pdfUrl: json['pdfUrl'] as String?,
     motivo: json['motivo'] as String?,
+    cliente: json['cliente'] as String?,
   );
 
   final String id;
@@ -119,6 +156,9 @@ class Factura {
   final String? cufe;
   final String? pdfUrl;
   final String? motivo;
+
+  /// "Nombre · TIPO número" si va a nombre del cliente; null = consumidor final.
+  final String? cliente;
 }
 
 /// Un servicio completado que aún no tiene factura.
@@ -218,11 +258,13 @@ class FacturacionRepository {
     }
   }
 
-  /// Factura el servicio, o lo reintenta con el mismo número si falló.
-  Future<Factura> facturar(String reservaId) async {
+  /// Factura el servicio (a [cliente] si la pide a su nombre; si no, a
+  /// consumidor final), o lo reintenta con el mismo número si falló.
+  Future<Factura> facturar(String reservaId, {ClienteFactura? cliente}) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/facturacion/reservas/$reservaId',
+        data: cliente?.toJson(),
       );
       return Factura.fromJson(response.data!);
     } on DioException catch (e) {

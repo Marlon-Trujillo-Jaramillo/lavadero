@@ -21,6 +21,7 @@ public class Factura extends AggregateRoot<UUID> {
   private final String prefijo;
   private final long numero;
   private final TotalesFactura totales;
+  private final Adquirente adquirente;
   private final Instant creadaEn;
   private EstadoFactura estado;
   private String cufe;
@@ -36,6 +37,7 @@ public class Factura extends AggregateRoot<UUID> {
       String prefijo,
       long numero,
       TotalesFactura totales,
+      Adquirente adquirente,
       EstadoFactura estado,
       String cufe,
       String pdfUrl,
@@ -52,6 +54,7 @@ public class Factura extends AggregateRoot<UUID> {
     }
     this.numero = numero;
     this.totales = Objects.requireNonNull(totales, "totales");
+    this.adquirente = adquirente;
     this.estado = Objects.requireNonNull(estado, "estado");
     this.cufe = cufe;
     this.pdfUrl = pdfUrl;
@@ -67,6 +70,7 @@ public class Factura extends AggregateRoot<UUID> {
       String prefijo,
       long numero,
       TotalesFactura totales,
+      Adquirente adquirente,
       Instant ahora) {
     return new Factura(
         UUID.randomUUID(),
@@ -76,6 +80,7 @@ public class Factura extends AggregateRoot<UUID> {
         prefijo,
         numero,
         totales,
+        adquirente,
         EstadoFactura.PENDIENTE,
         null,
         null,
@@ -152,6 +157,11 @@ public class Factura extends AggregateRoot<UUID> {
 
   public TotalesFactura getTotales() {
     return totales;
+  }
+
+  /** Vacío = consumidor final. */
+  public Optional<Adquirente> getAdquirente() {
+    return Optional.ofNullable(adquirente);
   }
 
   public EstadoFactura getEstado() {

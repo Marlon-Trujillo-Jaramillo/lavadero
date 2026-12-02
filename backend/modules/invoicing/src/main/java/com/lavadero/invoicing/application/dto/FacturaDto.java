@@ -17,4 +17,5 @@ public record FacturaDto(
     BigDecimal iva,
     BigDecimal total,
     String moneda,
+    String cliente,
     Instant creadaEn) {}

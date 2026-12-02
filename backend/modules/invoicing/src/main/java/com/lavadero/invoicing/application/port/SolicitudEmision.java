@@ -1,12 +1,12 @@
 package com.lavadero.invoicing.application.port;
 
+import com.lavadero.invoicing.domain.model.Adquirente;
 import com.lavadero.invoicing.domain.model.TotalesFactura;
 import java.time.Instant;
 
 /**
- * Lo que el proveedor necesita para emitir una factura de venta a "consumidor final" por un
- * servicio. Sin datos personales del cliente: el lavadero factura a consumidor final salvo que el
- * cliente pida factura a su nombre (siguiente versión).
+ * Lo que el proveedor necesita para emitir una factura de venta por un servicio. {@code adquirente}
+ * null = "consumidor final"; con datos, la factura va a nombre del cliente.
  */
 public record SolicitudEmision(
     String nitEmisor,
@@ -16,4 +16,5 @@ public record SolicitudEmision(
     long numero,
     Instant fecha,
     String descripcionServicio,
-    TotalesFactura totales) {}
+    TotalesFactura totales,
+    Adquirente adquirente) {}

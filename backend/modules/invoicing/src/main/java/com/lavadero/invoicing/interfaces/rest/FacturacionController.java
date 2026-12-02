@@ -13,6 +13,7 @@ import com.lavadero.invoicing.application.usecase.ListarFacturasUseCase;
 import com.lavadero.invoicing.application.usecase.ListarPorFacturarUseCase;
 import com.lavadero.invoicing.application.usecase.ObtenerDatosFiscalesUseCase;
 import com.lavadero.invoicing.interfaces.rest.dto.EstadoFacturacionResponse;
+import com.lavadero.invoicing.interfaces.rest.dto.FacturarRequest;
 import com.lavadero.invoicing.interfaces.rest.dto.GuardarDatosFiscalesRequest;
 import com.lavadero.shared.security.AlcanceSucursal;
 import com.lavadero.shared.security.PrincipalAutenticado;
@@ -91,12 +92,18 @@ public class FacturacionController {
         new ListarFacturasQuery(AlcanceSucursal.de(principal), LIMITE_FACTURAS));
   }
 
-  /** Factura (o reintenta, con el mismo número) el servicio de una reserva completada. */
+  /**
+   * Factura (o reintenta, con el mismo número) el servicio de una reserva completada. Con cuerpo, a
+   * nombre del cliente; sin cuerpo, a consumidor final.
+   */
   @PostMapping("/api/v1/facturacion/reservas/{reservaId}")
   @PreAuthorize("hasAnyRole('ADMIN_SUCURSAL','ADMIN_TENANT')")
   public FacturaDto facturar(
-      @AuthenticationPrincipal PrincipalAutenticado principal, @PathVariable UUID reservaId) {
+      @AuthenticationPrincipal PrincipalAutenticado principal,
+      @PathVariable UUID reservaId,
+      @Valid @RequestBody(required = false) FacturarRequest cliente) {
     return facturarReserva.execute(
-        new FacturarReservaCommand(reservaId, AlcanceSucursal.de(principal)));
+        new FacturarReservaCommand(
+            reservaId, AlcanceSucursal.de(principal), cliente == null ? null : cliente.toDomain()));
   }
 }

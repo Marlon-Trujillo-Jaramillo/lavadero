@@ -120,4 +120,28 @@ void main() {
     expect(estado().errorMessage, 'Solo se facturan servicios completados');
     expect(estado().facturando, isEmpty);
   });
+
+  test('a nombre del cliente envía sus datos al repositorio', () async {
+    const ana = ClienteFactura(
+      tipoDocumento: TipoDocumentoCliente.cc,
+      documento: '1020304050',
+      nombre: 'Ana Pérez',
+    );
+    when(() => repo.estado()).thenAnswer(
+      (_) async =>
+          const EstadoFacturacion(datos: _datos, proveedor: 'simulado'),
+    );
+    when(
+      () => repo.porFacturar(dias: any(named: 'dias')),
+    ).thenAnswer((_) async => [_porFacturar('r1')]);
+    when(() => repo.facturas()).thenAnswer((_) async => []);
+    when(
+      () => repo.facturar('r1', cliente: ana),
+    ).thenAnswer((_) async => _factura('r1'));
+
+    await iniciar();
+    await controller().facturar('r1', cliente: ana);
+
+    verify(() => repo.facturar('r1', cliente: ana)).called(1);
+  });
 }

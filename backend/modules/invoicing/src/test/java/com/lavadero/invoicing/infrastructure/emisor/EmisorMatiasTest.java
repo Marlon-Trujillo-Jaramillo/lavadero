@@ -33,7 +33,8 @@ class EmisorMatiasTest {
           Instant.parse("2026-12-01T15:00:00Z"),
           "Servicio de lavado: Lavado básico",
           TotalesFactura.desdePrecioConIva(
-              Money.cop(new BigDecimal("25000")), new BigDecimal("19")));
+              Money.cop(new BigDecimal("25000")), new BigDecimal("19")),
+          null);
 
   private MockRestServiceServer servidor;
   private EmisorMatias emisor;
@@ -73,6 +74,37 @@ class EmisorMatiasTest {
     assertThat(r.cufe()).isEqualTo("cufe-384");
     assertThat(r.pdfUrl()).isEqualTo("https://matias.test/f.pdf");
     servidor.verify();
+  }
+
+  @Test
+  void aNombreDelClienteEnviaSuDocumentoSinDigitoDeVerificacion() {
+    SolicitudEmision conNit =
+        new SolicitudEmision(
+            SOLICITUD.nitEmisor(),
+            SOLICITUD.razonSocialEmisor(),
+            SOLICITUD.resolucion(),
+            SOLICITUD.prefijo(),
+            SOLICITUD.numero(),
+            SOLICITUD.fecha(),
+            SOLICITUD.descripcionServicio(),
+            SOLICITUD.totales(),
+            new com.lavadero.invoicing.domain.model.Adquirente(
+                com.lavadero.invoicing.domain.model.Adquirente.TipoDocumento.NIT,
+                "900123456-7",
+                "Transportes SAS",
+                "pagos@transportes.co"));
+    servidor
+        .expect(requestTo("https://matias.test/api/ubl2.1/invoice"))
+        .andExpect(jsonPath("$.customer.dni").value("900123456"))
+        .andExpect(jsonPath("$.customer.company_name").value("Transportes SAS"))
+        .andExpect(jsonPath("$.customer.identity_document_id").value("31"))
+        .andExpect(jsonPath("$.customer.email").value("pagos@transportes.co"))
+        .andRespond(
+            withSuccess(
+                "{\"XmlDocumentKey\":\"c\",\"response\":{\"StatusCode\":\"00\"}}",
+                MediaType.APPLICATION_JSON));
+
+    assertThat(emisor.emitir(conNit).resultado()).isEqualTo(Resultado.ACEPTADA);
   }
 
   @Test

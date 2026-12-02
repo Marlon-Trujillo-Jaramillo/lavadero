@@ -3,6 +3,7 @@ package com.lavadero.invoicing.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.lavadero.invoicing.domain.model.Adquirente;
 import com.lavadero.invoicing.domain.model.DatosFiscales;
 import com.lavadero.invoicing.domain.model.EstadoFactura;
 import com.lavadero.invoicing.domain.model.Factura;
@@ -101,6 +102,20 @@ class FacturacionDominioTest {
     assertThat(factura().numeroCompleto()).isEqualTo("SETT7");
   }
 
+  @Test
+  void elDocumentoDelClienteSeValidaSegunSuTipo() {
+    assertThat(
+            new Adquirente(Adquirente.TipoDocumento.NIT, "900.123.456-7", "Empresa SAS", "a@b.co")
+                .documento())
+        .isEqualTo("900123456-7");
+    assertThatThrownBy(() -> new Adquirente(Adquirente.TipoDocumento.CC, "12AB", "Ana", null))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(
+            () -> new Adquirente(Adquirente.TipoDocumento.CC, "1020304050", "Ana", "no-es-correo"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("correo");
+  }
+
   private static DatosFiscales datos(long desde, long hasta) {
     return DatosFiscales.configurar(
         TENANT,
@@ -123,6 +138,7 @@ class FacturacionDominioTest {
         "SETT",
         7,
         TotalesFactura.desdePrecioConIva(Money.cop(new BigDecimal("25000")), new BigDecimal("19")),
+        null,
         AHORA);
   }
 }
