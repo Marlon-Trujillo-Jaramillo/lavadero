@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../../app/di/terminos_provider.dart';
 import '../../../app/router/app_routes.dart';
 import '../application/tenant_selection_controller.dart';
 
@@ -59,13 +60,14 @@ class _TenantSelectionScreenState extends ConsumerState<TenantSelectionScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(tenantSelectionControllerProvider);
     final controller = ref.read(tenantSelectionControllerProvider.notifier);
+    final t = ref.watch(terminosProvider);
 
     return AuthLayout(
-      title: 'Encuentra tu lavadero',
+      title: 'Encuentra tu ${t.negocio}',
       subtitle: 'Búscalo por nombre para reservar o entrar a tu turno.',
-      brandHeadline: 'Tu auto,\nimpecable.',
+      brandHeadline: t.eslogan,
       brandMessage:
-          'Reserva tu lavado en segundos y sigue cada paso desde el celular.',
+          'Reserva tu ${t.servicio} en segundos y sigue cada paso desde el celular.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -73,7 +75,7 @@ class _TenantSelectionScreenState extends ConsumerState<TenantSelectionScreen> {
             controller: _searchController,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'Ej. Lavadero Central',
+              hintText: 'Ej. ${t.ejemploNombre}',
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _searchController.text.isEmpty
                   ? null
@@ -104,6 +106,7 @@ class _TenantSelectionScreenState extends ConsumerState<TenantSelectionScreen> {
                 '${state.isLoading}-${state.query}-${state.results.length}',
               ),
               state: state,
+              terminos: t,
               onSelected: _select,
             ),
           ),
@@ -114,26 +117,32 @@ class _TenantSelectionScreenState extends ConsumerState<TenantSelectionScreen> {
 }
 
 class _Results extends StatelessWidget {
-  const _Results({super.key, required this.state, required this.onSelected});
+  const _Results({
+    super.key,
+    required this.state,
+    required this.terminos,
+    required this.onSelected,
+  });
 
   final TenantSelectionState state;
+  final Terminos terminos;
   final ValueChanged<TenantSummary> onSelected;
 
   @override
   Widget build(BuildContext context) {
     if (state.isLoading) return const SkeletonList.inline();
     if (state.query.trim().isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.local_car_wash_outlined,
-        title: 'Busca tu lavadero',
-        message: 'Escribe el nombre de tu lavadero para buscarlo.',
+        title: 'Busca tu ${terminos.negocio}',
+        message: 'Escribe el nombre para buscar tu ${terminos.negocio}.',
       );
     }
     if (state.results.isEmpty) {
       if (state.errorMessage != null) return const SizedBox.shrink();
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.search_off_rounded,
-        title: 'No se encontraron lavaderos',
+        title: 'No se encontraron ${terminos.negocios}',
         message: 'Revisa el nombre o prueba con otra palabra.',
       );
     }

@@ -2,6 +2,7 @@ package com.lavadero.tenant.domain.factory;
 
 import com.lavadero.tenant.domain.model.Sucursal;
 import com.lavadero.tenant.domain.model.Tenant;
+import com.lavadero.tenant.domain.model.Vertical;
 import java.util.UUID;
 
 /**
@@ -14,8 +15,8 @@ public final class TenantProvisioningFactory {
   private TenantProvisioningFactory() {}
 
   public static Resultado provisionar(
-      String nombre, String nit, String slug, UUID subscriptionPlanId) {
-    Tenant tenant = Tenant.nuevo(nombre, nit, slug, subscriptionPlanId);
+      String nombre, String nit, String slug, UUID subscriptionPlanId, Vertical vertical) {
+    Tenant tenant = Tenant.nuevo(nombre, nit, slug, subscriptionPlanId, vertical);
     Sucursal sucursalPrincipal = Sucursal.principal(tenant.getId());
     return new Resultado(tenant, sucursalPrincipal);
   }

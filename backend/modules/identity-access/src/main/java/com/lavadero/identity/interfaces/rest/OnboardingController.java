@@ -5,6 +5,7 @@ import com.lavadero.identity.application.dto.AuthResultDto;
 import com.lavadero.identity.application.usecase.OnboardingTenantUseCase;
 import com.lavadero.identity.interfaces.rest.dto.AuthResponse;
 import com.lavadero.identity.interfaces.rest.dto.OnboardingTenantRequest;
+import com.lavadero.tenant.domain.model.Vertical;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,7 +37,8 @@ public class OnboardingController {
                 request.tenantSlug(),
                 request.adminEmail(),
                 request.adminPassword(),
-                request.adminNombre()));
+                request.adminNombre(),
+                request.vertical() == null ? null : Vertical.valueOf(request.vertical())));
     return AuthResponse.from(resultado);
   }
 }

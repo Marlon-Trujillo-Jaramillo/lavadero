@@ -14,6 +14,7 @@ import com.lavadero.identity.infrastructure.security.TenantAwareTransactionAspec
 import com.lavadero.identity.infrastructure.security.TransactionManagementConfig;
 import com.lavadero.shared.application.exception.ValidationException;
 import com.lavadero.tenant.application.usecase.CrearTenantUseCase;
+import com.lavadero.tenant.domain.model.Vertical;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -108,6 +109,32 @@ class OnboardingTenantUseCaseIntegrationTest {
   }
 
   @Test
+  void sinVerticalElNegocioQuedaComoLavadero() throws Exception {
+    String slug = slugUnico();
+
+    onboarding.execute(comando(slug, "lav@lavadero.com"));
+
+    assertThat(verticalDe(slug)).isEqualTo("LAVADERO");
+  }
+
+  @Test
+  void unaBarberiaQuedaConSuVertical() throws Exception {
+    String slug = slugUnico();
+
+    onboarding.execute(
+        new OnboardingTenantCommand(
+            "Barbería " + slug,
+            "900123456-1",
+            slug,
+            "barbero@barberia.com",
+            "clave-segura-1",
+            "Dueño",
+            Vertical.BARBERIA));
+
+    assertThat(verticalDe(slug)).isEqualTo("BARBERIA");
+  }
+
+  @Test
   void unSlugRepetidoNoDejaNadaAMedias() throws Exception {
     String slug = slugUnico();
     onboarding.execute(comando(slug, "primera@lavadero.com"));
@@ -133,7 +160,13 @@ class OnboardingTenantUseCaseIntegrationTest {
 
   private static OnboardingTenantCommand comando(String slug, String email) {
     return new OnboardingTenantCommand(
-        "Lavadero " + slug, "900123456-" + slug.length(), slug, email, "clave-segura-1", "Dueña");
+        "Lavadero " + slug,
+        "900123456-" + slug.length(),
+        slug,
+        email,
+        "clave-segura-1",
+        "Dueña",
+        null);
   }
 
   private static String slugUnico() {
@@ -150,6 +183,19 @@ class OnboardingTenantUseCaseIntegrationTest {
       try (ResultSet rs = ps.executeQuery()) {
         rs.next();
         return rs.getLong(1);
+      }
+    }
+  }
+
+  private static String verticalDe(String slug) throws Exception {
+    try (Connection c =
+            DriverManager.getConnection(
+                POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+        PreparedStatement ps = c.prepareStatement("select vertical from tenant where slug = ?")) {
+      ps.setString(1, slug);
+      try (ResultSet rs = ps.executeQuery()) {
+        rs.next();
+        return rs.getString(1);
       }
     }
   }

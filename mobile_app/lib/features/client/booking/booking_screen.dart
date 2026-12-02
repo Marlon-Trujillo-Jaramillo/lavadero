@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../../app/di/terminos_provider.dart';
 import '../../shared/widgets/profile_menu_button.dart';
 import '../../shared/widgets/success_check.dart';
 import '../client_navigation.dart';
@@ -120,6 +121,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(bookingControllerProvider);
+    final t = ref.watch(terminosProvider);
     final servicio = ref.watch(servicioElegidoProvider);
     final controller = ref.read(bookingControllerProvider.notifier);
 
@@ -140,6 +142,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
       return Scaffold(
         body: SafeArea(
           child: _ConfirmacionReserva(
+            terminos: t,
             reserva: creada,
             servicio:
                 state.servicios
@@ -203,11 +206,11 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
               const SkeletonList.inline(itemCount: 4)
             else if (state.servicios.isEmpty) ...[
               if (state.errorMessage == null)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.local_car_wash_outlined,
                   title: 'Aún no hay servicios',
                   message:
-                      'Este lavadero todavía no publicó servicios para '
+                      '${Terminos.capitalizar(t.esteNegocio)} todavía no publicó servicios para '
                       'reservar.',
                 ),
             ] else ...[
@@ -331,7 +334,8 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                   isAplicando: state.isAplicandoCupon,
                   // El backend valida el cupón contra un servicio y una hora.
                   habilitado: servicio != null && _horario != null,
-                  descuento: state.cupon != null &&
+                  descuento:
+                      state.cupon != null &&
                           state.cotizacion?.tieneDescuento == true
                       ? state.cotizacion
                       : null,
@@ -814,6 +818,7 @@ class _ResumenBar extends StatelessWidget {
 
 class _ConfirmacionReserva extends StatelessWidget {
   const _ConfirmacionReserva({
+    required this.terminos,
     required this.reserva,
     required this.servicio,
     required this.sucursal,
@@ -821,6 +826,7 @@ class _ConfirmacionReserva extends StatelessWidget {
     required this.onReservarOtra,
   });
 
+  final Terminos terminos;
   final Reserva reserva;
   final ServiceItem? servicio;
   final Sucursal? sucursal;
@@ -931,7 +937,7 @@ class _ConfirmacionReserva extends StatelessWidget {
                   const SizedBox(height: LavaderoSpacing.sm),
                   TextButton(
                     onPressed: onReservarOtra,
-                    child: const Text('Reservar otro lavado'),
+                    child: Text('Reservar otro ${terminos.servicio}'),
                   ),
                 ],
               ),

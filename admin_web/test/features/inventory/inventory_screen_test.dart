@@ -1,4 +1,5 @@
 import 'package:admin_web/app/di/providers.dart';
+import 'package:admin_web/app/di/terminos_provider.dart';
 import 'package:admin_web/features/inventory/application/inventory_controller.dart';
 import 'package:admin_web/features/inventory/inventory_screen.dart';
 import 'package:flutter/material.dart';
@@ -81,6 +82,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          negocioActualProvider.overrideWith((ref) async => null),
           inventarioRepositoryProvider.overrideWithValue(repo),
           schedulingRepositoryProvider.overrideWithValue(scheduling),
           puedeGestionarInventarioProvider.overrideWithValue(dueno),

@@ -17,7 +17,7 @@ class ValidacionAltasTest {
 
   private static OnboardingTenantRequest alta(String slug, String email, String password) {
     return new OnboardingTenantRequest(
-        "Lavadero Centro", "900123456-7", slug, email, password, "Dueña");
+        "Lavadero Centro", "900123456-7", slug, email, password, "Dueña", null);
   }
 
   private static Set<String> camposInvalidos(Object request) {
@@ -62,5 +62,23 @@ class ValidacionAltasTest {
         .containsExactly("tenantSlug");
     assertThat(camposInvalidos(alta("ab", "duena@lavadero.com", "clave-segura")))
         .containsExactly("tenantSlug");
+  }
+
+  @Test
+  void laVerticalEsOpcionalPeroSoloAdmiteLasConocidas() {
+    assertThat(camposInvalidos(conVertical("BARBERIA"))).isEmpty();
+    assertThat(camposInvalidos(conVertical("TALLER"))).containsExactly("vertical");
+    assertThat(camposInvalidos(conVertical("barberia"))).containsExactly("vertical");
+  }
+
+  private static OnboardingTenantRequest conVertical(String vertical) {
+    return new OnboardingTenantRequest(
+        "Barbería Centro",
+        "900123456-7",
+        "barberia-centro",
+        "duena@barberia.com",
+        "clave-segura",
+        "Dueña",
+        vertical);
   }
 }

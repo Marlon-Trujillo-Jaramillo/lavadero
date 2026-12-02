@@ -28,6 +28,16 @@ class TenantRepository {
     }
   }
 
+  /// Negocio del usuario autenticado, con su vertical (`GET /negocio`).
+  Future<TenantSummary> negocioActual() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/negocio');
+      return TenantSummary.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
   Future<List<SubscriptionPlan>> listarPlanes() async {
     try {
       final response = await _dio.get<List<dynamic>>('/plataforma/planes');

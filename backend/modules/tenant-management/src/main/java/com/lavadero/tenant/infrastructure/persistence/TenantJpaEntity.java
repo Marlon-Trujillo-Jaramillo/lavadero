@@ -35,6 +35,9 @@ public class TenantJpaEntity {
   @Column(name = "fecha_creacion", nullable = false)
   private Instant fechaCreacion;
 
+  @Column(nullable = false)
+  private String vertical;
+
   protected TenantJpaEntity() {}
 
   public TenantJpaEntity(
@@ -44,7 +47,8 @@ public class TenantJpaEntity {
       String slug,
       String estado,
       UUID subscriptionPlanId,
-      Instant fechaCreacion) {
+      Instant fechaCreacion,
+      String vertical) {
     this.id = id;
     this.nombre = nombre;
     this.nit = nit;
@@ -52,6 +56,7 @@ public class TenantJpaEntity {
     this.estado = estado;
     this.subscriptionPlanId = subscriptionPlanId;
     this.fechaCreacion = fechaCreacion;
+    this.vertical = vertical;
   }
 
   public UUID getId() {
@@ -80,5 +85,9 @@ public class TenantJpaEntity {
 
   public Instant getFechaCreacion() {
     return fechaCreacion;
+  }
+
+  public String getVertical() {
+    return vertical;
   }
 }

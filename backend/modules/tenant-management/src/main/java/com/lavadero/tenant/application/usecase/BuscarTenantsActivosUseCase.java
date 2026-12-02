@@ -25,7 +25,7 @@ public class BuscarTenantsActivosUseCase implements UseCase<String, List<TenantR
   public List<TenantResumenDto> execute(String query) {
     String texto = query == null ? "" : query;
     return tenantRepository.buscarActivosPorNombre(texto).stream()
-        .map(t -> new TenantResumenDto(t.getId(), t.getSlug(), t.getNombre()))
+        .map(TenantResumenDto::de)
         .toList();
   }
 }

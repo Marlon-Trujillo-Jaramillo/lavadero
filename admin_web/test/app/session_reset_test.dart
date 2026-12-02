@@ -1,5 +1,6 @@
 import 'package:admin_web/app/admin_shell.dart';
 import 'package:admin_web/app/di/providers.dart';
+import 'package:admin_web/app/di/terminos_provider.dart';
 import 'package:admin_web/features/dashboard/application/dashboard_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,7 +30,10 @@ void main() {
       () => scheduling.resumenVentas(desde: any(named: 'desde'), hasta: any(named: 'hasta')),
     ).thenAnswer((_) async => _resumen(ingresos));
     final container = ProviderContainer(
-      overrides: [schedulingRepositoryProvider.overrideWithValue(scheduling)],
+      overrides: [
+        negocioActualProvider.overrideWith((ref) async => null),
+        schedulingRepositoryProvider.overrideWithValue(scheduling),
+      ],
     );
     addTearDown(container.dispose);
 

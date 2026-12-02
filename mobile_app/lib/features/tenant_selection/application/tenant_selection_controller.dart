@@ -67,5 +67,6 @@ class TenantSelectionController extends Notifier<TenantSelectionState> {
   void select(TenantSummary tenant) {
     ref.read(selectedTenantSlugProvider.notifier).state = tenant.slug;
     ref.read(selectedTenantNameProvider.notifier).state = tenant.nombre;
+    ref.read(selectedTenantVerticalProvider.notifier).state = tenant.vertical;
   }
 }

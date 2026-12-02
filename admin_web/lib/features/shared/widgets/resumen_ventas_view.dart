@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
+
+import '../../../app/di/terminos_provider.dart';
 
 /// Renderiza un [ResumenVentas]: KPIs (ingresos, reservas completadas, ticket
 /// promedio, servicio estrella) + ranking de servicios más pedidos con barras
@@ -8,13 +11,14 @@ import 'package:lavadero_core/lavadero_core.dart';
 ///
 /// No es scrollable por sí mismo: el llamador lo pone dentro de su
 /// `ListView`/`SingleChildScrollView`.
-class ResumenVentasView extends StatelessWidget {
+class ResumenVentasView extends ConsumerWidget {
   const ResumenVentasView({super.key, required this.resumen});
 
   final ResumenVentas resumen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(terminosProvider);
     final scheme = Theme.of(context).colorScheme;
     final completadas = resumen.totalReservasCompletadas;
     final ticketPromedio = completadas == 0
@@ -34,7 +38,7 @@ class ResumenVentasView extends StatelessWidget {
       ),
       StatCard(
         icon: Icons.local_car_wash_outlined,
-        label: 'Lavados completados',
+        label: '${Terminos.capitalizar(t.servicios)} completados',
         value: '$completadas',
         caption: completadas == 1 ? 'reserva' : 'reservas',
         color: LavaderoColors.aqua,
@@ -43,7 +47,7 @@ class ResumenVentasView extends StatelessWidget {
         icon: Icons.receipt_long_outlined,
         label: 'Ticket promedio',
         value: Formato.moneda(ticketPromedio, resumen.moneda),
-        caption: 'por lavado',
+        caption: 'por ${t.servicio}',
         color: LavaderoColors.success,
       ),
       StatCard(
@@ -87,11 +91,11 @@ class ResumenVentasView extends StatelessWidget {
           subtitle: 'Reservas completadas por servicio',
         ),
         if (resumen.serviciosMasPedidos.isEmpty)
-          const LavaderoCard(
+          LavaderoCard(
             child: EmptyState(
               minHeight: LavaderoSizes.emptyStateMinHeight,
               icon: Icons.local_car_wash_outlined,
-              title: 'Aún no hay lavados completados',
+              title: 'Aún no hay ${t.servicios} completados',
               message:
                   'Cuando tu equipo complete reservas en este rango, '
                   'verás aquí qué servicios se piden más.',

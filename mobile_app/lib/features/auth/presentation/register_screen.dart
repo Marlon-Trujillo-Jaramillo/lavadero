@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
 import '../../../app/di/providers.dart';
+import '../../../app/di/terminos_provider.dart';
 import '../../../app/router/app_routes.dart';
 import '../application/auth_controller.dart';
 import 'widgets/auth_widgets.dart';
@@ -71,17 +72,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final tenantSlug = ref.watch(selectedTenantSlugProvider);
+    final t = ref.watch(terminosProvider);
 
     if (tenantSlug == null) {
       // Mismo resguardo que el login: sin lavadero elegido no hay a dónde
       // registrarse (antes el botón quedaba deshabilitado sin explicación).
       return AuthLayout(
-        title: 'Elige tu lavadero',
-        subtitle: 'Para crear tu cuenta, primero busca tu lavadero.',
+        title: 'Elige tu ${t.negocio}',
+        subtitle: 'Para crear tu cuenta, primero busca tu ${t.negocio}.',
         child: FilledButton.icon(
           onPressed: () => context.go(AppRoutes.tenantSelection),
           icon: const Icon(Icons.search_rounded),
-          label: const Text('Buscar lavadero'),
+          label: Text('Buscar ${t.negocio}'),
         ),
       );
     }
@@ -89,10 +91,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return AuthLayout(
       leading: AuthBackButton(onPressed: _irALogin),
       title: 'Crea tu cuenta',
-      subtitle: 'Reserva tu primer lavado en menos de un minuto.',
-      brandHeadline: 'Tu auto,\nimpecable.',
+      subtitle: 'Reserva tu primer ${t.servicio} en menos de un minuto.',
+      brandHeadline: t.eslogan,
       brandMessage:
-          'Reserva tu lavado en segundos y sigue cada paso desde el celular.',
+          'Reserva tu ${t.servicio} en segundos y sigue cada paso desde el celular.',
       child: AutofillGroup(
         child: Form(
           key: _formKey,

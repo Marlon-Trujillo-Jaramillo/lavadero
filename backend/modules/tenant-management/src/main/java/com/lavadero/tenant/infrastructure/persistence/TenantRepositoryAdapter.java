@@ -2,6 +2,7 @@ package com.lavadero.tenant.infrastructure.persistence;
 
 import com.lavadero.tenant.domain.model.Tenant;
 import com.lavadero.tenant.domain.model.TenantEstado;
+import com.lavadero.tenant.domain.model.Vertical;
 import com.lavadero.tenant.domain.repository.TenantRepository;
 import java.util.List;
 import java.util.Optional;
@@ -61,7 +62,8 @@ class TenantRepositoryAdapter implements TenantRepository {
             tenant.getSlug(),
             tenant.getEstado().name(),
             tenant.getSubscriptionPlanId(),
-            tenant.getFechaCreacion());
+            tenant.getFechaCreacion(),
+            tenant.getVertical().name());
     jpaRepository.save(entity);
     return tenant;
   }
@@ -74,6 +76,7 @@ class TenantRepositoryAdapter implements TenantRepository {
         entity.getSlug(),
         TenantEstado.valueOf(entity.getEstado()),
         entity.getSubscriptionPlanId(),
-        entity.getFechaCreacion());
+        entity.getFechaCreacion(),
+        Vertical.valueOf(entity.getVertical()));
   }
 }

@@ -56,7 +56,7 @@ class LoginUseCaseTest {
   void setUp() {
     when(limitador.registrarIntento(anyString())).thenReturn(true);
     when(tenants.execute("lavadero-uno"))
-        .thenReturn(new TenantResumenDto(TENANT_ID, "lavadero-uno", "Lavadero"));
+        .thenReturn(new TenantResumenDto(TENANT_ID, "lavadero-uno", "Lavadero", "LAVADERO"));
     useCase = new LoginUseCase(usuarios, tenants, encoder, tokenIssuer, limitador);
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../app/di/terminos_provider.dart';
 import '../shared/widgets/admin_page.dart';
 import 'application/branches_controller.dart';
 
@@ -13,6 +14,7 @@ class BranchesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(branchesControllerProvider);
+    final t = ref.watch(terminosProvider);
     final controller = ref.read(branchesControllerProvider.notifier);
     final sucursales = state.sucursales;
     final capacidadTotal = sucursales.fold<int>(
@@ -28,7 +30,7 @@ class BranchesScreen extends ConsumerWidget {
                 value: '${sucursales.length}',
                 label:
                     '${sucursales.length == 1 ? 'sucursal' : 'sucursales'} · '
-                    '$capacidadTotal ${capacidadTotal == 1 ? 'puesto' : 'puestos'} de lavado en total',
+                    '$capacidadTotal ${capacidadTotal == 1 ? t.puesto : t.puestos} en total',
               ),
         actions: [
           FilledButton.icon(
@@ -57,7 +59,7 @@ class BranchesScreen extends ConsumerWidget {
           title: 'Agrega tu primera sucursal',
           message:
               'Cada sucursal tiene su propia agenda y capacidad. Normalmente la '
-              'sucursal "Principal" se crea sola al registrar tu lavadero.',
+              'sucursal "Principal" se crea sola al registrar tu ${t.negocio}.',
           actionLabel: 'Nueva sucursal',
           onAction: () => _abrirFormulario(context),
         ),
@@ -156,8 +158,8 @@ class _SucursalCard extends StatelessWidget {
   }
 }
 
-/// Capacidad simultánea como fila de "puestos" (uno por auto que se puede atender a la vez).
-class _Capacidad extends StatelessWidget {
+/// Capacidad simultánea como fila de "puestos" (uno por cliente que se puede atender a la vez).
+class _Capacidad extends ConsumerWidget {
   const _Capacidad({required this.puestos});
 
   final int puestos;
@@ -165,7 +167,8 @@ class _Capacidad extends StatelessWidget {
   static const int _maxVisibles = 8;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final visibles = puestos.clamp(0, _maxVisibles);
@@ -183,7 +186,9 @@ class _Capacidad extends StatelessWidget {
               ),
               const SizedBox(height: LavaderoSpacing.xxs),
               Text(
-                puestos == 1 ? '1 auto a la vez' : '$puestos autos a la vez',
+                puestos == 1
+                    ? '1 ${t.atendido} a la vez'
+                    : '$puestos ${t.atendidos} a la vez',
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontFeatures: LavaderoTypography.tabular,
                 ),
@@ -299,6 +304,7 @@ class _SucursalFormDialogState extends ConsumerState<_SucursalFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final t = ref.watch(terminosProvider);
     return LavaderoFormDialog(
       title: _esEdicion ? 'Editar sucursal' : 'Nueva sucursal',
       subtitle: _esEdicion
@@ -337,10 +343,10 @@ class _SucursalFormDialogState extends ConsumerState<_SucursalFormDialog> {
         TextFormField(
           controller: _capacidadController,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: 'Capacidad simultánea',
-            prefixIcon: Icon(Icons.directions_car_outlined),
-            helperText: 'Cuántos autos puedes lavar al mismo tiempo.',
+            prefixIcon: const Icon(Icons.directions_car_outlined),
+            helperText: t.capacidadAyuda,
           ),
           validator: (value) {
             final n = int.tryParse(value?.trim() ?? '');

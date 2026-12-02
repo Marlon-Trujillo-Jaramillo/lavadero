@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../app/di/terminos_provider.dart';
 import '../shared/widgets/resumen_ventas_view.dart';
 import 'application/dashboard_controller.dart';
 import 'widgets/tendencia_ventas.dart';
@@ -32,7 +33,7 @@ class DashboardScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Saludo(fecha: hoy),
+                _Saludo(fecha: hoy, terminos: ref.watch(terminosProvider)),
                 const SizedBox(height: LavaderoSpacing.lg),
                 _contenido(state, controller),
               ],
@@ -72,9 +73,10 @@ class DashboardScreen extends ConsumerWidget {
 
 /// Tarjeta héroe con el saludo según la hora y la fecha de hoy.
 class _Saludo extends StatelessWidget {
-  const _Saludo({required this.fecha});
+  const _Saludo({required this.fecha, required this.terminos});
 
   final DateTime fecha;
+  final Terminos terminos;
 
   String get _saludo => switch (fecha.hour) {
     < 12 => 'Buenos días',
@@ -103,7 +105,7 @@ class _Saludo extends StatelessWidget {
                   ),
                   const SizedBox(height: LavaderoSpacing.xs),
                   Text(
-                    'Así va tu lavadero hoy, ${Formato.fechaCorta(fecha)}.',
+                    'Así va tu ${terminos.negocio} hoy, ${Formato.fechaCorta(fecha)}.',
                     style: textTheme.bodyLarge?.copyWith(
                       color: LavaderoColors.onBrandMuted,
                     ),

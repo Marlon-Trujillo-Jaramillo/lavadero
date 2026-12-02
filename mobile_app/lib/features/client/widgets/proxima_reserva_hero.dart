@@ -1,13 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../../app/di/terminos_provider.dart';
 
 /// Tarjeta héroe del inicio con la reserva activa más cercana: servicio,
 /// cuándo, y una barra que se llena a medida que se acerca la hora (o que
 /// avanza el lavado, si ya está en curso).
-class ProximaReservaHero extends StatelessWidget {
+class ProximaReservaHero extends ConsumerWidget {
   const ProximaReservaHero({
     super.key,
     required this.reserva,
@@ -62,7 +64,8 @@ class ProximaReservaHero extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     final inicio = reserva.fechaHoraInicio.toLocal();
     final secundario = LavaderoColors.onBrandMuted;
@@ -90,7 +93,7 @@ class ProximaReservaHero extends StatelessWidget {
             ),
             const SizedBox(height: LavaderoSpacing.md),
             Text(
-              servicio?.nombre ?? 'Tu lavado',
+              servicio?.nombre ?? 'Tu ${t.servicio}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleLarge?.copyWith(
@@ -143,13 +146,14 @@ class ProximaReservaHero extends StatelessWidget {
 }
 
 /// Héroe alternativo cuando no hay reservas activas: invita a reservar.
-class ReservarCtaHero extends StatelessWidget {
+class ReservarCtaHero extends ConsumerWidget {
   const ReservarCtaHero({super.key, required this.onReservar});
 
   final VoidCallback onReservar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     return LavaderoCard(
       gradient: LavaderoGradients.deep,
@@ -163,7 +167,7 @@ class ReservarCtaHero extends StatelessWidget {
           ),
           const SizedBox(height: LavaderoSpacing.md),
           Text(
-            'Agenda tu próximo lavado',
+            'Agenda tu próximo ${t.servicio}',
             style: theme.textTheme.titleLarge?.copyWith(
               color: LavaderoColors.white,
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../../app/di/terminos_provider.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../shared/widgets/profile_menu_button.dart';
 import '../shifts/application/agenda_controller.dart';
@@ -32,6 +33,7 @@ class IncidentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(incidentsControllerProvider);
+    final t = ref.watch(terminosProvider);
     final controller = ref.read(incidentsControllerProvider.notifier);
 
     return Scaffold(
@@ -72,7 +74,7 @@ class IncidentsScreen extends ConsumerWidget {
                   title: 'Sin incidencias',
                   message:
                       'No has reportado incidencias. Si algo sale mal en un '
-                      'lavado, repórtalo aquí.',
+                      '${t.servicio}, repórtalo aquí.',
                   actionLabel: 'Reportar incidencia',
                   onAction: () => _abrirFormulario(context),
                 ),
@@ -231,6 +233,7 @@ class _IncidenciaFormSheetState extends ConsumerState<_IncidenciaFormSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final t = ref.watch(terminosProvider);
     final reservas = ref.watch(agendaControllerProvider).reservas.toList()
       ..sort((a, b) => a.fechaHoraInicio.compareTo(b.fechaHoraInicio));
 
@@ -258,7 +261,7 @@ class _IncidenciaFormSheetState extends ConsumerState<_IncidenciaFormSheet> {
                 Text('Reportar incidencia', style: theme.textTheme.titleLarge),
                 const SizedBox(height: LavaderoSpacing.xxs),
                 Text(
-                  'El administrador del lavadero la verá de inmediato.',
+                  'El administrador ${t.delNegocio} la verá de inmediato.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

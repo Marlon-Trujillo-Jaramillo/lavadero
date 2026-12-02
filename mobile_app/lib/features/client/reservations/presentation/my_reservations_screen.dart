@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../../../app/di/terminos_provider.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../client_navigation.dart';
 import '../application/my_reservations_controller.dart';
@@ -20,6 +21,7 @@ class MyReservationsScreen extends ConsumerWidget {
     ServiceItem? servicio,
   ) async {
     final inicio = reserva.fechaHoraInicio.toLocal();
+    final t = ref.read(terminosProvider);
     final confirmado = await showDialog<bool>(
       context: context,
       builder: (context) {
@@ -28,7 +30,7 @@ class MyReservationsScreen extends ConsumerWidget {
           icon: Icon(Icons.event_busy_rounded, color: scheme.error),
           title: const Text('¿Cancelar esta reserva?'),
           content: Text(
-            '${servicio?.nombre ?? 'Tu lavado'} · '
+            '${servicio?.nombre ?? 'Tu ${t.servicio}'} · '
             '${Formato.diaRelativo(inicio)} a las ${Formato.hora(inicio)}.\n'
             'Esta acción no se puede deshacer.',
           ),
@@ -64,6 +66,7 @@ class MyReservationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(myReservationsControllerProvider);
+    final t = ref.watch(terminosProvider);
     final controller = ref.read(myReservationsControllerProvider.notifier);
     final ahora = DateTime.now();
     final proximas = state.proximas(ahora);
@@ -94,7 +97,7 @@ class MyReservationsScreen extends ConsumerWidget {
       PageHeader(
         title: 'Mis reservas',
         description: proximas.isEmpty
-            ? 'Tu historial de lavados'
+            ? 'Tu historial de ${t.servicios}'
             : proximas.length == 1
             ? 'Tienes 1 reserva activa'
             : 'Tienes ${proximas.length} reservas activas',
@@ -111,8 +114,8 @@ class MyReservationsScreen extends ConsumerWidget {
         EmptyState(
           icon: Icons.event_note_outlined,
           title: 'Todavía no tienes reservas',
-          message: 'Cuando reserves un lavado, lo verás aquí.',
-          actionLabel: 'Reservar un lavado',
+          message: 'Cuando reserves un ${t.servicio}, lo verás aquí.',
+          actionLabel: 'Reservar un ${t.servicio}',
           onAction: () =>
               ref.read(clienteTabProvider.notifier).ir(ClienteTab.reservar),
         ),

@@ -1,6 +1,8 @@
+import 'package:admin_web/app/di/terminos_provider.dart';
 import 'package:admin_web/features/dashboard/application/dashboard_controller.dart';
 import 'package:admin_web/features/dashboard/widgets/tendencia_ventas.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
@@ -30,9 +32,12 @@ void main() {
     ];
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: TendenciaVentas(serie: serie, hoy: hoy, ayer: ayer),
+      ProviderScope(
+        overrides: [negocioActualProvider.overrideWith((ref) async => null)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: TendenciaVentas(serie: serie, hoy: hoy, ayer: ayer),
+          ),
         ),
       ),
     );
@@ -51,9 +56,12 @@ void main() {
     ];
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: TendenciaVentas(serie: serie, hoy: hoy, ayer: null),
+      ProviderScope(
+        overrides: [negocioActualProvider.overrideWith((ref) async => null)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: TendenciaVentas(serie: serie, hoy: hoy, ayer: null),
+          ),
         ),
       ),
     );

@@ -43,7 +43,7 @@ class TenantAdminScreen extends ConsumerWidget {
         children: [
           const SectionHeader(
             title: 'Planes de suscripción',
-            subtitle: 'Lo que paga cada lavadero por usar la plataforma.',
+            subtitle: 'Lo que paga cada negocio por usar la plataforma.',
           ),
           if (planes.errorMessage != null) ...[
             ErrorBanner(
@@ -64,8 +64,7 @@ class TenantAdminScreen extends ConsumerWidget {
                 minHeight: LavaderoSizes.emptyStateMinHeight,
                 icon: Icons.workspace_premium_outlined,
                 title: 'Todavía no hay planes',
-                message:
-                    'Crea el primer plan para poder dar de alta lavaderos.',
+                message: 'Crea el primer plan para poder dar de alta negocios.',
                 actionLabel: 'Nuevo plan',
                 onAction: () => _abrirFormulario(context),
               ),
@@ -119,18 +118,18 @@ class _DirectorioLavaderos extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          title: 'Lavaderos activos',
+          title: 'Negocios activos',
           subtitle: state.isLoading
               ? 'Buscando…'
               : '${state.tenants.length} '
-                    '${state.tenants.length == 1 ? 'lavadero' : 'lavaderos'}'
+                    '${state.tenants.length == 1 ? 'negocio' : 'negocios'}'
                     '${state.query.trim().isEmpty ? ' en la plataforma' : ' encontrados'}',
           trailing: SizedBox(
             width: _anchoBuscador,
             child: TextField(
               onChanged: controller.buscar,
               decoration: const InputDecoration(
-                hintText: 'Buscar lavadero',
+                hintText: 'Buscar negocio',
                 prefixIcon: Icon(Icons.search_rounded),
                 isDense: true,
               ),
@@ -147,8 +146,8 @@ class _DirectorioLavaderos extends ConsumerWidget {
               padding: const EdgeInsets.all(LavaderoSpacing.lg),
               child: Text(
                 state.query.trim().isEmpty
-                    ? 'Aún no hay lavaderos activos en la plataforma.'
-                    : 'Ningún lavadero coincide con "${state.query.trim()}".',
+                    ? 'Aún no hay negocios activos en la plataforma.'
+                    : 'Ningún negocio coincide con "${state.query.trim()}".',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
@@ -315,8 +314,8 @@ class _PlanFormDialogState extends ConsumerState<_PlanFormDialog> {
     return LavaderoFormDialog(
       title: _esEdicion ? 'Editar plan' : 'Nuevo plan',
       subtitle: _esEdicion
-          ? 'Los lavaderos verán los cambios en su próximo cobro.'
-          : 'Quedará disponible para los lavaderos de la plataforma.',
+          ? 'Los negocios verán los cambios en su próximo cobro.'
+          : 'Quedará disponible para los negocios de la plataforma.',
       icon: Icons.workspace_premium_rounded,
       formKey: _formKey,
       isLoading: _isLoading,

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
 import '../../../app/di/providers.dart';
+import '../../../app/di/terminos_provider.dart';
 
 /// Suscripción del tenant (ADMIN_TENANT): planes disponibles, inicio del pago en el Web Checkout
 /// de Wompi e historial de pagos (`/api/v1/pagos`). El estado de cada pago lo fija el webhook de
@@ -75,8 +76,8 @@ final subscriptionControllerProvider =
     );
 
 class SubscriptionController extends Notifier<SubscriptionState> {
-  static const mensajePasarelaNoConfigurada =
-      'Los pagos en línea todavía no están habilitados para tu lavadero. '
+  static String mensajePasarelaNoConfigurada(Terminos t) =>
+      'Los pagos en línea todavía no están habilitados para tu ${t.negocio}. '
       'Intenta más tarde o escríbenos para activar tu plan.';
 
   static const mensajePlanesSinPermiso =
@@ -174,6 +175,8 @@ class SubscriptionController extends Notifier<SubscriptionState> {
     final pasarelaNoConfigurada =
         e.isValidationError &&
         (mensaje.contains('wompi') || mensaje.contains('configurad'));
-    return pasarelaNoConfigurada ? mensajePasarelaNoConfigurada : e.message;
+    return pasarelaNoConfigurada
+        ? mensajePasarelaNoConfigurada(ref.read(terminosProvider))
+        : e.message;
   }
 }

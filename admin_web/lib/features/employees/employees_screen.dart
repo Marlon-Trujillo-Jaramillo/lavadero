@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../app/di/terminos_provider.dart';
 import '../shared/widgets/admin_page.dart';
 import 'application/employees_controller.dart';
 
@@ -29,6 +30,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(employeesControllerProvider);
+    final t = ref.watch(terminosProvider);
     final controller = ref.read(employeesControllerProvider.notifier);
     final sucursalesPorId = {for (final s in state.sucursales) s.id: s};
     final termino = _busqueda.trim().toLowerCase();
@@ -78,7 +80,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
           icon: Icons.groups_outlined,
           title: 'Arma tu equipo',
           message:
-              'Da de alta a tus lavadores para que vean su agenda del día y '
+              'Da de alta a tus ${t.empleados} para que vean su agenda del día y '
               'registren cada servicio desde la app.',
           actionLabel: 'Nuevo empleado',
           onAction: _abrirFormulario,

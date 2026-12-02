@@ -2,6 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:admin_web/app/admin_shell.dart';
 import 'package:admin_web/app/di/providers.dart';
+import 'package:admin_web/app/di/terminos_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +41,7 @@ ProviderScope _appConDashboardMockeado(Widget home) {
   when(() => catalogRepository.listar()).thenAnswer((_) async => const []);
   return ProviderScope(
     overrides: [
+      negocioActualProvider.overrideWith((ref) async => null),
       schedulingRepositoryProvider.overrideWithValue(schedulingRepository),
       catalogRepositoryProvider.overrideWithValue(catalogRepository),
     ],
