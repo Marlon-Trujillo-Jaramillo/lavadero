@@ -18,6 +18,9 @@ public interface FacturaRepository {
   /** Las más recientes primero. {@code sucursalId} null = todo el lavadero. */
   List<Factura> recientes(UUID sucursalId, int limite);
 
+  /** El número más alto ya usado con este prefijo en el lavadero; 0 si no hay facturas. */
+  long ultimoNumero(String prefijo);
+
   /** De estas reservas, cuáles ya tienen factura. */
   Set<UUID> reservasFacturadas(Collection<UUID> reservaIds);
 }

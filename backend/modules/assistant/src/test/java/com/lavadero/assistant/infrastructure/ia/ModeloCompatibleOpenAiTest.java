@@ -84,6 +84,6 @@ class ModeloCompatibleOpenAiTest {
   }
 
   private static AsistenteIaProperties propiedades(String llave) {
-    return new AsistenteIaProperties("https://ia.test/v1", llave, "modelo-x", 5, 20);
+    return new AsistenteIaProperties("https://ia.test/v1", llave, "modelo-x", 5, 20, 5);
   }
 }

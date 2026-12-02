@@ -106,6 +106,8 @@ lavadero:
       timeout-segundos: 20
       # Llamadas al modelo por lavadero y por minuto; pasado eso responde el motor de reglas.
       max-por-minuto: ${LAVADERO_ASISTENTE_IA_MAX_POR_MINUTO:20}
+      # Y por cliente: uno solo no deja al resto del lavadero sin IA.
+      max-por-usuario: ${LAVADERO_ASISTENTE_IA_MAX_POR_USUARIO:5}
   # Facturación electrónica (módulo invoicing, docs/specs/018). `simulado` = no envía nada a la
   # DIAN (demo y desarrollo); `matias` = MATIAS API con su token (sandbox o producción).
   facturacion:

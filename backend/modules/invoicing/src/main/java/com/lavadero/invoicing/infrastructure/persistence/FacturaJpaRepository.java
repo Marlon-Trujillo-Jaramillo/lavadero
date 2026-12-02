@@ -21,6 +21,9 @@ interface FacturaJpaRepository extends JpaRepository<FacturaJpaEntity, UUID> {
   List<FacturaJpaEntity> recientes(
       @Param("sucursalId") UUID sucursalId, @Param("limite") int limite);
 
+  @Query("select coalesce(max(f.numero), 0) from FacturaJpaEntity f where f.prefijo = :prefijo")
+  long ultimoNumero(@Param("prefijo") String prefijo);
+
   @Query("select f.reservaId from FacturaJpaEntity f where f.reservaId in :reservaIds")
   List<UUID> reservasFacturadas(@Param("reservaIds") Collection<UUID> reservaIds);
 }

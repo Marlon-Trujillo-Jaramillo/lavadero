@@ -67,6 +67,7 @@ class FacturacionDominioTest {
             100,
             new BigDecimal("19"),
             antes,
+            2,
             AHORA);
 
     assertThat(despues.getSiguienteNumero()).isEqualTo(3);
@@ -78,7 +79,17 @@ class FacturacionDominioTest {
     assertThatThrownBy(
             () ->
                 DatosFiscales.configurar(
-                    TENANT, "abc", "X", "18760000001", "SETT", 1, 10, BigDecimal.TEN, null, AHORA))
+                    TENANT,
+                    "abc",
+                    "X",
+                    "18760000001",
+                    "SETT",
+                    1,
+                    10,
+                    BigDecimal.TEN,
+                    null,
+                    0,
+                    AHORA))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("NIT");
   }
@@ -116,6 +127,46 @@ class FacturacionDominioTest {
         .hasMessageContaining("correo");
   }
 
+  @Test
+  void volverAUnPrefijoYaUsadoSigueDespuesDeLaUltimaFacturaEmitida() {
+    DatosFiscales conOtroPrefijo = configurar("OTRO", 1, 100, datos(1, 100), 0);
+
+    DatosFiscales deVuelta = configurar("SETT", 1, 100, conOtroPrefijo, 40);
+
+    assertThat(deVuelta.getSiguienteNumero()).isEqualTo(41);
+  }
+
+  @Test
+  void cambiarElRangoNoBajaElConsecutivoPorDebajoDeLoYaEmitido() {
+    DatosFiscales antes = datos(1, 100);
+
+    DatosFiscales despues = configurar("SETT", 1, 500, antes, 70);
+
+    assertThat(despues.getSiguienteNumero()).isEqualTo(71);
+  }
+
+  @Test
+  void unRangoNuevoPorEncimaDeLoEmitidoEmpiezaEnSuInicio() {
+    assertThat(configurar("SETT", 1000, 2000, datos(1, 100), 70).getSiguienteNumero())
+        .isEqualTo(1000);
+  }
+
+  private static DatosFiscales configurar(
+      String prefijo, long desde, long hasta, DatosFiscales anteriores, long ultimoEmitido) {
+    return DatosFiscales.configurar(
+        TENANT,
+        "900123456-7",
+        "Lavadero S.A.S.",
+        "18760000001",
+        prefijo,
+        desde,
+        hasta,
+        new BigDecimal("19"),
+        anteriores,
+        ultimoEmitido,
+        AHORA);
+  }
+
   private static DatosFiscales datos(long desde, long hasta) {
     return DatosFiscales.configurar(
         TENANT,
@@ -127,6 +178,7 @@ class FacturacionDominioTest {
         hasta,
         new BigDecimal("19"),
         null,
+        0,
         AHORA);
   }
 

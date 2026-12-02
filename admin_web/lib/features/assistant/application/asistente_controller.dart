@@ -132,6 +132,7 @@ class AsistenteController extends Notifier<AsistenteState> {
           MensajeAsistente(
             autor: AutorMensaje.asistente,
             texto: respuesta.texto,
+            firma: respuesta.firma,
           ),
         ],
         enviando: false,

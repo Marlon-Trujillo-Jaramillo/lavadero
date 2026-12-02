@@ -3,6 +3,7 @@ package com.lavadero.assistant.application.usecase;
 import com.lavadero.assistant.application.command.ResponderMensajeCommand;
 import com.lavadero.assistant.application.dto.RespuestaAsistenteDto;
 import com.lavadero.assistant.application.port.CuotaIa;
+import com.lavadero.assistant.application.port.FirmaTurnos;
 import com.lavadero.assistant.application.port.LlamadaHerramienta;
 import com.lavadero.assistant.application.port.ModeloConversacional;
 import com.lavadero.assistant.application.port.PasoModelo;
@@ -25,6 +26,10 @@ import org.springframework.stereotype.Service;
  * ejecuta las herramientas que pida, hasta {@value #MAX_PASOS} pasos. Si no hay modelo, se agotó la
  * cuota, falla o no termina, responde el {@link MotorReglas}: el cliente siempre recibe respuesta.
  *
+ * <p>El historial lo manda el cliente: se descartan los turnos "asistente" sin firma válida (no
+ * puede inventar un "ya confirmaste") y al modelo llegan solo los últimos {@value #TURNOS_MAX}, de
+ * hasta {@value #TEXTO_TURNO_MAX} caracteres cada uno, para acotar el costo de cada llamada.
+ *
  * <p>Sin {@code @Transactional} a propósito: una llamada al modelo tarda segundos y no debe tener
  * una transacción abierta. Cada herramienta abre la suya (los casos de uso que llama).
  */
@@ -33,12 +38,15 @@ public class ResponderMensajeUseCase
     implements UseCase<ResponderMensajeCommand, RespuestaAsistenteDto> {
 
   static final int MAX_PASOS = 5;
+  static final int TURNOS_MAX = 10;
+  static final int TEXTO_TURNO_MAX = 500;
 
   private final ModeloConversacional modelo;
   private final CuotaIa cuota;
   private final HerramientasLavadero herramientas;
   private final MotorReglas motorReglas;
   private final ObtenerFichaClienteUseCase obtenerFichaCliente;
+  private final FirmaTurnos firma;
   private final Clock reloj;
 
   public ResponderMensajeUseCase(
@@ -47,12 +55,14 @@ public class ResponderMensajeUseCase
       HerramientasLavadero herramientas,
       MotorReglas motorReglas,
       ObtenerFichaClienteUseCase obtenerFichaCliente,
+      FirmaTurnos firma,
       Clock reloj) {
     this.modelo = modelo;
     this.cuota = cuota;
     this.herramientas = herramientas;
     this.motorReglas = motorReglas;
     this.obtenerFichaCliente = obtenerFichaCliente;
+    this.firma = firma;
     this.reloj = reloj;
   }
 
@@ -64,21 +74,45 @@ public class ResponderMensajeUseCase
       obtenerFichaCliente.execute(
           new FichaClienteQuery(input.clienteId(), null, AlcanceSucursal.todoElTenant()));
     }
-    if (cuota.consumir(TenantContext.requerido())) {
-      Optional<String> conIa = conModelo(input);
+    List<MensajeChat> historial = historialConfiable(input);
+    if (cuota.consumir(TenantContext.requerido(), input.clienteId())) {
+      Optional<String> conIa = conModelo(input, historial);
       if (conIa.isPresent()) {
-        return new RespuestaAsistenteDto(conIa.get(), RespuestaAsistenteDto.MOTOR_IA);
+        return respuesta(input, conIa.get(), RespuestaAsistenteDto.MOTOR_IA);
       }
     }
-    return new RespuestaAsistenteDto(
-        motorReglas.responder(input.clienteId(), input.historial(), input.mensaje()),
+    return respuesta(
+        input,
+        motorReglas.responder(input.clienteId(), historial, input.mensaje()),
         RespuestaAsistenteDto.MOTOR_REGLAS);
   }
 
-  private Optional<String> conModelo(ResponderMensajeCommand input) {
+  private RespuestaAsistenteDto respuesta(
+      ResponderMensajeCommand input, String texto, String motor) {
+    return new RespuestaAsistenteDto(texto, motor, firma.firmar(input.clienteId(), texto));
+  }
+
+  private List<MensajeChat> historialConfiable(ResponderMensajeCommand input) {
+    List<MensajeChat> confiables =
+        input.historial().stream()
+            .filter(
+                m -> m.esDelCliente() || firma.esValida(input.clienteId(), m.texto(), m.firma()))
+            .toList();
+    return confiables
+        .subList(Math.max(0, confiables.size() - TURNOS_MAX), confiables.size())
+        .stream()
+        .map(
+            m ->
+                m.texto().length() <= TEXTO_TURNO_MAX
+                    ? m
+                    : new MensajeChat(m.autor(), m.texto().substring(0, TEXTO_TURNO_MAX)))
+        .toList();
+  }
+
+  private Optional<String> conModelo(ResponderMensajeCommand input, List<MensajeChat> historial) {
     List<TurnoModelo> conversacion = new ArrayList<>();
     conversacion.add(new TurnoModelo.Sistema(instrucciones()));
-    for (MensajeChat m : input.historial()) {
+    for (MensajeChat m : historial) {
       conversacion.add(
           m.esDelCliente()
               ? new TurnoModelo.Usuario(m.texto())
