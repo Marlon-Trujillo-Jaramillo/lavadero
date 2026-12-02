@@ -70,7 +70,8 @@ public class FacturarReservaUseCase implements UseCase<FacturarReservaCommand, F
                 transacciones.reservarNumero(
                     reserva.id(),
                     reserva.sucursalId(),
-                    Money.de(reserva.precio(), reserva.moneda())));
+                    Money.de(reserva.precio(), reserva.moneda()),
+                    input.adquirente()));
 
     DatosFiscales datos = transacciones.datosFiscales();
     ResultadoEmision resultado =
@@ -83,7 +84,8 @@ public class FacturarReservaUseCase implements UseCase<FacturarReservaCommand, F
                 factura.getNumero(),
                 factura.getCreadaEn(),
                 "Servicio de lavado: " + obtenerServicio.execute(reserva.servicioId()).nombre(),
-                factura.getTotales()));
+                factura.getTotales(),
+                factura.getAdquirente().orElse(null)));
     return FacturaMapper.toDto(transacciones.registrar(factura.getId(), resultado));
   }
 }

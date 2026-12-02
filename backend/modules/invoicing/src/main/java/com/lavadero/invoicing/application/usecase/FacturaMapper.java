@@ -23,6 +23,9 @@ final class FacturaMapper {
         f.getTotales().iva().monto(),
         f.getTotales().total().monto(),
         f.getTotales().total().moneda().getCurrencyCode(),
+        f.getAdquirente()
+            .map(a -> a.nombre() + " · " + a.tipoDocumento() + " " + a.documento())
+            .orElse(null),
         f.getCreadaEn());
   }
 

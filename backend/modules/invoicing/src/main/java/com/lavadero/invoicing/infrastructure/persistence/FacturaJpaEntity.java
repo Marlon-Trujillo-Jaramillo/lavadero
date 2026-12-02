@@ -57,6 +57,18 @@ public class FacturaJpaEntity {
   @Column(nullable = false)
   private String moneda;
 
+  @Column(name = "adquirente_tipo_documento")
+  private String adquirenteTipoDocumento;
+
+  @Column(name = "adquirente_documento")
+  private String adquirenteDocumento;
+
+  @Column(name = "adquirente_nombre")
+  private String adquirenteNombre;
+
+  @Column(name = "adquirente_correo")
+  private String adquirenteCorreo;
+
   @Column(name = "creada_en", nullable = false)
   private Instant creadaEn;
 
@@ -81,6 +93,10 @@ public class FacturaJpaEntity {
       BigDecimal porcentajeIva,
       BigDecimal total,
       String moneda,
+      String adquirenteTipoDocumento,
+      String adquirenteDocumento,
+      String adquirenteNombre,
+      String adquirenteCorreo,
       Instant creadaEn,
       Instant actualizadaEn) {
     this.id = id;
@@ -98,6 +114,10 @@ public class FacturaJpaEntity {
     this.porcentajeIva = porcentajeIva;
     this.total = total;
     this.moneda = moneda;
+    this.adquirenteTipoDocumento = adquirenteTipoDocumento;
+    this.adquirenteDocumento = adquirenteDocumento;
+    this.adquirenteNombre = adquirenteNombre;
+    this.adquirenteCorreo = adquirenteCorreo;
     this.creadaEn = creadaEn;
     this.actualizadaEn = actualizadaEn;
   }
@@ -160,6 +180,22 @@ public class FacturaJpaEntity {
 
   String getMoneda() {
     return moneda;
+  }
+
+  String getAdquirenteTipoDocumento() {
+    return adquirenteTipoDocumento;
+  }
+
+  String getAdquirenteDocumento() {
+    return adquirenteDocumento;
+  }
+
+  String getAdquirenteNombre() {
+    return adquirenteNombre;
+  }
+
+  String getAdquirenteCorreo() {
+    return adquirenteCorreo;
   }
 
   Instant getCreadaEn() {

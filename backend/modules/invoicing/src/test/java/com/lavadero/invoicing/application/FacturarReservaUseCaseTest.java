@@ -18,6 +18,7 @@ import com.lavadero.invoicing.application.port.ResultadoEmision;
 import com.lavadero.invoicing.application.port.SolicitudEmision;
 import com.lavadero.invoicing.application.usecase.FacturarReservaUseCase;
 import com.lavadero.invoicing.application.usecase.TransaccionesFactura;
+import com.lavadero.invoicing.domain.model.Adquirente;
 import com.lavadero.invoicing.domain.model.DatosFiscales;
 import com.lavadero.invoicing.domain.model.Factura;
 import com.lavadero.invoicing.domain.model.TotalesFactura;
@@ -98,7 +99,8 @@ class FacturarReservaUseCaseTest {
     ReservaDto completada = reserva("COMPLETADA");
     when(obtenerReserva.execute(any())).thenReturn(completada);
     when(facturas.findByReservaId(completada.id())).thenReturn(Optional.empty());
-    when(transacciones.reservarNumero(eq(completada.id()), eq(completada.sucursalId()), any()))
+    when(transacciones.reservarNumero(
+            eq(completada.id()), eq(completada.sucursalId()), any(), any()))
         .thenReturn(facturaPendiente(7));
     when(emisor.emitir(any())).thenReturn(ResultadoEmision.aceptada("cufe-abc", null));
 
@@ -124,7 +126,7 @@ class FacturarReservaUseCaseTest {
 
     assertThat(useCase.execute(comando(completada)).numero()).isEqualTo("SETT7");
     verify(emisor, never()).emitir(any());
-    verify(transacciones, never()).reservarNumero(any(), any(), any());
+    verify(transacciones, never()).reservarNumero(any(), any(), any(), any());
   }
 
   @Test
@@ -141,7 +143,37 @@ class FacturarReservaUseCaseTest {
     ArgumentCaptor<SolicitudEmision> enviada = ArgumentCaptor.forClass(SolicitudEmision.class);
     verify(emisor).emitir(enviada.capture());
     assertThat(enviada.getValue().numero()).isEqualTo(7);
-    verify(transacciones, never()).reservarNumero(any(), any(), any());
+    verify(transacciones, never()).reservarNumero(any(), any(), any(), any());
+  }
+
+  @Test
+  void aNombreDelClienteLlevaSusDatosHastaElProveedor() {
+    ReservaDto completada = reserva("COMPLETADA");
+    Adquirente ana =
+        new Adquirente(Adquirente.TipoDocumento.CC, "1.020.304.050", "Ana Pérez", null);
+    Factura conCliente =
+        Factura.pendiente(
+            TENANT,
+            UUID.randomUUID(),
+            completada.id(),
+            "SETT",
+            9,
+            TotalesFactura.desdePrecioConIva(
+                Money.cop(new BigDecimal("25000")), new BigDecimal("19")),
+            ana,
+            AHORA);
+    when(obtenerReserva.execute(any())).thenReturn(completada);
+    when(facturas.findByReservaId(completada.id())).thenReturn(Optional.empty());
+    when(transacciones.reservarNumero(any(), any(), any(), eq(ana))).thenReturn(conCliente);
+    when(emisor.emitir(any())).thenReturn(ResultadoEmision.aceptada("cufe", null));
+
+    useCase.execute(
+        new FacturarReservaCommand(completada.id(), AlcanceSucursal.todoElTenant(), ana));
+
+    ArgumentCaptor<SolicitudEmision> enviada = ArgumentCaptor.forClass(SolicitudEmision.class);
+    verify(emisor).emitir(enviada.capture());
+    assertThat(enviada.getValue().adquirente().documento()).isEqualTo("1020304050");
+    assertThat(enviada.getValue().adquirente().nombre()).isEqualTo("Ana Pérez");
   }
 
   private static FacturarReservaCommand comando(ReservaDto r) {
@@ -156,6 +188,7 @@ class FacturarReservaUseCaseTest {
         "SETT",
         numero,
         TotalesFactura.desdePrecioConIva(Money.cop(new BigDecimal("25000")), new BigDecimal("19")),
+        null,
         AHORA);
   }
 

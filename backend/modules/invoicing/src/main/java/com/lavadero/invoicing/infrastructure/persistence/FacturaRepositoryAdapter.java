@@ -1,5 +1,6 @@
 package com.lavadero.invoicing.infrastructure.persistence;
 
+import com.lavadero.invoicing.domain.model.Adquirente;
 import com.lavadero.invoicing.domain.model.EstadoFactura;
 import com.lavadero.invoicing.domain.model.Factura;
 import com.lavadero.invoicing.domain.model.TotalesFactura;
@@ -44,6 +45,10 @@ class FacturaRepositoryAdapter implements FacturaRepository {
             t.porcentajeIva(),
             t.total().monto(),
             t.total().moneda().getCurrencyCode(),
+            f.getAdquirente().map(a -> a.tipoDocumento().name()).orElse(null),
+            f.getAdquirente().map(Adquirente::documento).orElse(null),
+            f.getAdquirente().map(Adquirente::nombre).orElse(null),
+            f.getAdquirente().map(Adquirente::correo).orElse(null),
             f.getCreadaEn(),
             f.getActualizadaEn()));
     return f;
@@ -92,6 +97,13 @@ class FacturaRepositoryAdapter implements FacturaRepository {
         e.getPrefijo(),
         e.getNumero(),
         totales,
+        e.getAdquirenteTipoDocumento() == null
+            ? null
+            : new Adquirente(
+                Adquirente.TipoDocumento.valueOf(e.getAdquirenteTipoDocumento()),
+                e.getAdquirenteDocumento(),
+                e.getAdquirenteNombre(),
+                e.getAdquirenteCorreo()),
         EstadoFactura.valueOf(e.getEstado()),
         e.getCufe(),
         e.getPdfUrl(),

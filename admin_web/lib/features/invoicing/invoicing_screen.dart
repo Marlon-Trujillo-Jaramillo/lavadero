@@ -91,6 +91,8 @@ class InvoicingScreen extends ConsumerWidget {
               reservas: state.porFacturar,
               facturando: state.facturando,
               onFacturar: controller.facturar,
+              onFacturarACliente: (reservaId, cliente) =>
+                  controller.facturar(reservaId, cliente: cliente),
             ),
             const SizedBox(height: LavaderoSpacing.lg),
             _Emitidas(
@@ -141,11 +143,14 @@ class _PorFacturar extends StatefulWidget {
     required this.reservas,
     required this.facturando,
     required this.onFacturar,
+    required this.onFacturarACliente,
   });
 
   final List<ReservaPorFacturar> reservas;
   final Set<String> facturando;
   final ValueChanged<String> onFacturar;
+  final void Function(String reservaId, ClienteFactura cliente)
+  onFacturarACliente;
 
   @override
   State<_PorFacturar> createState() => _PorFacturarState();
@@ -185,11 +190,40 @@ class _PorFacturarState extends State<_PorFacturar> {
                       if (r.cliente != null) r.cliente!,
                     ].join(' · '),
                     monto: Formato.moneda(r.precio, r.moneda),
-                    accion: LoadingButton(
-                      isLoading: widget.facturando.contains(r.reservaId),
-                      onPressed: () => widget.onFacturar(r.reservaId),
-                      icon: Icons.receipt_long_rounded,
-                      child: const Text('Facturar'),
+                    accion: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        LoadingButton(
+                          isLoading: widget.facturando.contains(r.reservaId),
+                          onPressed: () => widget.onFacturar(r.reservaId),
+                          icon: Icons.receipt_long_rounded,
+                          child: const Text('Facturar'),
+                        ),
+                        const SizedBox(width: LavaderoSpacing.xs),
+                        // Consumidor final es un clic; a nombre del cliente,
+                        // un diálogo con sus datos.
+                        IconButton(
+                          tooltip: 'Facturar a nombre del cliente',
+                          icon: const Icon(Icons.person_add_alt_1_outlined),
+                          onPressed: widget.facturando.contains(r.reservaId)
+                              ? null
+                              : () async {
+                                  final cliente =
+                                      await showDialog<ClienteFactura>(
+                                        context: context,
+                                        builder: (_) => _ClienteFacturaDialog(
+                                          nombreSugerido: r.cliente,
+                                        ),
+                                      );
+                                  if (cliente != null) {
+                                    widget.onFacturarACliente(
+                                      r.reservaId,
+                                      cliente,
+                                    );
+                                  }
+                                },
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -251,6 +285,7 @@ class _Emitidas extends StatelessWidget {
                     icono: Icons.receipt_rounded,
                     titulo: 'Factura ${f.numero}',
                     detalle: [
+                      f.cliente ?? 'Consumidor final',
                       Formato.fechaHora(f.creadaEn),
                       'IVA ${Formato.moneda(f.iva, f.moneda)}',
                       if (f.motivo != null) f.motivo!,
@@ -567,6 +602,128 @@ class _DatosFiscalesDialogState extends ConsumerState<_DatosFiscalesDialog> {
               ),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Datos del cliente que pide la factura a su nombre (p. ej. para deducir
+/// costos: en ese caso la DIAN obliga a expedirla así).
+class _ClienteFacturaDialog extends StatefulWidget {
+  const _ClienteFacturaDialog({this.nombreSugerido});
+
+  final String? nombreSugerido;
+
+  @override
+  State<_ClienteFacturaDialog> createState() => _ClienteFacturaDialogState();
+}
+
+class _ClienteFacturaDialogState extends State<_ClienteFacturaDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _nombre = TextEditingController(text: widget.nombreSugerido);
+  final _documento = TextEditingController();
+  final _correo = TextEditingController();
+  TipoDocumentoCliente _tipo = TipoDocumentoCliente.cc;
+
+  @override
+  void dispose() {
+    _nombre.dispose();
+    _documento.dispose();
+    _correo.dispose();
+    super.dispose();
+  }
+
+  void _facturar() {
+    if (!_formKey.currentState!.validate()) return;
+    Navigator.of(context).pop(
+      ClienteFactura(
+        tipoDocumento: _tipo,
+        documento: _documento.text,
+        nombre: _nombre.text,
+        correo: _correo.text,
+      ),
+    );
+  }
+
+  String? _validarDocumento(String? v) {
+    final limpio = (v ?? '').replaceAll('.', '').trim().toUpperCase();
+    final valido = switch (_tipo) {
+      TipoDocumentoCliente.cc => RegExp(r'^\d{5,12}$').hasMatch(limpio),
+      TipoDocumentoCliente.nit => RegExp(r'^\d{5,15}(-\d)?$').hasMatch(limpio),
+      _ => RegExp(r'^[A-Z0-9]{5,20}$').hasMatch(limpio),
+    };
+    return valido ? null : 'Número no válido para ${_tipo.label}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LavaderoFormDialog(
+      title: 'Factura a nombre del cliente',
+      subtitle:
+          'Si el cliente la pide para deducir costos, la DIAN obliga a '
+          'expedirla con sus datos.',
+      icon: Icons.person_rounded,
+      formKey: _formKey,
+      isLoading: false,
+      onSubmit: _facturar,
+      submitLabel: 'Facturar',
+      submitIcon: Icons.receipt_long_rounded,
+      fields: [
+        DropdownButtonFormField<TipoDocumentoCliente>(
+          initialValue: _tipo,
+          decoration: const InputDecoration(
+            labelText: 'Tipo de documento',
+            prefixIcon: Icon(Icons.badge_outlined),
+          ),
+          items: [
+            for (final t in TipoDocumentoCliente.values)
+              DropdownMenuItem(value: t, child: Text(t.label)),
+          ],
+          onChanged: (t) {
+            if (t != null) setState(() => _tipo = t);
+          },
+        ),
+        TextFormField(
+          controller: _documento,
+          maxLength: 20,
+          decoration: InputDecoration(
+            labelText: 'Número',
+            hintText: _tipo == TipoDocumentoCliente.nit
+                ? 'ej. 900123456-7'
+                : 'Sin puntos',
+            prefixIcon: const Icon(Icons.numbers_rounded),
+          ),
+          validator: _validarDocumento,
+        ),
+        TextFormField(
+          controller: _nombre,
+          maxLength: 120,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Nombre o razón social',
+            prefixIcon: Icon(Icons.person_outline_rounded),
+          ),
+          validator: (v) => (v == null || v.trim().isEmpty)
+              ? 'El nombre es obligatorio'
+              : null,
+        ),
+        TextFormField(
+          controller: _correo,
+          maxLength: 254,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'Correo (opcional)',
+            helperText: 'Para enviarle la factura',
+            prefixIcon: Icon(Icons.alternate_email_rounded),
+          ),
+          validator: (v) {
+            final c = (v ?? '').trim();
+            return c.isEmpty ||
+                    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(c)
+                ? null
+                : 'Correo no válido';
+          },
         ),
       ],
     );

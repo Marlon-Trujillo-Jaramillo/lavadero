@@ -94,14 +94,14 @@ class FacturacionController extends Notifier<FacturacionState> {
   }
 
   /// Factura un servicio (o reintenta una factura que no fue aceptada).
-  Future<void> facturar(String reservaId) async {
+  Future<void> facturar(String reservaId, {ClienteFactura? cliente}) async {
     if (state.facturando.contains(reservaId)) return;
     state = state.copyWith(
       facturando: {...state.facturando, reservaId},
       clearError: true,
     );
     try {
-      await _repo.facturar(reservaId);
+      await _repo.facturar(reservaId, cliente: cliente);
       await cargar();
     } on ApiException catch (e) {
       state = state.copyWith(errorMessage: e.message);

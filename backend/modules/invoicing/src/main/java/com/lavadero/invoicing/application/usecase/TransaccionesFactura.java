@@ -1,6 +1,7 @@
 package com.lavadero.invoicing.application.usecase;
 
 import com.lavadero.invoicing.application.port.ResultadoEmision;
+import com.lavadero.invoicing.domain.model.Adquirente;
 import com.lavadero.invoicing.domain.model.DatosFiscales;
 import com.lavadero.invoicing.domain.model.Factura;
 import com.lavadero.invoicing.domain.model.TotalesFactura;
@@ -43,7 +44,8 @@ public class TransaccionesFactura {
   }
 
   @Transactional
-  public Factura reservarNumero(UUID reservaId, UUID sucursalId, Money precio) {
+  public Factura reservarNumero(
+      UUID reservaId, UUID sucursalId, Money precio, Adquirente adquirente) {
     DatosFiscales datos =
         datosFiscalesRepository.delTenantActualParaActualizar().orElseThrow(this::sinConfigurar);
     long numero = datos.tomarNumero(reloj.instant());
@@ -56,6 +58,7 @@ public class TransaccionesFactura {
             datos.getPrefijo(),
             numero,
             TotalesFactura.desdePrecioConIva(precio, datos.getPorcentajeIva()),
+            adquirente,
             reloj.instant());
     return facturaRepository.save(factura);
   }
