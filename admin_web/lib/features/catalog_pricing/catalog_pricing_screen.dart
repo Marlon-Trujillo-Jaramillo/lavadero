@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../app/di/terminos_provider.dart';
 import '../shared/widgets/admin_page.dart';
 import 'application/catalog_pricing_controller.dart';
 
@@ -49,6 +50,7 @@ class _CatalogPricingScreenState extends ConsumerState<CatalogPricingScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(catalogPricingControllerProvider);
+    final t = ref.watch(terminosProvider);
     final controller = ref.read(catalogPricingControllerProvider.notifier);
     final activos = state.items.where((s) => s.activo).length;
     final inactivos = state.items.length - activos;
@@ -106,7 +108,7 @@ class _CatalogPricingScreenState extends ConsumerState<CatalogPricingScreen> {
           icon: Icons.local_car_wash_outlined,
           title: 'Arma tu menú de servicios',
           message:
-              'Agrega lo que ofreces —lavado básico, full, polichado— con su '
+              'Agrega lo que ofreces —${t.ejemplosServicios}— con su '
               'precio y duración. Tus clientes lo verán al reservar.',
           actionLabel: 'Nuevo servicio',
           onAction: _abrirFormulario,
@@ -358,6 +360,7 @@ class _ServicioFormDialogState extends ConsumerState<_ServicioFormDialog> {
   @override
   Widget build(BuildContext context) {
     final moneda = _moneda;
+    final t = ref.watch(terminosProvider);
     return LavaderoFormDialog(
       title: _esEdicion ? 'Editar servicio' : 'Nuevo servicio',
       subtitle: _esEdicion
@@ -376,10 +379,10 @@ class _ServicioFormDialogState extends ConsumerState<_ServicioFormDialog> {
           autofocus: true,
           textInputAction: TextInputAction.next,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: 'Nombre',
-            hintText: 'ej. Lavado full',
-            prefixIcon: Icon(Icons.local_car_wash_outlined),
+            hintText: 'ej. ${t.ejemploServicio}',
+            prefixIcon: const Icon(Icons.local_car_wash_outlined),
           ),
           validator: (value) => (value == null || value.trim().isEmpty)
               ? 'El nombre es obligatorio'

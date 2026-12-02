@@ -1,4 +1,5 @@
 import 'package:admin_web/app/di/providers.dart';
+import 'package:admin_web/app/di/terminos_provider.dart';
 import 'package:admin_web/features/subscription/application/subscription_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,6 +66,7 @@ void main() {
 
     container = ProviderContainer(
       overrides: [
+        negocioActualProvider.overrideWith((ref) async => null),
         tenantRepositoryProvider.overrideWithValue(tenantRepository),
         pagoRepositoryProvider.overrideWithValue(pagoRepository),
         abrirUrlExternaProvider.overrideWithValue((uri) async {
@@ -113,7 +115,10 @@ void main() {
     await container.read(subscriptionControllerProvider.notifier).pagar('p2');
 
     final state = container.read(subscriptionControllerProvider);
-    expect(state.errorPago, SubscriptionController.mensajePasarelaNoConfigurada);
+    expect(
+      state.errorPago,
+      SubscriptionController.mensajePasarelaNoConfigurada(Terminos.lavadero),
+    );
     expect(state.pagandoPlanId, isNull);
     expect(abiertas, isEmpty);
   });

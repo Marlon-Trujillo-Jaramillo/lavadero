@@ -21,6 +21,7 @@ public class Tenant extends AggregateRoot<UUID> {
   private TenantEstado estado;
   private UUID subscriptionPlanId;
   private final Instant fechaCreacion;
+  private final Vertical vertical;
 
   public Tenant(
       UUID id,
@@ -29,7 +30,8 @@ public class Tenant extends AggregateRoot<UUID> {
       String slug,
       TenantEstado estado,
       UUID subscriptionPlanId,
-      Instant fechaCreacion) {
+      Instant fechaCreacion,
+      Vertical vertical) {
     super(id);
     this.nombre = requireTexto(nombre, "nombre");
     this.nit = requireTexto(nit, "nit");
@@ -37,9 +39,15 @@ public class Tenant extends AggregateRoot<UUID> {
     this.estado = Objects.requireNonNull(estado);
     this.subscriptionPlanId = Objects.requireNonNull(subscriptionPlanId);
     this.fechaCreacion = Objects.requireNonNull(fechaCreacion);
+    this.vertical = Objects.requireNonNull(vertical, "vertical");
   }
 
   public static Tenant nuevo(String nombre, String nit, String slug, UUID subscriptionPlanId) {
+    return nuevo(nombre, nit, slug, subscriptionPlanId, Vertical.LAVADERO);
+  }
+
+  public static Tenant nuevo(
+      String nombre, String nit, String slug, UUID subscriptionPlanId, Vertical vertical) {
     return new Tenant(
         UUID.randomUUID(),
         nombre,
@@ -47,7 +55,8 @@ public class Tenant extends AggregateRoot<UUID> {
         slug,
         TenantEstado.ACTIVO,
         subscriptionPlanId,
-        Instant.now());
+        Instant.now(),
+        vertical);
   }
 
   private static String validarSlug(String slug) {
@@ -108,5 +117,9 @@ public class Tenant extends AggregateRoot<UUID> {
 
   public Instant getFechaCreacion() {
     return fechaCreacion;
+  }
+
+  public Vertical getVertical() {
+    return vertical;
   }
 }

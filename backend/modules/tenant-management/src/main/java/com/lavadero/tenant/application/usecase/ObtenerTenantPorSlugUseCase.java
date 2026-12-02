@@ -30,6 +30,6 @@ public class ObtenerTenantPorSlugUseCase implements UseCase<String, TenantResume
             .findBySlug(slug)
             .filter(Tenant::estaActivo)
             .orElseThrow(() -> NotFoundException.de("Tenant", slug));
-    return new TenantResumenDto(tenant.getId(), tenant.getSlug(), tenant.getNombre());
+    return TenantResumenDto.de(tenant);
   }
 }

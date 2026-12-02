@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/di/terminos_provider.dart';
 import '../shared/widgets/admin_page.dart';
 import 'application/facturacion_controller.dart';
 
@@ -25,6 +26,7 @@ class InvoicingScreen extends ConsumerWidget {
     final state = ref.watch(facturacionControllerProvider);
     final controller = ref.read(facturacionControllerProvider.notifier);
     final puedeConfigurar = ref.watch(puedeConfigurarFacturacionProvider);
+    final t = ref.watch(terminosProvider);
     final datos = state.estado?.datos;
 
     return AdminPage(
@@ -79,7 +81,7 @@ class InvoicingScreen extends ConsumerWidget {
           message: puedeConfigurar
               ? 'Agrega el NIT, la razón social y la resolución de numeración '
                     'de la DIAN para facturar cada servicio al completarlo.'
-              : 'El dueño del lavadero debe configurar los datos de '
+              : 'El dueño ${t.delNegocio} debe configurar los datos de '
                     'facturación.',
           actionLabel: puedeConfigurar ? 'Configurar' : null,
           onAction: puedeConfigurar ? () => _abrirDatos(context, null) : null,

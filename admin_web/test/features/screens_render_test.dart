@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:admin_web/app/di/providers.dart';
+import 'package:admin_web/app/di/terminos_provider.dart';
 import 'package:admin_web/features/agenda/agenda_screen.dart';
 import 'package:admin_web/features/branches/branches_screen.dart';
 import 'package:admin_web/features/catalog_pricing/catalog_pricing_screen.dart';
@@ -319,6 +320,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          negocioActualProvider.overrideWith((ref) async => null),
           schedulingRepositoryProvider.overrideWithValue(scheduling),
           catalogRepositoryProvider.overrideWithValue(catalog),
           empleadoRepositoryProvider.overrideWithValue(empleados),

@@ -30,6 +30,7 @@ class _AdminSignupScreenState extends ConsumerState<AdminSignupScreen> {
   final _nombreAdmin = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  Vertical _vertical = Vertical.deCompilacion;
   bool _slugEditadoAMano = false;
   bool _obscure = true;
   bool _isLoading = false;
@@ -73,6 +74,7 @@ class _AdminSignupScreenState extends ConsumerState<AdminSignupScreen> {
             adminNombre: _nombreAdmin.text.trim(),
             email: _email.text.trim(),
             password: _password.text,
+            vertical: _vertical,
           );
       // Desde aquí las peticiones van a nombre del lavadero recién creado.
       ref.read(selectedTenantSlugProvider.notifier).state = slug;
@@ -89,8 +91,9 @@ class _AdminSignupScreenState extends ConsumerState<AdminSignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = Terminos.de(_vertical);
     return AuthLayout(
-      title: 'Crea la cuenta de tu lavadero',
+      title: 'Crea la cuenta de tu ${t.negocio}',
       subtitle: 'En un minuto tendrás tu panel listo.',
       brandHeadline: 'Empieza a recibir\nreservas hoy.',
       brandMessage:
@@ -102,16 +105,33 @@ class _AdminSignupScreenState extends ConsumerState<AdminSignupScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Text(
+                'Tipo de negocio',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              const SizedBox(height: LavaderoSpacing.sm),
+              SegmentedButton<Vertical>(
+                segments: [
+                  for (final v in Vertical.values)
+                    ButtonSegment(
+                      value: v,
+                      label: Text(Terminos.capitalizar(Terminos.de(v).negocio)),
+                    ),
+                ],
+                selected: {_vertical},
+                onSelectionChanged: (s) => setState(() => _vertical = s.first),
+              ),
+              const SizedBox(height: LavaderoSpacing.md),
               TextFormField(
                 controller: _nombreLavadero,
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.words,
                 onChanged: _onNombreChanged,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre del lavadero',
-                  prefixIcon: Icon(Icons.local_car_wash_outlined),
+                decoration: InputDecoration(
+                  labelText: 'Nombre ${t.delNegocio}',
+                  prefixIcon: const Icon(Icons.local_car_wash_outlined),
                 ),
-                validator: (v) => _requerido(v, 'el nombre del lavadero'),
+                validator: (v) => _requerido(v, 'el nombre ${t.delNegocio}'),
               ),
               const SizedBox(height: LavaderoSpacing.md),
               TextFormField(
@@ -119,9 +139,9 @@ class _AdminSignupScreenState extends ConsumerState<AdminSignupScreen> {
                 textInputAction: TextInputAction.next,
                 autocorrect: false,
                 onChanged: (_) => _slugEditadoAMano = true,
-                decoration: const InputDecoration(
-                  labelText: 'Código del lavadero',
-                  prefixIcon: Icon(Icons.storefront_outlined),
+                decoration: InputDecoration(
+                  labelText: 'Código ${t.delNegocio}',
+                  prefixIcon: const Icon(Icons.storefront_outlined),
                   helperText: 'Tú y tus clientes lo usarán para entrar',
                 ),
                 validator: validarSlug,
@@ -212,7 +232,7 @@ class _AdminSignupScreenState extends ConsumerState<AdminSignupScreen> {
               LoadingButton(
                 isLoading: _isLoading,
                 onPressed: _submit,
-                child: const Text('Crear mi lavadero'),
+                child: Text('Crear mi ${t.negocio}'),
               ),
               const SizedBox(height: LavaderoSpacing.sm),
               TextButton(

@@ -16,6 +16,7 @@ import '../features/promotions/promotions_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/subscription/subscription_screen.dart';
 import '../features/tenant_admin/tenant_admin_screen.dart';
+import 'di/terminos_provider.dart';
 import 'session_reset.dart';
 
 /// Shell principal de `admin_web`: barra lateral agrupada (Operación /
@@ -43,7 +44,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
     reiniciarEstadoDeSesion(ProviderScope.containerOf(context, listen: false));
   }
 
-  List<_Section> _sections(bool isSuperAdmin) => [
+  List<_Section> _sections(bool isSuperAdmin, Terminos t) => [
     const _Section(
       'Dashboard',
       'Resumen de hoy',
@@ -102,9 +103,9 @@ class _AdminShellState extends ConsumerState<AdminShell> {
       _Group.negocio,
       ReportsScreen(),
     ),
-    const _Section(
+    _Section(
       'Inventario',
-      'Insumos del lavadero',
+      'Insumos ${t.delNegocio}',
       Icons.inventory_2_outlined,
       Icons.inventory_2_rounded,
       _Group.negocio,
@@ -149,7 +150,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
     if (isSuperAdmin)
       const _Section(
         'Tenants',
-        'Lavaderos y planes de la plataforma',
+        'Negocios y planes de la plataforma',
         Icons.admin_panel_settings_outlined,
         Icons.admin_panel_settings_rounded,
         _Group.plataforma,
@@ -159,7 +160,8 @@ class _AdminShellState extends ConsumerState<AdminShell> {
 
   @override
   Widget build(BuildContext context) {
-    final sections = _sections(widget.user.isSuperAdmin);
+    final t = ref.watch(terminosProvider);
+    final sections = _sections(widget.user.isSuperAdmin, t);
     final safeIndex = _index < sections.length ? _index : 0;
     final current = sections[safeIndex];
     void logout() => ref.read(adminAuthControllerProvider.notifier).logout();

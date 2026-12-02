@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../app/di/terminos_provider.dart';
 import '../features/client/client_shell.dart';
 import '../features/employee/employee_shell.dart';
 import '../features/shared/user_display.dart';
@@ -42,14 +44,15 @@ class _RoleRouterState extends State<RoleRouter> {
   }
 }
 
-class _RoleSelectorScreen extends StatelessWidget {
+class _RoleSelectorScreen extends ConsumerWidget {
   const _RoleSelectorScreen({required this.user, required this.onSelected});
 
   final UserProfile user;
   final ValueChanged<bool> onSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
@@ -102,7 +105,7 @@ class _RoleSelectorScreen extends StatelessWidget {
                   child: _RoleCard(
                     icon: Icons.local_car_wash_rounded,
                     title: 'Como cliente',
-                    message: 'Reserva lavados y sigue el estado de tu auto.',
+                    message: t.promesaCliente,
                     gradient: true,
                     onTap: () => onSelected(false),
                   ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
+import '../vertical/terminos.dart';
+import '../vertical/vertical.dart';
 
 /// Marca de Lavadero: una gota con degradado océano→turquesa y un brillo,
 /// dibujada en código (nítida a cualquier tamaño, sin assets). Con
@@ -11,7 +13,7 @@ class LavaderoLogo extends StatelessWidget {
     this.size = 36,
     this.showWordmark = false,
     this.onDark = false,
-    this.label = 'Lavadero',
+    this.label,
   });
 
   final double size;
@@ -19,7 +21,8 @@ class LavaderoLogo extends StatelessWidget {
 
   /// Sobre fondos de marca/oscuros: wordmark en blanco.
   final bool onDark;
-  final String label;
+  /// Sin valor: el nombre de la app según la vertical de compilación.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +39,7 @@ class LavaderoLogo extends StatelessWidget {
         SizedBox(width: size * 0.3),
         Flexible(
           child: Text(
-            label,
+            label ?? Terminos.de(Vertical.deCompilacion).nombreApp,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: textTheme.titleLarge?.copyWith(

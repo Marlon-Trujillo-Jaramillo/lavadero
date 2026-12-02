@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
 import '../shared/widgets/admin_page.dart';
+import '../../app/di/terminos_provider.dart';
 import 'application/asistente_controller.dart';
 
 /// Simulador del asistente de WhatsApp: el dueño elige un cliente y le
@@ -101,7 +102,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _CabeceraChat(cliente: state.cliente),
+              _CabeceraChat(
+                cliente: state.cliente,
+                terminos: ref.watch(terminosProvider),
+              ),
               const Divider(height: LavaderoSizes.hairline),
               Expanded(
                 child: state.mensajes.isEmpty
@@ -198,9 +202,10 @@ class _MotorPill extends StatelessWidget {
 }
 
 class _CabeceraChat extends StatelessWidget {
-  const _CabeceraChat({required this.cliente});
+  const _CabeceraChat({required this.cliente, required this.terminos});
 
   final ClienteCrm? cliente;
+  final Terminos terminos;
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +224,7 @@ class _CabeceraChat extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Asistente del lavadero',
+                  'Asistente ${terminos.delNegocio}',
                   style: theme.textTheme.titleMedium,
                 ),
                 Text(

@@ -63,7 +63,11 @@ public class OnboardingTenantUseCase implements UseCase<OnboardingTenantCommand,
     TenantResumenDto tenant =
         crearTenantUseCase.execute(
             new CrearTenantCommand(
-                input.tenantNombre(), input.tenantNit(), input.tenantSlug(), PLAN_STARTER_ID));
+                input.tenantNombre(),
+                input.tenantNit(),
+                input.tenantSlug(),
+                PLAN_STARTER_ID,
+                input.vertical()));
 
     String email = input.adminEmail().toLowerCase();
 

@@ -5,6 +5,8 @@ import 'package:lavadero_core/lavadero_core.dart';
 
 import 'application/contacto_whatsapp_controller.dart';
 
+import '../../../app/di/terminos_provider.dart';
+
 /// Abre la hoja con el celular del cliente y el interruptor de consentimiento
 /// para avisos de su reserva por WhatsApp (spec 015, fase 2). Devuelve `true`
 /// si guardó cambios.
@@ -80,6 +82,7 @@ class _ContactoWhatsappSheetState extends ConsumerState<ContactoWhatsappSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final t = ref.watch(terminosProvider);
     final state = ref.watch(contactoWhatsappControllerProvider);
     _inicializarSiLlego(state.contacto);
     final cargando = state.isLoading && state.contacto == null;
@@ -103,7 +106,7 @@ class _ContactoWhatsappSheetState extends ConsumerState<ContactoWhatsappSheet> {
                 Text('Avisos por WhatsApp', style: theme.textTheme.titleLarge),
                 const SizedBox(height: LavaderoSpacing.xxs),
                 Text(
-                  'Tu celular solo lo usa el lavadero para avisarte de tus '
+                  'Tu celular solo lo usa ${t.elNegocio} para avisarte de tus '
                   'reservas.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -148,9 +151,9 @@ class _ContactoWhatsappSheetState extends ConsumerState<ContactoWhatsappSheet> {
                     title: const Text(
                       'Acepto recibir avisos de mi reserva por WhatsApp',
                     ),
-                    subtitle: const Text(
+                    subtitle: Text(
                       'Te escribiremos solo sobre tus reservas: el recordatorio '
-                      'de tu cita y el aviso de cuando tu carro esté listo. No '
+                      'de tu cita y el aviso de ${t.avisoListo}. No '
                       'enviamos publicidad. Puedes retirar este permiso cuando '
                       'quieras.',
                     ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../app/di/terminos_provider.dart';
 import '../shared/widgets/admin_page.dart';
 import 'application/inventory_controller.dart';
 
@@ -32,6 +33,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     final state = ref.watch(inventoryControllerProvider);
     final controller = ref.read(inventoryControllerProvider.notifier);
     final puedeGestionar = ref.watch(puedeGestionarInventarioProvider);
+    final t = ref.watch(terminosProvider);
 
     return AdminPage(
       toolbar: PageToolbar(
@@ -42,16 +44,16 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           children: [
             SegmentedButton<_Vista>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(
+              segments: [
+                const ButtonSegment(
                   value: _Vista.stock,
                   icon: Icon(Icons.inventory_2_outlined),
                   label: Text('Stock'),
                 ),
                 ButtonSegment(
                   value: _Vista.costos,
-                  icon: Icon(Icons.calculate_outlined),
-                  label: Text('Costo por lavado'),
+                  icon: const Icon(Icons.calculate_outlined),
+                  label: Text('Costo por ${t.servicio}'),
                 ),
               ],
               selected: {_vista},
@@ -96,7 +98,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           message:
               'Shampoo, cera, microfibras: agrégalos con su costo y define '
               'cuánto gasta cada servicio. El stock se descuenta solo al '
-              'terminar cada lavado.',
+              'terminar cada ${t.servicio}.',
           actionLabel: puedeGestionar ? 'Nuevo insumo' : null,
           onAction: puedeGestionar ? _nuevoInsumo : null,
         ),
@@ -504,14 +506,15 @@ class _VistaCostos extends StatelessWidget {
   }
 }
 
-class _CostoCard extends StatelessWidget {
+class _CostoCard extends ConsumerWidget {
   const _CostoCard({required this.costo, required this.onEditar});
 
   final CostoServicio costo;
   final VoidCallback? onEditar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final secundario = theme.textTheme.bodySmall?.copyWith(
@@ -549,7 +552,7 @@ class _CostoCard extends StatelessWidget {
           if (!costo.tieneReceta)
             Text(
               'Sin receta: define qué insumos gasta para conocer su costo y '
-              'descontarlos al completar cada lavado.',
+              'descontarlos al completar cada ${t.servicio}.',
               style: secundario,
             )
           else
@@ -947,10 +950,11 @@ class _RecetaDialogState extends ConsumerState<_RecetaDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final t = ref.watch(terminosProvider);
     return LavaderoFormDialog(
       title: 'Receta de ${widget.costo.nombre}',
       subtitle:
-          'Cuánto gasta un lavado de cada insumo. Deja en blanco lo que no '
+          'Cuánto gasta un ${t.servicio} de cada insumo. Deja en blanco lo que no '
           'usa. Se descuenta al completar cada reserva.',
       icon: Icons.science_outlined,
       formKey: _formKey,
@@ -1055,14 +1059,15 @@ class _KardexDialog extends ConsumerWidget {
   }
 }
 
-class _MovimientoFila extends StatelessWidget {
+class _MovimientoFila extends ConsumerWidget {
   const _MovimientoFila(this.movimiento, this.unidad);
 
   final MovimientoInventario movimiento;
   final UnidadMedida unidad;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final m = movimiento;
@@ -1090,7 +1095,7 @@ class _MovimientoFila extends StatelessWidget {
               children: [
                 Text(
                   m.tipo == TipoMovimiento.consumo
-                      ? 'Lavado completado'
+                      ? '${Terminos.capitalizar(t.servicio)} completado'
                       : m.nota ?? m.tipo.label,
                   style: theme.textTheme.bodyMedium,
                   overflow: TextOverflow.ellipsis,

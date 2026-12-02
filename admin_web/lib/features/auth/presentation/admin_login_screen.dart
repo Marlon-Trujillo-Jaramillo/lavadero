@@ -5,6 +5,7 @@ import 'package:lavadero_core/lavadero_core.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di/providers.dart';
+import '../../../app/di/terminos_provider.dart';
 import '../../../app/router/app_routes.dart';
 import '../application/admin_auth_controller.dart';
 
@@ -109,10 +110,11 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = ref.watch(terminosProvider);
     return AuthLayout(
       title: 'Bienvenido de nuevo',
-      subtitle: 'Ingresa al panel de tu lavadero.',
-      brandHeadline: 'Tu lavadero,\nbajo control.',
+      subtitle: 'Ingresa al panel de tu ${t.negocio}.',
+      brandHeadline: 'Tu ${t.negocio},\nbajo control.',
       brandMessage:
           'Agenda del día, equipo, precios y resultados en tiempo real, '
           'desde cualquier navegador.',
@@ -129,10 +131,10 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
               TextFormField(
                 controller: _tenantSlugController,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Lavadero',
-                  hintText: 'ej. lavadero-centro',
-                  prefixIcon: Icon(Icons.storefront_outlined),
+                decoration: InputDecoration(
+                  labelText: t.nombreApp,
+                  hintText: 'ej. ${t.ejemploSlug}',
+                  prefixIcon: const Icon(Icons.storefront_outlined),
                   helperText: 'Déjalo vacío si administras la plataforma',
                 ),
               ),
@@ -184,7 +186,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                   onPressed: _isLoading
                       ? null
                       : () => context.go(AppRoutes.registro),
-                  child: const Text('¿Tu lavadero aún no tiene cuenta? Créala'),
+                  child: Text('¿Tu ${t.negocio} aún no tiene cuenta? Créala'),
                 ),
               ],
             ],

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../../app/di/terminos_provider.dart';
 import '../application/dashboard_controller.dart';
 
 /// Comparativo de hoy contra ayer y tendencia de ingresos de los últimos 7 días.
 /// Datos ya cargados por el `DashboardController` (un resumen por día).
-class TendenciaVentas extends StatelessWidget {
+class TendenciaVentas extends ConsumerWidget {
   const TendenciaVentas({
     super.key,
     required this.serie,
@@ -20,7 +22,8 @@ class TendenciaVentas extends StatelessWidget {
   static const List<String> _inicialesDia = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(terminosProvider);
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
@@ -49,7 +52,7 @@ class TendenciaVentas extends StatelessWidget {
                 ),
               ),
               _ChipComparativo(
-                etiqueta: 'Lavados',
+                etiqueta: Terminos.capitalizar(t.servicios),
                 delta: _deltaEntero(
                   hoy.totalReservasCompletadas,
                   ayer?.totalReservasCompletadas,

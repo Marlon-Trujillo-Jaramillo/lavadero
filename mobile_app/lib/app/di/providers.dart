@@ -35,6 +35,10 @@ final selectedTenantSlugProvider = StateProvider<String?>((ref) => null);
 /// sigue usando [selectedTenantSlugProvider].
 final selectedTenantNameProvider = StateProvider<String?>((ref) => null);
 
+/// Vertical del tenant elegido (spec 017): da las palabras de login y registro
+/// antes de tener sesión.
+final selectedTenantVerticalProvider = StateProvider<Vertical?>((ref) => null);
+
 final apiClientProvider = Provider<ApiClient>((ref) {
   final environment = ref.watch(environmentProvider);
   final tokenStorage = ref.watch(tokenStorageProvider);

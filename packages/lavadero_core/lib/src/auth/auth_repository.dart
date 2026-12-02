@@ -4,6 +4,7 @@ import '../models/auth_response.dart';
 import '../models/auth_tokens.dart';
 import '../models/user_profile.dart';
 import '../network/api_exception.dart';
+import '../vertical/vertical.dart';
 import 'token_storage.dart';
 
 /// Coordina las llamadas de autenticación contra `/api/v1/auth/*` con la
@@ -77,6 +78,7 @@ class AuthRepository {
     required String adminNombre,
     required String email,
     required String password,
+    Vertical? vertical,
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
@@ -88,6 +90,7 @@ class AuthRepository {
           'adminNombre': adminNombre,
           'adminEmail': email,
           'adminPassword': password,
+          if (vertical != null) 'vertical': vertical.name.toUpperCase(),
         },
       );
       final auth = AuthResponse.fromJson(response.data!);

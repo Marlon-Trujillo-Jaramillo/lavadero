@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
 import '../../../app/di/providers.dart';
+import '../../../app/di/terminos_provider.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../shared/user_display.dart';
 import '../../shared/widgets/profile_menu_button.dart';
@@ -36,6 +37,7 @@ class CatalogScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final t = ref.watch(terminosProvider);
     final catalog = ref.watch(catalogControllerProvider);
     final reservas = ref.watch(myReservationsControllerProvider);
     final authState = ref.watch(authControllerProvider);
@@ -70,7 +72,7 @@ class CatalogScreen extends ConsumerWidget {
                       child: LavaderoLogo(
                         size: LavaderoSizes.iconXl,
                         showWordmark: true,
-                        label: tenantName ?? 'Lavadero',
+                        label: tenantName ?? t.nombreApp,
                       ),
                     ),
                   ),
@@ -89,7 +91,7 @@ class CatalogScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: LavaderoSpacing.xs),
                     Text(
-                      'Tu auto merece brillar',
+                      t.invitacionCatalogo,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -134,10 +136,11 @@ class CatalogScreen extends ConsumerWidget {
               if (catalog.isLoading && catalog.items.isEmpty)
                 const _GridSkeleton(columnas: _columnas)
               else if (catalog.items.isEmpty && catalog.errorMessage == null)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.local_car_wash_outlined,
                   title: 'Aún no hay servicios',
-                  message: 'Este lavadero todavía no publicó servicios.',
+                  message:
+                      '${Terminos.capitalizar(t.esteNegocio)} todavía no publicó servicios.',
                 )
               else
                 _ServiciosGrid(

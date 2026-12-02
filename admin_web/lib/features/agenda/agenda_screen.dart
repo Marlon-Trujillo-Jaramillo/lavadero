@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
 import '../../app/di/providers.dart';
+import '../../app/di/terminos_provider.dart';
 import '../shared/widgets/admin_page.dart';
 import 'application/agenda_controller.dart';
 
@@ -486,9 +487,9 @@ class _ReservaFila extends ConsumerWidget {
   }
 
   /// Abre WhatsApp con el aviso ya escrito (spec 015, fase 1). `null` si no hay teléfono válido.
-  Uri? get _enlaceWhatsapp => AvisosWhatsapp.enlace(
+  Uri? _enlaceWhatsapp(WidgetRef ref) => AvisosWhatsapp.enlace(
     reserva,
-    sucursal: nombreSucursal ?? 'el lavadero',
+    sucursal: nombreSucursal ?? ref.read(terminosProvider).elNegocio,
     servicio: nombreServicio,
   );
 
@@ -576,7 +577,7 @@ class _ReservaFila extends ConsumerWidget {
       children: [
         ReservaEstadoBadge(estado: reserva.estado),
         ..._acciones(context),
-        if (_enlaceWhatsapp case final enlace?)
+        if (_enlaceWhatsapp(ref) case final enlace?)
           IconButton(
             tooltip: 'Avisar por WhatsApp',
             icon: const Icon(Icons.chat_outlined),

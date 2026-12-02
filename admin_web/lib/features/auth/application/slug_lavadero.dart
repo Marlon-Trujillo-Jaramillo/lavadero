@@ -38,7 +38,7 @@ String? validarSlug(String? value) {
   if (slug.length < slugMin) return 'Mínimo $slugMin caracteres';
   if (slug.length > slugMax) return 'Máximo $slugMax caracteres';
   if (!slugValido.hasMatch(slug)) {
-    return 'Solo minúsculas, números y guiones (ej. lavadero-centro)';
+    return 'Solo minúsculas, números y guiones (ej. mi-negocio)';
   }
   return null;
 }

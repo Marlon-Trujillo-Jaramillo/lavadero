@@ -62,6 +62,7 @@ class AdminAuthController extends Notifier<AdminAuthState> {
     required String adminNombre,
     required String email,
     required String password,
+    Vertical? vertical,
   }) async {
     final auth = await ref
         .read(authRepositoryProvider)
@@ -72,6 +73,7 @@ class AdminAuthController extends Notifier<AdminAuthState> {
           adminNombre: adminNombre,
           email: email,
           password: password,
+          vertical: vertical,
         );
     state = AdminAuthAuthenticated(auth.user);
   }

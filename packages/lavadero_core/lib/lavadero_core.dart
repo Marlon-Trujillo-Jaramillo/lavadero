@@ -26,4 +26,5 @@ export 'src/network/network.dart';
 export 'src/promociones/promociones.dart';
 export 'src/scheduling/scheduling.dart';
 export 'src/theme/theme.dart';
+export 'src/vertical/verticales.dart';
 export 'src/widgets/widgets.dart';

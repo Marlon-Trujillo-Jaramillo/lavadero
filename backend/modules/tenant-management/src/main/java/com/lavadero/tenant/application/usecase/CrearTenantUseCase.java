@@ -49,7 +49,11 @@ public class CrearTenantUseCase implements UseCase<CrearTenantCommand, TenantRes
 
     TenantProvisioningFactory.Resultado resultado =
         TenantProvisioningFactory.provisionar(
-            input.nombre(), input.nit(), input.slug(), input.subscriptionPlanId());
+            input.nombre(),
+            input.nit(),
+            input.slug(),
+            input.subscriptionPlanId(),
+            input.vertical());
 
     TenantContext.set(resultado.tenant().getId());
     try {
@@ -65,7 +69,6 @@ public class CrearTenantUseCase implements UseCase<CrearTenantCommand, TenantRes
             resultado.tenant().getSlug(),
             resultado.tenant().getNombre()));
 
-    return new TenantResumenDto(
-        resultado.tenant().getId(), resultado.tenant().getSlug(), resultado.tenant().getNombre());
+    return TenantResumenDto.de(resultado.tenant());
   }
 }

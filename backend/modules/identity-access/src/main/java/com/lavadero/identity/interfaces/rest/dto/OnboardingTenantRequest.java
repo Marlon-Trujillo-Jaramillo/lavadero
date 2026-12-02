@@ -14,4 +14,6 @@ public record OnboardingTenantRequest(
         String tenantSlug,
     @NotBlank @Email @Size(max = EMAIL_MAX) String adminEmail,
     @NotBlank @Size(min = PASSWORD_MIN, max = PASSWORD_MAX) String adminPassword,
-    @NotBlank @Size(max = NOMBRE_MAX) String adminNombre) {}
+    @NotBlank @Size(max = NOMBRE_MAX) String adminNombre,
+    // Opcional: sin ella el negocio es lavadero (spec 017).
+    @Pattern(regexp = "LAVADERO|BARBERIA") String vertical) {}
