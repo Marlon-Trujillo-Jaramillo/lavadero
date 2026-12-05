@@ -69,7 +69,7 @@ class ProximaReservaHero extends ConsumerWidget {
     final theme = Theme.of(context);
     final inicio = reserva.fechaHoraInicio.toLocal();
     final identidad = IdentidadVisual.of(context);
-    final secundario = identidad.sobreMarcaSuave;
+    final secundario = identidad.sobreProfundoSuave;
     return Semantics(
       button: onTap != null,
       label: 'Próxima reserva',
@@ -98,7 +98,7 @@ class ProximaReservaHero extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleLarge?.copyWith(
-                color: identidad.sobreMarca,
+                color: identidad.sobreProfundo,
               ),
             ),
             const SizedBox(height: LavaderoSpacing.xxs),
@@ -122,10 +122,10 @@ class ProximaReservaHero extends ConsumerWidget {
                       value: value,
                       minHeight: LavaderoSpacing.sm,
                       borderRadius: BorderRadius.circular(LavaderoRadii.full),
-                      backgroundColor: identidad.sobreMarca.withValues(
+                      backgroundColor: identidad.sobreProfundo.withValues(
                         alpha: 0.2,
                       ),
-                      color: identidad.sobreMarca,
+                      color: identidad.sobreProfundo,
                     ),
                   ),
                 ),
@@ -133,7 +133,7 @@ class ProximaReservaHero extends ConsumerWidget {
                 Text(
                   _faltaTexto,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: identidad.sobreMarca,
+                    color: identidad.sobreProfundo,
                     fontFeatures: LavaderoTypography.tabular,
                   ),
                 ),
@@ -171,22 +171,24 @@ class ReservarCtaHero extends ConsumerWidget {
           Text(
             'Agenda tu próximo ${t.servicio}',
             style: theme.textTheme.titleLarge?.copyWith(
-              color: identidad.sobreMarca,
+              color: identidad.sobreProfundo,
             ),
           ),
           const SizedBox(height: LavaderoSpacing.xxs),
           Text(
             'Elige servicio, día y hora en segundos.',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: identidad.sobreMarcaSuave,
+              color: identidad.sobreProfundoSuave,
             ),
           ),
           const SizedBox(height: LavaderoSpacing.md),
           FilledButton.icon(
             onPressed: onReservar,
             style: FilledButton.styleFrom(
-              backgroundColor: identidad.sobreMarca,
-              foregroundColor: identidad.colorMarca,
+              backgroundColor: identidad.sobreProfundo,
+              foregroundColor: identidad.siempreOscura
+                  ? identidad.profundo.colors.first
+                  : identidad.colorMarca,
               minimumSize: const Size(0, LavaderoSizes.minTapTarget),
             ),
             icon: const Icon(Icons.add_rounded),

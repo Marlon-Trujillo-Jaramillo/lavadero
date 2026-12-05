@@ -35,7 +35,9 @@ class AvatarInitials extends StatelessWidget {
       identidad.exito,
       identidad.alerta,
       identidad.info,
-      identidad.profundo.colors.first,
+      identidad.siempreOscura
+          ? identidad.sobreProfundo
+          : identidad.profundo.colors.first,
     ];
     final color = palette[name.hashCode.abs() % palette.length];
     return Container(

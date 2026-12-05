@@ -100,14 +100,14 @@ class _Saludo extends StatelessWidget {
                   Text(
                     _saludo,
                     style: textTheme.headlineMedium?.copyWith(
-                      color: IdentidadVisual.of(context).sobreMarca,
+                      color: IdentidadVisual.of(context).sobreProfundo,
                     ),
                   ),
                   const SizedBox(height: LavaderoSpacing.xs),
                   Text(
                     'Así va tu ${terminos.negocio} hoy, ${Formato.fechaCorta(fecha)}.',
                     style: textTheme.bodyLarge?.copyWith(
-                      color: IdentidadVisual.of(context).sobreMarcaSuave,
+                      color: IdentidadVisual.of(context).sobreProfundoSuave,
                     ),
                   ),
                 ],

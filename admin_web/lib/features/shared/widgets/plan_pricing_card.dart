@@ -31,13 +31,13 @@ class PlanPricingCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final principal = destacado
-        ? IdentidadVisual.of(context).sobreMarca
+        ? IdentidadVisual.of(context).sobreProfundo
         : scheme.onSurface;
     final secundario = destacado
-        ? IdentidadVisual.of(context).sobreMarcaSuave
+        ? IdentidadVisual.of(context).sobreProfundoSuave
         : scheme.onSurfaceVariant;
     final acento = destacado
-        ? IdentidadVisual.of(context).sobreMarca
+        ? IdentidadVisual.of(context).acento
         : scheme.primary;
     final gratis = plan.precio <= 0;
 
@@ -96,7 +96,7 @@ class PlanPricingCard extends StatelessWidget {
         Divider(
           height: LavaderoSizes.hairline,
           color: destacado
-              ? IdentidadVisual.of(context).sobreMarca.withValues(alpha: 0.2)
+              ? IdentidadVisual.of(context).sobreProfundo.withValues(alpha: 0.2)
               : scheme.outlineVariant,
         ),
         const SizedBox(height: LavaderoSpacing.md),
@@ -132,7 +132,7 @@ class PlanPricingCard extends StatelessWidget {
                 ? Theme(
                     data: theme.copyWith(
                       colorScheme: scheme.copyWith(
-                        primary: IdentidadVisual.of(context).sobreMarca,
+                        primary: IdentidadVisual.of(context).sobreProfundo,
                         onPrimary: IdentidadVisual.of(
                           context,
                         ).profundo.colors.first,

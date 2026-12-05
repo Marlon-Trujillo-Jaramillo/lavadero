@@ -25,7 +25,7 @@ class LavaderoSplash extends StatelessWidget {
                 dimension: LavaderoSizes.iconLg,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  color: identidad.sobreMarca,
+                  color: identidad.sobreProfundo,
                 ),
               ),
             ],

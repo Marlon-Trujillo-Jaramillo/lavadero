@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../format/formato.dart';
 import '../models/service_item.dart';
-import '../theme/design_tokens.dart';
 import '../theme/identidad_visual.dart';
 import '../vertical/terminos.dart';
 import '../vertical/vertical.dart';
@@ -11,8 +10,6 @@ import '../vertical/vertical.dart';
 /// guarda ícono, así que se infiere del nombre (con un respaldo estable por
 /// id para que el mismo servicio siempre se vea igual).
 extension ServicioVisual on ServiceItem {
-  IconData get icono => iconoCon(Terminos.de(Vertical.deCompilacion));
-
   /// Ícono inferido del nombre; sin pista, el de la vertical.
   IconData iconoCon(Terminos t) {
     final n = nombre.toLowerCase();
@@ -31,10 +28,6 @@ extension ServicioVisual on ServiceItem {
         ? Icons.water_drop_rounded
         : t.iconoServicio;
   }
-
-  /// Sin contexto de tema: paleta de lavadero. Con contexto, [colorAcentoDe].
-  Color get colorAcento =>
-      AcentosServicio.paleta[id.hashCode.abs() % AcentosServicio.paleta.length];
 
   Color colorAcentoDe(BuildContext context) {
     final identidad = IdentidadVisual.of(context);

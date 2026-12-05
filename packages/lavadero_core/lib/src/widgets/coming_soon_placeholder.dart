@@ -75,7 +75,7 @@ class ComingSoonPlaceholder extends StatelessWidget {
                           children: [
                             IconBadge(
                               icon: icon,
-                              color: identidad.sobreMarca,
+                              color: identidad.sobreProfundo,
                               size: LavaderoSizes.avatarLg,
                             ),
                             const Spacer(),
@@ -89,14 +89,14 @@ class ComingSoonPlaceholder extends StatelessWidget {
                         Text(
                           headline,
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            color: identidad.sobreMarca,
+                            color: identidad.sobreProfundo,
                           ),
                         ),
                         const SizedBox(height: LavaderoSpacing.sm),
                         Text(
                           message,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: identidad.sobreMarcaSuave,
+                            color: identidad.sobreProfundoSuave,
                           ),
                         ),
                       ],

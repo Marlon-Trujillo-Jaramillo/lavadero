@@ -23,6 +23,9 @@ void main() {
     expect(i.profundo, LavaderoGradients.deep);
     expect(i.sobreMarcaSuave, LavaderoColors.onBrandMuted);
     expect(i.exito, LavaderoColors.success);
+    expect(i.sobreProfundo, LavaderoColors.white);
+    expect(i.sobreProfundoSuave, LavaderoColors.onBrandMuted);
+    expect(i.acento, LavaderoColors.aquaBright);
   });
 
   testWidgets('of() lee la extensión del tema', (tester) async {

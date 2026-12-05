@@ -151,7 +151,7 @@ class _BrandPanel extends StatelessWidget {
                 Text(
                   headline,
                   style: textTheme.displaySmall?.copyWith(
-                    color: identidad.sobreMarca,
+                    color: identidad.sobreProfundo,
                   ),
                 ),
                 const SizedBox(height: LavaderoSpacing.md),
@@ -162,7 +162,7 @@ class _BrandPanel extends StatelessWidget {
                   child: Text(
                     message,
                     style: textTheme.bodyLarge?.copyWith(
-                      color: identidad.sobreMarcaSuave,
+                      color: identidad.sobreProfundoSuave,
                     ),
                   ),
                 ),
@@ -270,7 +270,7 @@ class _Bubbles extends StatelessWidget {
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: CustomPaint(
-        painter: _BubblesPainter(IdentidadVisual.of(context).sobreMarca),
+        painter: _BubblesPainter(IdentidadVisual.of(context).sobreProfundo),
       ),
     );
   }

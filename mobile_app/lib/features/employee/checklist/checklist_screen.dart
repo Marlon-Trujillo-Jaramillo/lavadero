@@ -125,7 +125,7 @@ class _ReservaFila extends ConsumerWidget {
       child: Row(
         children: [
           IconBadge(
-            icon: servicio?.icono ?? t.iconoServicio,
+            icon: servicio?.iconoCon(t) ?? t.iconoServicio,
             color: servicio?.colorAcentoDe(context) ?? scheme.primary,
           ),
           const SizedBox(width: LavaderoSpacing.md),

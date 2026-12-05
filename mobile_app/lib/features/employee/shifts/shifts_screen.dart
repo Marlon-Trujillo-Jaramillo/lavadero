@@ -533,7 +533,7 @@ class _ServicioResumen extends ConsumerWidget {
     return Row(
       children: [
         IconBadge(
-          icon: servicio?.icono ?? t.iconoServicio,
+          icon: servicio?.iconoCon(t) ?? t.iconoServicio,
           color: sobreDegradado
               ? identidad.sobreMarca
               : servicio?.colorAcentoDe(context) ?? theme.colorScheme.primary,

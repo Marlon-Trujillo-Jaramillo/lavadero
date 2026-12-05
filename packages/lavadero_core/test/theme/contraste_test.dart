@@ -54,8 +54,11 @@ void main() {
     par('ctaTexto/ctaInicio', NavajaColors.ctaTexto, NavajaColors.ctaInicio);
     par('ctaTexto/ctaFin', NavajaColors.ctaTexto, NavajaColors.ctaFin);
     for (final c in i.profundo.colors) {
-      par('sobreMarca/profundo $c', i.sobreMarca, c);
-      par('sobreMarcaSuave/profundo $c', i.sobreMarcaSuave, c);
+      par('sobreProfundo/profundo $c', i.sobreProfundo, c);
+      par('sobreProfundoSuave/profundo $c', i.sobreProfundoSuave, c);
+      test('acento ≥ 3:1 sobre profundo $c', () {
+        expect(_contraste(i.acento, c), greaterThanOrEqualTo(3.0));
+      });
     }
     for (final c in i.marcaFuerte.colors) {
       par('sobreMarca/marcaFuerte $c', i.sobreMarca, c);

@@ -156,7 +156,7 @@ class MyReservationsScreen extends ConsumerWidget {
   }
 }
 
-class _ReservaCard extends StatelessWidget {
+class _ReservaCard extends ConsumerWidget {
   const _ReservaCard({
     required this.reserva,
     required this.servicio,
@@ -172,7 +172,8 @@ class _ReservaCard extends StatelessWidget {
   final VoidCallback? onCancelar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final terminos = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final inicio = reserva.fechaHoraInicio.toLocal();
@@ -219,7 +220,7 @@ class _ReservaCard extends StatelessWidget {
               children: [
                 if (servicio != null) ...[
                   Icon(
-                    servicio!.icono,
+                    servicio!.iconoCon(terminos),
                     size: LavaderoSizes.iconSm,
                     color: scheme.onSurfaceVariant,
                   ),

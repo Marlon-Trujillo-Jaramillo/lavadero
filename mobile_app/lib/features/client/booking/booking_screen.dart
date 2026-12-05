@@ -424,7 +424,7 @@ class _Paso extends StatelessWidget {
   }
 }
 
-class _ServicioElegido extends StatelessWidget {
+class _ServicioElegido extends ConsumerWidget {
   const _ServicioElegido({
     super.key,
     required this.servicio,
@@ -435,14 +435,15 @@ class _ServicioElegido extends StatelessWidget {
   final VoidCallback onCambiar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final terminos = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     return LavaderoCard(
       color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
       child: Row(
         children: [
           IconBadge(
-            icon: servicio.icono,
+            icon: servicio.iconoCon(terminos),
             color: servicio.colorAcentoDe(context),
             size: LavaderoSizes.avatarLg,
           ),
@@ -470,14 +471,15 @@ class _ServicioElegido extends StatelessWidget {
   }
 }
 
-class _ServicioOpciones extends StatelessWidget {
+class _ServicioOpciones extends ConsumerWidget {
   const _ServicioOpciones({required this.servicios, required this.onElegir});
 
   final List<ServiceItem> servicios;
   final ValueChanged<ServiceItem> onElegir;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final terminos = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Column(
@@ -491,7 +493,7 @@ class _ServicioOpciones extends StatelessWidget {
               child: Row(
                 children: [
                   IconBadge(
-                    icon: servicios[i].icono,
+                    icon: servicios[i].iconoCon(terminos),
                     color: servicios[i].colorAcentoDe(context),
                   ),
                   const SizedBox(width: LavaderoSpacing.md),

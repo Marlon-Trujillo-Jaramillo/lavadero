@@ -93,6 +93,11 @@ abstract final class NavajaColors {
   /// Derivado de [texto]: más apagado, ≥4.5:1 sobre superficie y tarjeta.
   static const Color textoSecundario = Color(0xFFB5AC9B);
 
+  /// Héroes: degradado cálido oscuro (no el CTA dorado).
+  static const Color profundoInicio = Color(0xFF2A2418);
+  static const Color profundoMedio = Color(0xFF17150F);
+  static const Color profundoFin = Color(0xFF0E0D0B);
+
   /// Texto suave oscuro sobre los degradados dorados.
   static const Color ctaTextoSuave = Color(0xFF2A2210);
 
@@ -122,17 +127,6 @@ abstract final class NavajaColors {
 /// blanco, usar [brandStrong] o [deep], que terminan en
 /// [LavaderoColors.aquaDeep] (blanco ≥5:1 en todo el recorrido; texto
 /// secundario con [LavaderoColors.onBrandMuted]).
-/// Acentos de categoría (servicios) para quien no tiene contexto de tema.
-abstract final class AcentosServicio {
-  static const List<Color> paleta = [
-    LavaderoColors.ocean,
-    LavaderoColors.aqua,
-    LavaderoColors.success,
-    LavaderoColors.warning,
-    LavaderoColors.info,
-  ];
-}
-
 abstract final class LavaderoGradients {
   static const LinearGradient brand = LinearGradient(
     begin: Alignment.topLeft,

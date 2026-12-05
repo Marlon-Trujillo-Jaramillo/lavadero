@@ -14,6 +14,9 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
     required this.profundo,
     required this.sobreMarca,
     required this.sobreMarcaSuave,
+    required this.sobreProfundo,
+    required this.sobreProfundoSuave,
+    required this.acento,
     required this.exito,
     required this.alerta,
     required this.info,
@@ -36,6 +39,11 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
   /// Texto sólido sobre [marcaFuerte] y [profundo].
   final Color sobreMarca;
   final Color sobreMarcaSuave;
+
+  /// Texto e íconos sobre [profundo], su versión suave y el acento resaltado.
+  final Color sobreProfundo;
+  final Color sobreProfundoSuave;
+  final Color acento;
   final Color exito;
   final Color alerta;
   final Color info;
@@ -56,6 +64,16 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
     colors: [NavajaColors.ctaInicio, NavajaColors.ctaFin],
   );
 
+  static const LinearGradient _navajaProfundo = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      NavajaColors.profundoInicio,
+      NavajaColors.profundoMedio,
+      NavajaColors.profundoFin,
+    ],
+  );
+
   static IdentidadVisual de(Vertical v, Brightness b) {
     switch (v) {
       case Vertical.barberia:
@@ -63,9 +81,12 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
           vertical: Vertical.barberia,
           marca: _navajaMarca,
           marcaFuerte: _navajaCta,
-          profundo: _navajaCta,
+          profundo: _navajaProfundo,
           sobreMarca: NavajaColors.ctaTexto,
           sobreMarcaSuave: NavajaColors.ctaTextoSuave,
+          sobreProfundo: NavajaColors.texto,
+          sobreProfundoSuave: NavajaColors.textoSecundario,
+          acento: NavajaColors.laton,
           exito: NavajaColors.exito,
           alerta: NavajaColors.alerta,
           info: NavajaColors.info,
@@ -83,6 +104,9 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
           profundo: LavaderoGradients.deep,
           sobreMarca: LavaderoColors.white,
           sobreMarcaSuave: LavaderoColors.onBrandMuted,
+          sobreProfundo: LavaderoColors.white,
+          sobreProfundoSuave: LavaderoColors.onBrandMuted,
+          acento: LavaderoColors.aquaBright,
           exito: LavaderoColors.success,
           alerta: LavaderoColors.warning,
           info: LavaderoColors.info,
@@ -114,6 +138,9 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
     LinearGradient? profundo,
     Color? sobreMarca,
     Color? sobreMarcaSuave,
+    Color? sobreProfundo,
+    Color? sobreProfundoSuave,
+    Color? acento,
     Color? exito,
     Color? alerta,
     Color? info,
@@ -127,6 +154,9 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
     profundo: profundo ?? this.profundo,
     sobreMarca: sobreMarca ?? this.sobreMarca,
     sobreMarcaSuave: sobreMarcaSuave ?? this.sobreMarcaSuave,
+    sobreProfundo: sobreProfundo ?? this.sobreProfundo,
+    sobreProfundoSuave: sobreProfundoSuave ?? this.sobreProfundoSuave,
+    acento: acento ?? this.acento,
     exito: exito ?? this.exito,
     alerta: alerta ?? this.alerta,
     info: info ?? this.info,
