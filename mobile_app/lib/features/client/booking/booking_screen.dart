@@ -486,7 +486,7 @@ class _ServicioOpciones extends ConsumerWidget {
       children: [
         for (var i = 0; i < servicios.length; i++) ...[
           if (i > 0) const SizedBox(height: LavaderoSpacing.sm),
-          FadeSlideIn(
+          ScrollReveal(
             index: i,
             child: LavaderoCard(
               onTap: () => onElegir(servicios[i]),

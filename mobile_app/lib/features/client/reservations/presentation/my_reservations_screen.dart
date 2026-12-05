@@ -76,7 +76,7 @@ class MyReservationsScreen extends ConsumerWidget {
       final servicio = state.servicios[reserva.servicioId];
       return Padding(
         padding: const EdgeInsets.only(bottom: LavaderoSpacing.sm),
-        child: FadeSlideIn(
+        child: ScrollReveal(
           index: index,
           child: _ReservaCard(
             reserva: reserva,

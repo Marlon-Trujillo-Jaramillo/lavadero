@@ -94,6 +94,8 @@ class _Delegate extends SliverPersistentHeaderDelegate {
       child: Stack(
         fit: StackFit.expand,
         children: [
+          // Fondo opaco: anclada, el contenido que pasa debajo no se ve.
+          ColoredBox(color: Theme.of(context).colorScheme.surface),
           if (fondoWidget != null)
             Positioned.fill(
               child: RepaintBoundary(

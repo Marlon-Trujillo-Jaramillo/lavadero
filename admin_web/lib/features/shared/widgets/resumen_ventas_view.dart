@@ -33,6 +33,8 @@ class ResumenVentasView extends ConsumerWidget {
         icon: Icons.payments_outlined,
         label: 'Ingresos',
         value: Formato.moneda(resumen.ingresosTotales, resumen.moneda),
+        valorContado: resumen.ingresosTotales,
+        formato: (v) => Formato.moneda(v, resumen.moneda),
         caption: resumen.moneda,
         color: scheme.primary,
       ),
@@ -40,6 +42,8 @@ class ResumenVentasView extends ConsumerWidget {
         icon: t.iconoServicio,
         label: '${Terminos.capitalizar(t.servicios)} completados',
         value: '$completadas',
+        valorContado: completadas,
+        formato: (v) => '$v',
         caption: completadas == 1 ? 'reserva' : 'reservas',
         color: Theme.of(context).colorScheme.secondary,
       ),
@@ -47,6 +51,8 @@ class ResumenVentasView extends ConsumerWidget {
         icon: Icons.receipt_long_outlined,
         label: 'Ticket promedio',
         value: Formato.moneda(ticketPromedio, resumen.moneda),
+        valorContado: ticketPromedio,
+        formato: (v) => Formato.moneda(v, resumen.moneda),
         caption: 'por ${t.servicio}',
         color: IdentidadVisual.of(context).exito,
       ),
@@ -79,7 +85,7 @@ class ResumenVentasView extends ConsumerWidget {
                 for (var i = 0; i < kpis.length; i++)
                   SizedBox(
                     width: ancho,
-                    child: FadeSlideIn(index: i, child: kpis[i]),
+                    child: ScrollReveal(index: i, child: kpis[i]),
                   ),
               ],
             );
@@ -102,7 +108,7 @@ class ResumenVentasView extends ConsumerWidget {
             ),
           )
         else
-          FadeSlideIn(
+          ScrollReveal(
             index: kpis.length,
             child: _RankingServicios(servicios: resumen.serviciosMasPedidos),
           ),
