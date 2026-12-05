@@ -380,6 +380,7 @@ class _Paso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final identidad = IdentidadVisual.of(context);
     final scheme = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: LavaderoSpacing.xl),
@@ -396,15 +397,13 @@ class _Paso extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: completo
-                      ? LavaderoColors.success
-                      : scheme.primaryContainer,
+                  color: completo ? identidad.exito : scheme.primaryContainer,
                 ),
                 child: completo
-                    ? const Icon(
+                    ? Icon(
                         Icons.check_rounded,
                         size: LavaderoSizes.iconSm,
-                        color: LavaderoColors.white,
+                        color: scheme.onTertiary,
                       )
                     : Text(
                         '$numero',
@@ -425,7 +424,7 @@ class _Paso extends StatelessWidget {
   }
 }
 
-class _ServicioElegido extends StatelessWidget {
+class _ServicioElegido extends ConsumerWidget {
   const _ServicioElegido({
     super.key,
     required this.servicio,
@@ -436,15 +435,16 @@ class _ServicioElegido extends StatelessWidget {
   final VoidCallback onCambiar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final terminos = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     return LavaderoCard(
       color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
       child: Row(
         children: [
           IconBadge(
-            icon: servicio.icono,
-            color: servicio.colorAcento,
+            icon: servicio.iconoCon(terminos),
+            color: servicio.colorAcentoDe(context),
             size: LavaderoSizes.avatarLg,
           ),
           const SizedBox(width: LavaderoSpacing.md),
@@ -471,29 +471,30 @@ class _ServicioElegido extends StatelessWidget {
   }
 }
 
-class _ServicioOpciones extends StatelessWidget {
+class _ServicioOpciones extends ConsumerWidget {
   const _ServicioOpciones({required this.servicios, required this.onElegir});
 
   final List<ServiceItem> servicios;
   final ValueChanged<ServiceItem> onElegir;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final terminos = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Column(
       children: [
         for (var i = 0; i < servicios.length; i++) ...[
           if (i > 0) const SizedBox(height: LavaderoSpacing.sm),
-          FadeSlideIn(
+          ScrollReveal(
             index: i,
             child: LavaderoCard(
               onTap: () => onElegir(servicios[i]),
               child: Row(
                 children: [
                   IconBadge(
-                    icon: servicios[i].icono,
-                    color: servicios[i].colorAcento,
+                    icon: servicios[i].iconoCon(terminos),
+                    color: servicios[i].colorAcentoDe(context),
                   ),
                   const SizedBox(width: LavaderoSpacing.md),
                   Expanded(
@@ -558,6 +559,7 @@ class _DiaChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final identidad = IdentidadVisual.of(context);
     final scheme = theme.colorScheme;
     // `fechaCorta` = "lun 12 oct": se reutiliza para día de semana y mes.
     final partes = Formato.fechaCorta(dia).split(' ');
@@ -565,9 +567,9 @@ class _DiaChip extends StatelessWidget {
     final arriba = relativo == 'Hoy' || relativo == 'Mañana'
         ? relativo
         : partes.first;
-    final principal = seleccionado ? LavaderoColors.white : scheme.onSurface;
+    final principal = seleccionado ? identidad.sobreMarca : scheme.onSurface;
     final secundario = seleccionado
-        ? LavaderoColors.onBrandMuted
+        ? identidad.sobreMarcaSuave
         : scheme.onSurfaceVariant;
     return Pressable(
       onTap: onTap,
@@ -580,16 +582,14 @@ class _DiaChip extends StatelessWidget {
         width: _ancho,
         padding: const EdgeInsets.symmetric(vertical: LavaderoSpacing.smd),
         decoration: BoxDecoration(
-          gradient: seleccionado ? LavaderoGradients.brandStrong : null,
+          gradient: seleccionado ? identidad.marcaFuerte : null,
           color: seleccionado ? null : scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(LavaderoRadii.md),
           border: Border.all(
-            color: seleccionado
-                ? LavaderoColors.transparent
-                : scheme.outlineVariant,
+            color: seleccionado ? Colors.transparent : scheme.outlineVariant,
           ),
           boxShadow: seleccionado
-              ? LavaderoShadows.glow(LavaderoColors.ocean)
+              ? LavaderoShadows.glow(identidad.colorMarca)
               : null,
         ),
         child: Column(
@@ -726,6 +726,7 @@ class _ResumenBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final identidad = IdentidadVisual.of(context);
     final scheme = theme.colorScheme;
     final conDescuento = cotizacion?.tieneDescuento == true ? cotizacion : null;
     final detalle = horario == null
@@ -783,10 +784,10 @@ class _ResumenBar extends StatelessWidget {
                   Row(
                     children: [
                       if (conDescuento != null) ...[
-                        const Icon(
+                        Icon(
                           Icons.local_offer_rounded,
                           size: LavaderoSizes.iconSm,
-                          color: LavaderoColors.success,
+                          color: identidad.exito,
                         ),
                         const SizedBox(width: LavaderoSpacing.xs),
                       ],
@@ -797,7 +798,7 @@ class _ResumenBar extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: conDescuento != null
-                                ? LavaderoColors.success
+                                ? identidad.exito
                                 : scheme.onSurfaceVariant,
                           ),
                         ),
@@ -1099,16 +1100,17 @@ class _CuponPasoState extends State<_CuponPaso> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final identidad = IdentidadVisual.of(context);
     final cupon = widget.cupon;
     if (cupon != null) {
       final descuento = widget.descuento;
       return Align(
         alignment: Alignment.centerLeft,
         child: InputChip(
-          avatar: const Icon(
+          avatar: Icon(
             Icons.local_offer_rounded,
             size: LavaderoSizes.iconSm,
-            color: LavaderoColors.success,
+            color: identidad.exito,
           ),
           label: Text(
             descuento == null

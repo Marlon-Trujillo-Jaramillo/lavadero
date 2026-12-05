@@ -20,10 +20,22 @@ final negocioActualProvider = FutureProvider<TenantSummary?>((ref) async {
   }
 });
 
-/// Palabras de la vertical: la del negocio con sesión; si no, la del negocio
+/// Vertical que manda en la app: la del negocio con sesión; si no, la del negocio
 /// elegido en la búsqueda; si no, la de la compilación (`--dart-define=VERTICAL`).
-final terminosProvider = Provider<Terminos>((ref) {
-  final vertical = ref.watch(negocioActualProvider).valueOrNull?.vertical ??
+final verticalActualProvider = Provider<Vertical>((ref) {
+  final vertical =
+      ref.watch(negocioActualProvider).valueOrNull?.vertical ??
       ref.watch(selectedTenantVerticalProvider);
-  return Terminos.de(vertical ?? Vertical.deCompilacion);
+  return vertical ?? Vertical.deCompilacion;
 });
+
+/// Palabras de la vertical actual (spec 017).
+final terminosProvider = Provider<Terminos>(
+  (ref) => Terminos.de(ref.watch(verticalActualProvider)),
+);
+
+/// Tema de la vertical actual (spec 019): cambia en caliente al iniciar o
+/// cerrar sesión; la barbería fuerza modo oscuro.
+final temaProvider = Provider<TemaVertical>(
+  (ref) => LavaderoTheme.de(ref.watch(verticalActualProvider)),
+);

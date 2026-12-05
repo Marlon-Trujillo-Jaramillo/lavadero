@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
+import 'conteo_animado.dart';
 import 'icon_badge.dart';
 import 'lavadero_card.dart';
 
@@ -15,7 +16,9 @@ class StatCard extends StatelessWidget {
     this.caption,
     this.color,
     this.onTap,
-  });
+    this.valorContado,
+    this.formato,
+  }) : assert((valorContado == null) == (formato == null));
 
   final IconData icon;
   final String label;
@@ -24,10 +27,18 @@ class StatCard extends StatelessWidget {
   final Color? color;
   final VoidCallback? onTap;
 
+  /// Si viene (con [formato]), la cifra cuenta hasta este número al aparecer
+  /// en pantalla ([ConteoAnimado]); [value] queda como texto de respaldo.
+  final num? valorContado;
+  final String Function(num)? formato;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final estiloValor = theme.textTheme.headlineMedium?.copyWith(
+      fontFeatures: LavaderoTypography.tabular,
+    );
     return LavaderoCard(
       onTap: onTap,
       padding: const EdgeInsets.all(LavaderoSpacing.lg - LavaderoSpacing.xs),
@@ -59,12 +70,13 @@ class StatCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontFeatures: LavaderoTypography.tabular,
-              ),
-            ),
+            child: valorContado == null
+                ? Text(value, style: estiloValor)
+                : ConteoAnimado(
+                    valor: valorContado!,
+                    formato: formato!,
+                    estilo: estiloValor,
+                  ),
           ),
           if (caption != null) ...[
             const SizedBox(height: LavaderoSpacing.xs),

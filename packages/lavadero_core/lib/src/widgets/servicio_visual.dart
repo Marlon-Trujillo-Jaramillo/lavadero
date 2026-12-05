@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import '../format/formato.dart';
 import '../models/service_item.dart';
-import '../theme/design_tokens.dart';
+import '../theme/identidad_visual.dart';
+import '../vertical/terminos.dart';
+import '../vertical/vertical.dart';
 
 /// Ícono y color de acento de un servicio del catálogo (compartido por
 /// `mobile_app` y `admin_web`). El backend no
 /// guarda ícono, así que se infiere del nombre (con un respaldo estable por
 /// id para que el mismo servicio siempre se vea igual).
 extension ServicioVisual on ServiceItem {
-  IconData get icono {
+  /// Ícono inferido del nombre; sin pista, el de la vertical.
+  IconData iconoCon(Terminos t) {
     final n = nombre.toLowerCase();
     if (n.contains('premium') || n.contains('full') || n.contains('complet')) {
       return Icons.auto_awesome_rounded;
@@ -21,16 +24,19 @@ extension ServicioVisual on ServiceItem {
     }
     if (n.contains('motor')) return Icons.settings_rounded;
     if (n.contains('moto')) return Icons.two_wheeler_rounded;
-    return Icons.water_drop_rounded;
+    return t.vertical == Vertical.lavadero
+        ? Icons.water_drop_rounded
+        : t.iconoServicio;
   }
 
-  Color get colorAcento {
-    const paleta = [
-      LavaderoColors.ocean,
-      LavaderoColors.aqua,
-      LavaderoColors.success,
-      LavaderoColors.warning,
-      LavaderoColors.info,
+  Color colorAcentoDe(BuildContext context) {
+    final identidad = IdentidadVisual.of(context);
+    final paleta = [
+      identidad.colorMarca,
+      identidad.colorAcento,
+      identidad.exito,
+      identidad.alerta,
+      identidad.info,
     ];
     return paleta[id.hashCode.abs() % paleta.length];
   }

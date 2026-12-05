@@ -125,8 +125,8 @@ class _ReservaFila extends ConsumerWidget {
       child: Row(
         children: [
           IconBadge(
-            icon: servicio?.icono ?? t.iconoServicio,
-            color: servicio?.colorAcento ?? scheme.primary,
+            icon: servicio?.iconoCon(t) ?? t.iconoServicio,
+            color: servicio?.colorAcentoDe(context) ?? scheme.primary,
           ),
           const SizedBox(width: LavaderoSpacing.md),
           Expanded(
@@ -202,6 +202,7 @@ class _ChecklistSheetState extends ConsumerState<_ChecklistSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final identidad = IdentidadVisual.of(context);
     final state = ref.watch(checklistControllerProvider);
     // La hoja puede abrirse antes de que `seleccionarReserva` cambie el
     // estado: no mostrar las tareas de otra reserva mientras tanto.
@@ -246,7 +247,7 @@ class _ChecklistSheetState extends ConsumerState<_ChecklistSheet> {
                         ? '¡Todo listo!'
                         : '$hechos de ${items.length} tareas',
                     style: theme.textTheme.titleSmall?.copyWith(
-                      color: completo ? LavaderoColors.success : null,
+                      color: completo ? identidad.exito : null,
                     ),
                   ),
                 ),
@@ -269,7 +270,7 @@ class _ChecklistSheetState extends ConsumerState<_ChecklistSheet> {
                 minHeight: LavaderoSpacing.sm,
                 borderRadius: BorderRadius.circular(LavaderoRadii.full),
                 backgroundColor: scheme.surfaceContainerHighest,
-                color: completo ? LavaderoColors.success : scheme.primary,
+                color: completo ? identidad.exito : scheme.primary,
               ),
             ),
             const SizedBox(height: LavaderoSpacing.lg),
@@ -316,6 +317,7 @@ class _TareaTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final identidad = IdentidadVisual.of(context);
     return Semantics(
       checked: hecho,
       label: label,
@@ -328,12 +330,12 @@ class _TareaTile extends StatelessWidget {
           padding: const EdgeInsets.all(LavaderoSpacing.smd),
           decoration: BoxDecoration(
             color: hecho
-                ? LavaderoColors.success.withValues(alpha: 0.08)
+                ? identidad.exito.withValues(alpha: 0.08)
                 : scheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(LavaderoRadii.md),
             border: Border.all(
               color: hecho
-                  ? LavaderoColors.success.withValues(alpha: 0.35)
+                  ? identidad.exito.withValues(alpha: 0.35)
                   : scheme.outlineVariant,
             ),
           ),
@@ -346,11 +348,9 @@ class _TareaTile extends StatelessWidget {
                 height: _check,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: hecho
-                      ? LavaderoColors.success
-                      : LavaderoColors.transparent,
+                  color: hecho ? identidad.exito : Colors.transparent,
                   border: Border.all(
-                    color: hecho ? LavaderoColors.success : scheme.outline,
+                    color: hecho ? identidad.exito : scheme.outline,
                     width: LavaderoSpacing.xxs,
                   ),
                 ),
@@ -358,10 +358,10 @@ class _TareaTile extends StatelessWidget {
                   scale: hecho ? 1 : 0,
                   duration: LavaderoMotion.normal,
                   curve: Curves.easeOutBack,
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_rounded,
                     size: LavaderoSizes.iconSm,
-                    color: LavaderoColors.white,
+                    color: scheme.onTertiary,
                   ),
                 ),
               ),

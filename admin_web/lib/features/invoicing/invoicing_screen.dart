@@ -44,14 +44,14 @@ class InvoicingScreen extends ConsumerWidget {
                     'quedan ${datos.numerosDisponibles}',
               ),
             if (state.estado?.simulado ?? false)
-              const Tooltip(
+              Tooltip(
                 message:
                     'Las facturas se simulan: no se envían a la DIAN. Con un '
                     'proveedor real se activa el envío.',
                 child: MetaPill(
                   icon: Icons.science_outlined,
                   label: 'Modo de prueba',
-                  color: LavaderoColors.warning,
+                  color: IdentidadVisual.of(context).alerta,
                 ),
               ),
           ],
@@ -261,12 +261,14 @@ class _Emitidas extends StatelessWidget {
   final Set<String> facturando;
   final ValueChanged<String> onReintentar;
 
-  static Color _color(EstadoFactura estado) => switch (estado) {
-    EstadoFactura.aceptada => LavaderoColors.success,
-    EstadoFactura.rechazada || EstadoFactura.errorEnvio => LavaderoColors.error,
-    EstadoFactura.enProceso ||
-    EstadoFactura.pendiente => LavaderoColors.warning,
-  };
+  static Color _color(BuildContext context, EstadoFactura estado) =>
+      switch (estado) {
+        EstadoFactura.aceptada => IdentidadVisual.of(context).exito,
+        EstadoFactura.rechazada ||
+        EstadoFactura.errorEnvio => Theme.of(context).colorScheme.error,
+        EstadoFactura.enProceso ||
+        EstadoFactura.pendiente => IdentidadVisual.of(context).alerta,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +297,7 @@ class _Emitidas extends StatelessWidget {
                     monto: Formato.moneda(f.total, f.moneda),
                     badge: StatusBadge(
                       label: f.estado.label,
-                      color: _color(f.estado),
+                      color: _color(context, f.estado),
                     ),
                     accion: f.estado.reintentable
                         ? LoadingButton(

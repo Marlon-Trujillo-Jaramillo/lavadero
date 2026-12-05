@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/design_tokens.dart';
+import '../theme/identidad_visual.dart';
 import '../vertical/terminos.dart';
 import '../vertical/vertical.dart';
 
@@ -14,6 +14,7 @@ class LavaderoLogo extends StatelessWidget {
     this.showWordmark = false,
     this.onDark = false,
     this.label,
+    this.terminos,
   });
 
   final double size;
@@ -21,14 +22,32 @@ class LavaderoLogo extends StatelessWidget {
 
   /// Sobre fondos de marca/oscuros: wordmark en blanco.
   final bool onDark;
+
   /// Sin valor: el nombre de la app según la vertical de compilación.
   final String? label;
 
+  /// Sin valor: los de la vertical del tema.
+  final Terminos? terminos;
+
   @override
   Widget build(BuildContext context) {
+    final identidad = IdentidadVisual.of(context);
+    final t = terminos ?? Terminos.de(identidad.vertical);
+    final gota = t.vertical == Vertical.lavadero;
     final mark = SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: _DropPainter(onDark: onDark)),
+      child: CustomPaint(
+        painter: _DropPainter(identidad: identidad, onDark: onDark, gota: gota),
+        child: gota
+            ? null
+            : Center(
+                child: Icon(
+                  t.iconoMarca,
+                  size: size * 0.56,
+                  color: identidad.sobreMarca,
+                ),
+              ),
+      ),
     );
     if (!showWordmark) return mark;
     final textTheme = Theme.of(context).textTheme;
@@ -39,14 +58,14 @@ class LavaderoLogo extends StatelessWidget {
         SizedBox(width: size * 0.3),
         Flexible(
           child: Text(
-            label ?? Terminos.de(Vertical.deCompilacion).nombreApp,
+            label ?? t.nombreApp,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: textTheme.titleLarge?.copyWith(
               fontSize: size * 0.62,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.6,
-              color: onDark ? LavaderoColors.white : null,
+              color: onDark ? identidad.sobreProfundo : null,
             ),
           ),
         ),
@@ -56,9 +75,15 @@ class LavaderoLogo extends StatelessWidget {
 }
 
 class _DropPainter extends CustomPainter {
-  const _DropPainter({required this.onDark});
+  const _DropPainter({
+    required this.identidad,
+    required this.onDark,
+    required this.gota,
+  });
 
+  final IdentidadVisual identidad;
   final bool onDark;
+  final bool gota;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -68,20 +93,19 @@ class _DropPainter extends CustomPainter {
 
     // Contenedor redondeado (squircle) con degradado de marca.
     final container = RRect.fromRectAndRadius(rect, Radius.circular(w * 0.3));
+    final claro = onDark && gota;
     final containerPaint = Paint()
       ..shader =
-          (onDark
-                  ? const LinearGradient(
-                      colors: [
-                        LavaderoColors.white,
-                        LavaderoColors.aquaContainer,
-                      ],
+          (claro
+                  ? LinearGradient(
+                      colors: [identidad.sobreMarca, identidad.logoContenedor],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     )
-                  : LavaderoGradients.brand)
+                  : identidad.marca)
               .createShader(rect);
     canvas.drawRRect(container, containerPaint);
+    if (!gota) return;
 
     // Gota.
     final drop = Path()
@@ -93,7 +117,7 @@ class _DropPainter extends CustomPainter {
       ..close();
     canvas.drawPath(
       drop,
-      Paint()..color = onDark ? LavaderoColors.ocean : LavaderoColors.white,
+      Paint()..color = onDark ? identidad.colorMarca : identidad.sobreMarca,
     );
 
     // Brillo.
@@ -109,11 +133,14 @@ class _DropPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = w * 0.045
-        ..color = (onDark ? LavaderoColors.white : LavaderoColors.aqua)
+        ..color = (onDark ? identidad.sobreMarca : identidad.colorAcento)
             .withValues(alpha: 0.9),
     );
   }
 
   @override
-  bool shouldRepaint(_DropPainter oldDelegate) => oldDelegate.onDark != onDark;
+  bool shouldRepaint(_DropPainter oldDelegate) =>
+      oldDelegate.onDark != onDark ||
+      oldDelegate.gota != gota ||
+      oldDelegate.identidad != identidad;
 }

@@ -407,7 +407,7 @@ class _SidebarItemState extends State<_SidebarItem> {
     final selected = widget.selected;
     final background = selected
         ? scheme.primaryContainer
-        : (_hovered ? scheme.surfaceContainer : LavaderoColors.transparent);
+        : (_hovered ? scheme.surfaceContainer : Colors.transparent);
     final foreground = selected ? scheme.onPrimaryContainer : scheme.onSurface;
     final radius = BorderRadius.circular(LavaderoRadii.sm);
     void activar() => widget.onTap();

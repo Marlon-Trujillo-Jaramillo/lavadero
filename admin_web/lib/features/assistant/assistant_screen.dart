@@ -217,7 +217,7 @@ class _CabeceraChat extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const IconBadge(icon: Icons.water_drop_rounded),
+          IconBadge(icon: terminos.iconoMarca),
           const SizedBox(width: LavaderoSpacing.smd),
           Expanded(
             child: Column(

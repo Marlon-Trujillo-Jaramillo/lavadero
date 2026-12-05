@@ -143,8 +143,8 @@ class _ChipComparativo extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final color = switch (delta.tono) {
-      _Tono.positivo => LavaderoColors.success,
-      _Tono.negativo => LavaderoColors.error,
+      _Tono.positivo => IdentidadVisual.of(context).exito,
+      _Tono.negativo => Theme.of(context).colorScheme.error,
       _Tono.neutro => scheme.onSurfaceVariant,
     };
     final icono = switch (delta.tono) {

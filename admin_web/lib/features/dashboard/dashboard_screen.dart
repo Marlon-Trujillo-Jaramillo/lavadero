@@ -62,7 +62,13 @@ class DashboardScreen extends ConsumerWidget {
             ResumenVentasView(resumen: resumen),
             if (serie.length >= 2) ...[
               const SizedBox(height: LavaderoSpacing.lg),
-              TendenciaVentas(serie: serie, hoy: resumen, ayer: resumenAyer),
+              ScrollReveal(
+                child: TendenciaVentas(
+                  serie: serie,
+                  hoy: resumen,
+                  ayer: resumenAyer,
+                ),
+              ),
             ],
           ],
         ),
@@ -87,35 +93,49 @@ class _Saludo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return FadeSlideIn(
-      child: LavaderoCard(
-        gradient: LavaderoGradients.deep,
-        padding: const EdgeInsets.all(LavaderoSpacing.xl),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final identidad = IdentidadVisual.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(LavaderoRadii.lg),
+      child: Stack(
+        children: [
+          ParallaxHeroe(
+            alto: LavaderoSizes.avatarLg * 3,
+            child: DecoratedBox(
+              decoration: BoxDecoration(gradient: identidad.profundo),
+            ),
+          ),
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(LavaderoSpacing.xl),
+              child: Row(
                 children: [
-                  Text(
-                    _saludo,
-                    style: textTheme.headlineMedium?.copyWith(
-                      color: LavaderoColors.white,
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _saludo,
+                          style: textTheme.headlineMedium?.copyWith(
+                            color: identidad.sobreProfundo,
+                          ),
+                        ),
+                        const SizedBox(height: LavaderoSpacing.xs),
+                        Text(
+                          'Así va tu ${terminos.negocio} hoy, ${Formato.fechaCorta(fecha)}.',
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: identidad.sobreProfundoSuave,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: LavaderoSpacing.xs),
-                  Text(
-                    'Así va tu ${terminos.negocio} hoy, ${Formato.fechaCorta(fecha)}.',
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: LavaderoColors.onBrandMuted,
-                    ),
-                  ),
+                  const LavaderoLogo(size: LavaderoSizes.logoLg, onDark: true),
                 ],
               ),
             ),
-            const LavaderoLogo(size: LavaderoSizes.logoLg, onDark: true),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

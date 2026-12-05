@@ -76,6 +76,49 @@ abstract final class LavaderoColors {
   static const Color transparent = Color(0x00000000);
 }
 
+/// Identidad "Navaja" (barbería, spec 019): negro cálido con latón. Siempre
+/// oscura. Los semánticos y el texto secundario están derivados para pasar
+/// 4.5:1 sobre [superficie], [tarjeta] y sus contenedores.
+abstract final class NavajaColors {
+  static const Color canvas = Color(0xFF0E0D0B);
+  static const Color superficie = Color(0xFF17150F);
+  static const Color tarjeta = Color(0xFF211E17);
+  static const Color borde = Color(0xFF3A3222);
+  static const Color laton = Color(0xFFD4AF6A);
+  static const Color ctaInicio = Color(0xFFE2C285);
+  static const Color ctaFin = Color(0xFFB08A45);
+  static const Color ctaTexto = Color(0xFF14110B);
+  static const Color texto = Color(0xFFEDE6D8);
+
+  /// Derivado de [texto]: más apagado, ≥4.5:1 sobre superficie y tarjeta.
+  static const Color textoSecundario = Color(0xFFB5AC9B);
+
+  /// Héroes: degradado cálido oscuro (no el CTA dorado).
+  static const Color profundoInicio = Color(0xFF2A2418);
+  static const Color profundoMedio = Color(0xFF17150F);
+  static const Color profundoFin = Color(0xFF0E0D0B);
+
+  /// Texto suave oscuro sobre los degradados dorados.
+  static const Color ctaTextoSuave = Color(0xFF2A2210);
+
+  /// Latón profundo decorativo (sin texto encima).
+  static const Color latonProfundo = Color(0xFF8F6E2F);
+
+  // Semánticos oscuros derivados.
+  static const Color exito = Color(0xFF4FC995);
+  static const Color alerta = Color(0xFFE8A93D);
+  static const Color info = Color(0xFF6DB8D8);
+  static const Color error = Color(0xFFF0707A);
+  static const Color exitoContenedor = Color(0xFF12281F);
+  static const Color alertaContenedor = Color(0xFF30230E);
+
+  // Roles del ColorScheme derivados del latón y las superficies.
+  static const Color latonContenedor = Color(0xFF332B18);
+  static const Color bordeFuerte = Color(0xFF6B5D3F);
+  static const Color errorContenedor = Color(0xFF3A1519);
+  static const Color onErrorContenedor = Color(0xFFFFB3B8);
+}
+
 /// Degradados de marca. Usarlos con moderación: héroes, CTA principal y
 /// la marca; nunca de fondo en listas o formularios.
 ///
@@ -242,6 +285,14 @@ abstract final class LavaderoMotion {
   static const Duration shimmer = Duration(milliseconds: 1400);
   static const Curve emphasized = Curves.easeOutCubic;
   static const Curve standard = Curves.easeInOutCubic;
+
+  /// Movimiento ligado al scroll: recorrido y duración de entrada de los
+  /// elementos, cuenta de las cifras y fracción del scroll que recorre el
+  /// fondo de un héroe (el fondo va más lento que el contenido).
+  static const double revealDistancia = 24.0;
+  static const Duration revealDuracion = Duration(milliseconds: 360);
+  static const Duration conteoDuracion = Duration(milliseconds: 900);
+  static const double parallaxFactor = 0.35;
 }
 
 /// Jerarquía tipográfica sobre Plus Jakarta Sans (empaquetada en
@@ -251,13 +302,16 @@ abstract final class LavaderoMotion {
 abstract final class LavaderoTypography {
   static const String fontFamily = 'packages/lavadero_core/PlusJakartaSans';
 
+  /// Titulares de la identidad Navaja (solo `display*` y `headline*`).
+  static const String fuenteNavaja = 'packages/lavadero_core/BebasNeue';
+
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
-  static TextTheme apply(TextTheme base) {
+  static TextTheme apply(TextTheme base, {String? fuenteTitulares}) {
     TextStyle? tight(TextStyle? s, FontWeight w, double tracking) =>
         s?.copyWith(fontWeight: w, letterSpacing: tracking, height: 1.15);
 
-    return base
+    final tema = base
         .copyWith(
           displayLarge: tight(base.displayLarge, FontWeight.w800, -1.5),
           displayMedium: tight(base.displayMedium, FontWeight.w800, -1.2),
@@ -291,5 +345,23 @@ abstract final class LavaderoTypography {
           ),
         )
         .apply(fontFamily: fontFamily);
+    if (fuenteTitulares == null) return tema;
+
+    // Bebas Neue solo tiene peso regular y es condensada: sin negrita
+    // sintética y con algo de espaciado.
+    TextStyle? titular(TextStyle? s) => s?.copyWith(
+      fontFamily: fuenteTitulares,
+      fontWeight: FontWeight.w400,
+      letterSpacing: 0.6,
+      height: 1.1,
+    );
+    return tema.copyWith(
+      displayLarge: titular(tema.displayLarge),
+      displayMedium: titular(tema.displayMedium),
+      displaySmall: titular(tema.displaySmall),
+      headlineLarge: titular(tema.headlineLarge),
+      headlineMedium: titular(tema.headlineMedium),
+      headlineSmall: titular(tema.headlineSmall),
+    );
   }
 }

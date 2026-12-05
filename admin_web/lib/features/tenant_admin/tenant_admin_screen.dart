@@ -201,7 +201,10 @@ class _TenantFila extends StatelessWidget {
           const SizedBox(width: LavaderoSpacing.sm),
           MetaPill(icon: Icons.link_rounded, label: tenant.slug),
           const SizedBox(width: LavaderoSpacing.sm),
-          const StatusBadge(label: 'Activo', color: LavaderoColors.success),
+          StatusBadge(
+            label: 'Activo',
+            color: IdentidadVisual.of(context).exito,
+          ),
         ],
       ),
     );

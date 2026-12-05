@@ -53,3 +53,8 @@ flutter:
           weight: 700
         - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
           weight: 800
+    # Bebas Neue (OFL, ver assets/fonts/OFL-BebasNeue.txt): solo titulares
+    # (display*/headline*) de la identidad Navaja.
+    - family: BebasNeue
+      fonts:
+        - asset: assets/fonts/BebasNeue-Regular.ttf

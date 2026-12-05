@@ -101,6 +101,31 @@ class _Cuerpo extends StatelessWidget {
     final grupos = _agruparPorHora(state.reservas);
     final hayAccionEnCurso = state.cambiandoEstadoId != null;
     var indice = 0;
+    // Las filas se crean aquí pero ListView.builder solo construye y pinta las que
+    // entran en pantalla: con 100+ reservas el scroll no paga por las ocultas.
+    final filas = <Widget>[
+      for (final grupo in grupos.entries) ...[
+        _EncabezadoHora(hora: grupo.key, cantidad: grupo.value.length),
+        for (final reserva in grupo.value)
+          Padding(
+            padding: const EdgeInsets.only(bottom: LavaderoSpacing.sm),
+            child: ScrollReveal(
+              index: indice++,
+              child: _ReservaFila(
+                reserva: reserva,
+                nombreServicio: state.servicios[reserva.servicioId]?.nombre,
+                nombreSucursal: state.sucursales
+                    .where((s) => s.id == reserva.sucursalId)
+                    .firstOrNull
+                    ?.nombre,
+                cambiandoEstado: state.cambiandoEstadoId == reserva.id,
+                accionesHabilitadas: !hayAccionEnCurso,
+                controller: controller,
+              ),
+            ),
+          ),
+      ],
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -111,35 +136,13 @@ class _Cuerpo extends StatelessWidget {
         else
           const SizedBox(height: LavaderoSpacing.xxs),
         Expanded(
-          child: ListView(
+          child: ListView.builder(
             padding: const EdgeInsets.only(
               top: LavaderoSpacing.sm,
               bottom: LavaderoSpacing.xl,
             ),
-            children: [
-              for (final grupo in grupos.entries) ...[
-                _EncabezadoHora(hora: grupo.key, cantidad: grupo.value.length),
-                for (final reserva in grupo.value)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: LavaderoSpacing.sm),
-                    child: FadeSlideIn(
-                      index: indice++,
-                      child: _ReservaFila(
-                        reserva: reserva,
-                        nombreServicio:
-                            state.servicios[reserva.servicioId]?.nombre,
-                        nombreSucursal: state.sucursales
-                            .where((s) => s.id == reserva.sucursalId)
-                            .firstOrNull
-                            ?.nombre,
-                        cambiandoEstado: state.cambiandoEstadoId == reserva.id,
-                        accionesHabilitadas: !hayAccionEnCurso,
-                        controller: controller,
-                      ),
-                    ),
-                  ),
-              ],
-            ],
+            itemCount: filas.length,
+            itemBuilder: (context, i) => filas[i],
           ),
         ),
       ],
@@ -564,10 +567,7 @@ class _ReservaFila extends ConsumerWidget {
               label: Formato.moneda(reserva.precio, reserva.moneda),
             ),
             if (t.usaVehiculos && reserva.vehiculoPlaca != null)
-              MetaPill(
-                icon: t.iconoCliente,
-                label: reserva.vehiculoPlaca!,
-              ),
+              MetaPill(icon: t.iconoCliente, label: reserva.vehiculoPlaca!),
           ],
         ),
       ],

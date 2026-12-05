@@ -216,7 +216,7 @@ class _EmpleadoFila extends StatelessWidget {
     final activo = empleado.estado == 'ACTIVO';
     final estado = StatusBadge(
       label: activo ? 'Activo' : 'Bloqueado',
-      color: activo ? LavaderoColors.success : scheme.outline,
+      color: activo ? IdentidadVisual.of(context).exito : scheme.outline,
     );
     final sucursalPill = MetaPill(
       icon: Icons.storefront_outlined,

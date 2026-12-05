@@ -9,6 +9,7 @@ class Terminos {
   const Terminos._({
     required this.vertical,
     required this.usaVehiculos,
+    required this.iconoMarca,
     required this.iconoServicio,
     required this.iconoCliente,
     required this.nombreApp,
@@ -38,6 +39,7 @@ class Terminos {
   static const lavadero = Terminos._(
     vertical: Vertical.lavadero,
     usaVehiculos: true,
+    iconoMarca: Icons.water_drop_rounded,
     iconoServicio: Icons.local_car_wash_rounded,
     iconoCliente: Icons.directions_car_rounded,
     nombreApp: 'Lavadero',
@@ -67,6 +69,7 @@ class Terminos {
   static const barberia = Terminos._(
     vertical: Vertical.barberia,
     usaVehiculos: false,
+    iconoMarca: Icons.content_cut_rounded,
     iconoServicio: Icons.content_cut_rounded,
     iconoCliente: Icons.person_rounded,
     nombreApp: 'Barbería',
@@ -104,6 +107,7 @@ class Terminos {
   final bool usaVehiculos;
 
   /// Icono genérico del servicio ofrecido por el negocio.
+  final IconData iconoMarca;
   final IconData iconoServicio;
 
   /// Icono de la persona o vehículo que recibe el servicio.

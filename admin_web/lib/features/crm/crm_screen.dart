@@ -143,14 +143,17 @@ class _SelectorOrden extends StatelessWidget {
   }
 }
 
-Color _colorSegmento(SegmentoCliente segmento, ColorScheme scheme) =>
-    switch (segmento) {
-      SegmentoCliente.nuevo => LavaderoColors.info,
-      SegmentoCliente.frecuente => LavaderoColors.success,
-      SegmentoCliente.enRiesgo => LavaderoColors.warning,
-      SegmentoCliente.ocasional => scheme.primary,
-      SegmentoCliente.sinVisitas => scheme.outline,
-    };
+Color _colorSegmento(
+  BuildContext context,
+  SegmentoCliente segmento,
+  ColorScheme scheme,
+) => switch (segmento) {
+  SegmentoCliente.nuevo => IdentidadVisual.of(context).info,
+  SegmentoCliente.frecuente => IdentidadVisual.of(context).exito,
+  SegmentoCliente.enRiesgo => IdentidadVisual.of(context).alerta,
+  SegmentoCliente.ocasional => scheme.primary,
+  SegmentoCliente.sinVisitas => scheme.outline,
+};
 
 class _ListaClientes extends StatelessWidget {
   const _ListaClientes({
@@ -292,9 +295,9 @@ class _AvisoEnRiesgo extends StatelessWidget {
     return LavaderoCard(
       child: Row(
         children: [
-          const IconBadge(
+          IconBadge(
             icon: Icons.notifications_active_outlined,
-            color: LavaderoColors.warning,
+            color: IdentidadVisual.of(context).alerta,
           ),
           const SizedBox(width: LavaderoSpacing.md),
           Expanded(
@@ -388,7 +391,7 @@ class _ClienteFila extends StatelessWidget {
     final scheme = theme.colorScheme;
     final segmento = StatusBadge(
       label: cliente.segmento.label,
-      color: _colorSegmento(cliente.segmento, scheme),
+      color: _colorSegmento(context, cliente.segmento, scheme),
     );
     final secundario = theme.textTheme.bodySmall?.copyWith(
       color: scheme.onSurfaceVariant,
@@ -545,7 +548,11 @@ class _FichaClienteDialog extends ConsumerWidget {
                   ),
                   StatusBadge(
                     label: cliente.segmento.label,
-                    color: _colorSegmento(cliente.segmento, theme.colorScheme),
+                    color: _colorSegmento(
+                      context,
+                      cliente.segmento,
+                      theme.colorScheme,
+                    ),
                   ),
                   IconButton(
                     tooltip: 'Cerrar',
@@ -625,7 +632,7 @@ class _ContenidoFicha extends ConsumerWidget {
               MetaPill(
                 icon: Icons.event_available_outlined,
                 label: 'Próxima: ${Formato.fechaCorta(proxima.toLocal())}',
-                color: LavaderoColors.success,
+                color: IdentidadVisual.of(context).exito,
               ),
             if (ficha.servicioFavorito != null)
               MetaPill(

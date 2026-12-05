@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
+import '../theme/identidad_visual.dart';
 
 /// Avatar circular con iniciales y un color estable derivado del nombre
 /// (la misma persona siempre tiene el mismo color).
@@ -13,15 +14,6 @@ class AvatarInitials extends StatelessWidget {
 
   final String name;
   final double size;
-
-  static const _palette = [
-    LavaderoColors.ocean,
-    LavaderoColors.aqua,
-    LavaderoColors.success,
-    LavaderoColors.warning,
-    LavaderoColors.info,
-    LavaderoColors.oceanDeep,
-  ];
 
   String get _initials {
     final parts = name
@@ -36,7 +28,18 @@ class AvatarInitials extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _palette[name.hashCode.abs() % _palette.length];
+    final identidad = IdentidadVisual.of(context);
+    final palette = [
+      identidad.colorMarca,
+      identidad.colorAcento,
+      identidad.exito,
+      identidad.alerta,
+      identidad.info,
+      identidad.siempreOscura
+          ? identidad.sobreProfundo
+          : identidad.profundo.colors.first,
+    ];
+    final color = palette[name.hashCode.abs() % palette.length];
     return Container(
       width: size,
       height: size,

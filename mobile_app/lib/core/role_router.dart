@@ -149,22 +149,23 @@ class _RoleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final foreground = gradient ? LavaderoColors.white : scheme.onSurface;
+    final identidad = IdentidadVisual.of(context);
+    final foreground = gradient ? identidad.sobreMarca : scheme.onSurface;
     final secondary = gradient
-        ? LavaderoColors.onBrandMuted
+        ? identidad.sobreMarcaSuave
         : scheme.onSurfaceVariant;
     return Semantics(
       button: true,
       child: LavaderoCard(
         onTap: onTap,
-        gradient: gradient ? LavaderoGradients.brandStrong : null,
+        gradient: gradient ? identidad.marcaFuerte : null,
         padding: const EdgeInsets.all(LavaderoSpacing.lg),
         child: Row(
           children: [
             IconBadge(
               icon: icon,
               size: LavaderoSizes.avatarLg,
-              color: gradient ? LavaderoColors.white : LavaderoColors.aqua,
+              color: gradient ? identidad.sobreMarca : identidad.colorAcento,
             ),
             const SizedBox(width: LavaderoSpacing.md),
             Expanded(

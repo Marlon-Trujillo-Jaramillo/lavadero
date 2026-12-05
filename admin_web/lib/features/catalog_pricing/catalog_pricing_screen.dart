@@ -147,7 +147,7 @@ class _CatalogPricingScreenState extends ConsumerState<CatalogPricingScreen> {
   }
 }
 
-class _ServicioCard extends StatelessWidget {
+class _ServicioCard extends ConsumerWidget {
   const _ServicioCard({
     required this.servicio,
     required this.cambiandoEstado,
@@ -161,7 +161,8 @@ class _ServicioCard extends StatelessWidget {
   final ValueChanged<bool>? onCambiarEstado;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final terminos = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final activo = servicio.activo;
@@ -175,13 +176,17 @@ class _ServicioCard extends StatelessWidget {
           Row(
             children: [
               IconBadge(
-                icon: servicio.icono,
-                color: activo ? servicio.colorAcento : scheme.outline,
+                icon: servicio.iconoCon(terminos),
+                color: activo
+                    ? servicio.colorAcentoDe(context)
+                    : scheme.outline,
               ),
               const Spacer(),
               StatusBadge(
                 label: activo ? 'Activo' : 'Inactivo',
-                color: activo ? LavaderoColors.success : scheme.outline,
+                color: activo
+                    ? IdentidadVisual.of(context).exito
+                    : scheme.outline,
               ),
             ],
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
+import '../theme/identidad_visual.dart';
 import 'lavadero_logo.dart';
 
 /// Pantalla de espera de marca mientras se restaura la sesión al abrir (o
@@ -10,20 +11,21 @@ class LavaderoSplash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    final identidad = IdentidadVisual.of(context);
+    return Scaffold(
       body: DecoratedBox(
-        decoration: BoxDecoration(gradient: LavaderoGradients.deep),
+        decoration: BoxDecoration(gradient: identidad.profundo),
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              LavaderoLogo(size: LavaderoSizes.logoXl, onDark: true),
-              SizedBox(height: LavaderoSpacing.xl),
+              const LavaderoLogo(size: LavaderoSizes.logoXl, onDark: true),
+              const SizedBox(height: LavaderoSpacing.xl),
               SizedBox.square(
                 dimension: LavaderoSizes.iconLg,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  color: LavaderoColors.white,
+                  color: identidad.sobreProfundo,
                 ),
               ),
             ],
