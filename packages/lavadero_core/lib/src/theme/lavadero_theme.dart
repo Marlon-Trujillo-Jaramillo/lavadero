@@ -1,7 +1,11 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
+import '../vertical/vertical.dart';
 import 'design_tokens.dart';
+import 'identidad_visual.dart';
+
+typedef TemaVertical = ({ThemeData claro, ThemeData oscuro, ThemeMode modo});
 
 /// `ThemeData` claro/oscuro (Material 3) compartido entre `admin_web` y
 /// `mobile_app`, identidad "Aqua premium". El `ColorScheme` se arma a mano
@@ -9,9 +13,67 @@ import 'design_tokens.dart';
 /// genérica. Todo componente de Material queda tematizado aquí para que las
 /// pantallas no necesiten estilos sueltos.
 abstract final class LavaderoTheme {
-  static ThemeData light() => _themeFrom(_lightScheme);
+  static ThemeData light() => _themeFrom(
+    _lightScheme,
+    IdentidadVisual.de(Vertical.lavadero, Brightness.light),
+  );
 
-  static ThemeData dark() => _themeFrom(_darkScheme);
+  static ThemeData dark() => _themeFrom(
+    _darkScheme,
+    IdentidadVisual.de(Vertical.lavadero, Brightness.dark),
+  );
+
+  /// Tema de la vertical: el lavadero conserva `light()`/`dark()` y sigue al
+  /// sistema; la barbería es Navaja y siempre oscura.
+  static TemaVertical de(Vertical v) {
+    switch (v) {
+      case Vertical.lavadero:
+        return (claro: light(), oscuro: dark(), modo: ThemeMode.system);
+      case Vertical.barberia:
+        final navaja = _themeFrom(
+          _navajaScheme,
+          IdentidadVisual.de(Vertical.barberia, Brightness.dark),
+          fuenteTitulares: LavaderoTypography.fuenteNavaja,
+        );
+        return (claro: navaja, oscuro: navaja, modo: ThemeMode.dark);
+    }
+  }
+
+  static const ColorScheme _navajaScheme = ColorScheme(
+    brightness: Brightness.dark,
+    primary: NavajaColors.laton,
+    onPrimary: NavajaColors.ctaTexto,
+    primaryContainer: NavajaColors.latonContenedor,
+    onPrimaryContainer: NavajaColors.ctaInicio,
+    secondary: NavajaColors.textoSecundario,
+    onSecondary: NavajaColors.ctaTexto,
+    secondaryContainer: NavajaColors.tarjeta,
+    onSecondaryContainer: NavajaColors.texto,
+    tertiary: NavajaColors.ctaFin,
+    onTertiary: NavajaColors.ctaTexto,
+    tertiaryContainer: NavajaColors.latonContenedor,
+    onTertiaryContainer: NavajaColors.ctaInicio,
+    error: NavajaColors.error,
+    onError: NavajaColors.ctaTexto,
+    errorContainer: NavajaColors.errorContenedor,
+    onErrorContainer: NavajaColors.onErrorContenedor,
+    surface: NavajaColors.canvas,
+    onSurface: NavajaColors.texto,
+    onSurfaceVariant: NavajaColors.textoSecundario,
+    surfaceContainerLowest: NavajaColors.canvas,
+    surfaceContainerLow: NavajaColors.superficie,
+    surfaceContainer: NavajaColors.tarjeta,
+    surfaceContainerHigh: NavajaColors.tarjeta,
+    surfaceContainerHighest: NavajaColors.borde,
+    outline: NavajaColors.bordeFuerte,
+    outlineVariant: NavajaColors.borde,
+    shadow: LavaderoColors.shadowDark,
+    scrim: LavaderoColors.shadowDark,
+    inverseSurface: NavajaColors.texto,
+    onInverseSurface: NavajaColors.canvas,
+    inversePrimary: NavajaColors.latonProfundo,
+    surfaceTint: LavaderoColors.transparent,
+  );
 
   static const ColorScheme _lightScheme = ColorScheme(
     brightness: Brightness.light,
@@ -81,10 +143,15 @@ abstract final class LavaderoTheme {
     surfaceTint: LavaderoColors.transparent,
   );
 
-  static ThemeData _themeFrom(ColorScheme scheme) {
+  static ThemeData _themeFrom(
+    ColorScheme scheme,
+    IdentidadVisual identidad, {
+    String? fuenteTitulares,
+  }) {
     final brightness = scheme.brightness;
     final textTheme = LavaderoTypography.apply(
       ThemeData(brightness: brightness).textTheme,
+      fuenteTitulares: fuenteTitulares,
     ).apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
     final radiusSm = BorderRadius.circular(LavaderoRadii.sm);
     final radiusMd = BorderRadius.circular(LavaderoRadii.md);
@@ -101,6 +168,7 @@ abstract final class LavaderoTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
+      extensions: [identidad],
       textTheme: textTheme,
       fontFamily: LavaderoTypography.fontFamily,
       scaffoldBackgroundColor: scheme.surface,

@@ -106,6 +106,12 @@ abstract final class NavajaColors {
   static const Color error = Color(0xFFF0707A);
   static const Color exitoContenedor = Color(0xFF12281F);
   static const Color alertaContenedor = Color(0xFF30230E);
+
+  // Roles del ColorScheme derivados del latón y las superficies.
+  static const Color latonContenedor = Color(0xFF332B18);
+  static const Color bordeFuerte = Color(0xFF6B5D3F);
+  static const Color errorContenedor = Color(0xFF3A1519);
+  static const Color onErrorContenedor = Color(0xFFFFB3B8);
 }
 
 /// Degradados de marca. Usarlos con moderación: héroes, CTA principal y
@@ -283,13 +289,16 @@ abstract final class LavaderoMotion {
 abstract final class LavaderoTypography {
   static const String fontFamily = 'packages/lavadero_core/PlusJakartaSans';
 
+  /// Titulares de la identidad Navaja (solo `display*` y `headline*`).
+  static const String fuenteNavaja = 'packages/lavadero_core/BebasNeue';
+
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
-  static TextTheme apply(TextTheme base) {
+  static TextTheme apply(TextTheme base, {String? fuenteTitulares}) {
     TextStyle? tight(TextStyle? s, FontWeight w, double tracking) =>
         s?.copyWith(fontWeight: w, letterSpacing: tracking, height: 1.15);
 
-    return base
+    final tema = base
         .copyWith(
           displayLarge: tight(base.displayLarge, FontWeight.w800, -1.5),
           displayMedium: tight(base.displayMedium, FontWeight.w800, -1.2),
@@ -323,5 +332,23 @@ abstract final class LavaderoTypography {
           ),
         )
         .apply(fontFamily: fontFamily);
+    if (fuenteTitulares == null) return tema;
+
+    // Bebas Neue solo tiene peso regular y es condensada: sin negrita
+    // sintética y con algo de espaciado.
+    TextStyle? titular(TextStyle? s) => s?.copyWith(
+      fontFamily: fuenteTitulares,
+      fontWeight: FontWeight.w400,
+      letterSpacing: 0.6,
+      height: 1.1,
+    );
+    return tema.copyWith(
+      displayLarge: titular(tema.displayLarge),
+      displayMedium: titular(tema.displayMedium),
+      displaySmall: titular(tema.displaySmall),
+      headlineLarge: titular(tema.headlineLarge),
+      headlineMedium: titular(tema.headlineMedium),
+      headlineSmall: titular(tema.headlineSmall),
+    );
   }
 }
