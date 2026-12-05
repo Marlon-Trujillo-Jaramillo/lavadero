@@ -190,4 +190,89 @@ void main() {
     await tester.pump();
     cubre();
   });
+
+  testWidgets('e) reducir movimiento y luego volver a activarlo no oculta', (
+    tester,
+  ) async {
+    final reducido = ValueNotifier(true);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ValueListenableBuilder<bool>(
+          valueListenable: reducido,
+          builder: (_, v, _) => MediaQuery(
+            data: MediaQueryData(disableAnimations: v),
+            child: Scaffold(body: _lista(item: (i) => Text('item $i'))),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    reducido.value = false;
+    await tester.pumpAndSettle();
+    expect(_opacidad(tester, _item(0)), 1);
+  });
+
+  testWidgets('f) un ítem que vuelve por scroll no repite la revelación', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_lista(item: (i) => Text('item $i'))));
+    await tester.pumpAndSettle();
+    expect(_opacidad(tester, _item(0)), 1);
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pump();
+    expect(_item(0), findsOneWidget);
+    expect(_opacidad(tester, _item(0)), 1);
+  });
+
+  testWidgets('g) ConteoAnimado muestra el valor nuevo al cambiar valor', (
+    tester,
+  ) async {
+    final valor = ValueNotifier<num>(100);
+    await tester.pumpWidget(
+      _app(
+        ValueListenableBuilder<num>(
+          valueListenable: valor,
+          builder: (_, v, _) =>
+              ConteoAnimado(valor: v, formato: (n) => 'S/ ${n.round()}'),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(LavaderoMotion.conteoDuracion);
+    expect(find.text('S/ 100'), findsOneWidget);
+    valor.value = 250;
+    await tester.pump();
+    await tester.pump(LavaderoMotion.conteoDuracion);
+    expect(find.text('S/ 250'), findsOneWidget);
+  });
+
+  testWidgets('h) ConteoAnimado cuenta si queda visible tras un cambio de '
+      'layout', (tester) async {
+    final alto = ValueNotifier<double>(2000);
+    await tester.pumpWidget(
+      _app(
+        ValueListenableBuilder<double>(
+          valueListenable: alto,
+          builder: (_, h, _) => SingleChildScrollView(
+            child: Column(
+              children: [
+                SizedBox(height: h),
+                ConteoAnimado(valor: 50, formato: (n) => 'v${n.round()}'),
+                const SizedBox(height: 1000),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('v50'), findsNothing);
+    alto.value = 100;
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(LavaderoMotion.conteoDuracion);
+    expect(find.text('v50'), findsOneWidget);
+  });
 }

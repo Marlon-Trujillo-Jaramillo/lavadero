@@ -12,10 +12,12 @@ class MedidorViewport {
 
   final BuildContext _context;
   ScrollPosition? _position;
+  ScrollPosition? _escuchado;
   double _tope = 0;
   double _alto = 0;
 
-  /// Mide una vez. `false` si no hay [Scrollable] o aún no hay layout.
+  /// Mide (barato: se puede repetir en cada scroll). `false` si no hay
+  /// [Scrollable] o aún no hay layout.
   bool medir() {
     final scrollable = Scrollable.maybeOf(_context);
     final box = _context.findRenderObject();
@@ -37,6 +39,20 @@ class MedidorViewport {
     return true;
   }
 
+  bool _pendiente = false;
+
+  /// Vuelve a medir al terminar el cuadro (el layout ya es el vigente; en el
+  /// listener de scroll aún no lo es). Una sola vez por cuadro.
+  void refrescar() {
+    if (_pendiente) return;
+    _pendiente = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pendiente = false;
+      if (_context is Element && !_context.mounted) return;
+      medir();
+    });
+  }
+
   /// Cuánto ha entrado por el borde inferior, de 0 a 1, en una franja de
   /// [franja] píxeles (tope: un cuarto del viewport).
   double entrada() {
@@ -54,8 +70,23 @@ class MedidorViewport {
     return arriba < p.viewportDimension && arriba + _alto > 0;
   }
 
-  void escuchar(VoidCallback f) => _position?.addListener(f);
-  void dejarDeEscuchar(VoidCallback f) => _position?.removeListener(f);
+  void escuchar(VoidCallback f) {
+    _escuchado = _position?..addListener(f);
+  }
+
+  void dejarDeEscuchar(VoidCallback f) {
+    _escuchado?.removeListener(f);
+    _escuchado = null;
+  }
+
+  /// Si el [Scrollable] cambió de posición, se pasa el listener a la nueva.
+  void reenganchar(VoidCallback f) {
+    if (_escuchado == null) return;
+    final actual = Scrollable.maybeOf(_context)?.position;
+    if (actual == null || actual == _escuchado) return;
+    dejarDeEscuchar(f);
+    if (medir()) escuchar(f);
+  }
 }
 
 /// Revela su hijo al entrar en el viewport: opacidad, desplazamiento corto y
@@ -87,17 +118,44 @@ class _ScrollRevealState extends State<ScrollReveal>
   bool _escuchando = false;
   bool _iniciado = false;
 
+  // Identidad estable (la clave del widget o de un ancestro) para recordar
+  // que ya se reveló aunque la lista lo desmonte al salir de pantalla.
+  static const _almacen = 'scroll_reveal';
+
+  void _marcarRevelado() {
+    _dejarDeEscuchar();
+    _progreso.value = 1;
+    PageStorage.maybeOf(
+      context,
+    )?.writeState(context, true, identifier: _almacen);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_iniciado) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      // Movimiento reducido: estado final y ya revelado para siempre.
+      _iniciado = true;
+      if (_progreso.value < 1) _marcarRevelado();
+      return;
+    }
+    if (_iniciado) {
+      _medidor.reenganchar(_alHacerScroll);
+      return;
+    }
     _iniciado = true;
-    if (MediaQuery.disableAnimationsOf(context)) return;
+    if (PageStorage.maybeOf(
+          context,
+        )?.readState(context, identifier: _almacen) ==
+        true) {
+      _progreso.value = 1;
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _arrancar());
   }
 
   void _arrancar() {
-    if (!mounted) return;
+    if (!mounted || _progreso.value >= 1) return;
     if (!_medidor.medir()) {
       _animarEntrada(); // sin scroll alrededor: entra como FadeSlideIn
       return;
@@ -111,10 +169,23 @@ class _ScrollRevealState extends State<ScrollReveal>
     _alHacerScroll();
   }
 
+  @override
+  void didUpdateWidget(ScrollReveal old) {
+    super.didUpdateWidget(old);
+    // Un cambio de layout (algo se encogió) puede dejarlo a la vista sin scroll.
+    if (_escuchando) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _escuchando && _medidor.medir()) _alHacerScroll();
+      });
+    }
+  }
+
   void _alHacerScroll() {
+    _medidor.refrescar();
+    if (_medidor._position == null) return;
     final v = LavaderoMotion.emphasized.transform(_medidor.entrada());
     if (v > _progreso.value) _progreso.value = v;
-    if (_progreso.value >= 1) _dejarDeEscuchar();
+    if (_progreso.value >= 1) _marcarRevelado();
   }
 
   void _animarEntrada() {
@@ -132,7 +203,10 @@ class _ScrollRevealState extends State<ScrollReveal>
         curve: LavaderoMotion.emphasized,
       ),
     );
-    c.addListener(() => _progreso.value = curva.value);
+    c.addListener(() {
+      _progreso.value = curva.value;
+      if (c.isCompleted) _marcarRevelado();
+    });
     _entrada = c..forward();
   }
 

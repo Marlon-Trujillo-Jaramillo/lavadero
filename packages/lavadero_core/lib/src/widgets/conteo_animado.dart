@@ -29,14 +29,35 @@ class _ConteoAnimadoState extends State<ConteoAnimado>
   Animation<double>? _curva;
   bool _escuchando = false;
   bool _iniciado = false;
+  double _desde = 0;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_iniciado) return;
+    if (_iniciado) {
+      _medidor.reenganchar(_alHacerScroll);
+      return;
+    }
     _iniciado = true;
     if (MediaQuery.disableAnimationsOf(context)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) => _preparar());
+  }
+
+  @override
+  void didUpdateWidget(ConteoAnimado old) {
+    super.didUpdateWidget(old);
+    if (_escuchando) {
+      // Un cambio de layout puede dejarlo a la vista sin scroll.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _escuchando && _medidor.medir()) _alHacerScroll();
+      });
+    }
+    final c = _controller;
+    if (old.valor == widget.valor || c == null) return;
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    // Anima desde lo que se veía hasta el valor nuevo.
+    _desde = _desde + (old.valor - _desde) * _curva!.value;
+    c.forward(from: 0);
   }
 
   void _preparar() {
@@ -47,6 +68,7 @@ class _ConteoAnimadoState extends State<ConteoAnimado>
   }
 
   void _alHacerScroll() {
+    _medidor.refrescar();
     if (_medidor.visible) _contar();
   }
 
@@ -74,7 +96,7 @@ class _ConteoAnimadoState extends State<ConteoAnimado>
   }
 
   String _texto(double t) {
-    final v = widget.valor * t;
+    final v = _desde + (widget.valor - _desde) * t;
     return widget.formato(widget.valor is int ? v.round() : v);
   }
 

@@ -230,6 +230,7 @@ class _ServiciosGrid extends StatelessWidget {
       itemCount: filas.length,
       separatorBuilder: (_, _) => const SizedBox(height: LavaderoSpacing.smd),
       itemBuilder: (context, f) => ScrollReveal(
+        key: ValueKey(filas[f].first.id),
         index: f,
         child: IntrinsicHeight(
           child: Row(

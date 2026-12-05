@@ -23,6 +23,7 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
     required this.exitoContenedor,
     required this.alertaContenedor,
     required this.siempreOscura,
+    required this.logoContenedor,
   });
 
   final Vertical vertical;
@@ -53,6 +54,9 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
   final Color alertaContenedor;
   final bool siempreOscura;
 
+  /// Final del degradado del logo sobre fondo oscuro.
+  final Color logoContenedor;
+
   static const LinearGradient _navajaMarca = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -74,7 +78,27 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
     ],
   );
 
-  static IdentidadVisual de(Vertical v, Brightness b) {
+  static final IdentidadVisual _barberia = _crear(
+    Vertical.barberia,
+    Brightness.dark,
+  );
+  static final IdentidadVisual _lavaderoClaro = _crear(
+    Vertical.lavadero,
+    Brightness.light,
+  );
+  static final IdentidadVisual _lavaderoOscuro = _crear(
+    Vertical.lavadero,
+    Brightness.dark,
+  );
+
+  /// Instancias únicas por vertical y brillo (comparables por identidad).
+  static IdentidadVisual de(Vertical v, Brightness b) => switch (v) {
+    Vertical.barberia => _barberia,
+    Vertical.lavadero =>
+      b == Brightness.dark ? _lavaderoOscuro : _lavaderoClaro,
+  };
+
+  static IdentidadVisual _crear(Vertical v, Brightness b) {
     switch (v) {
       case Vertical.barberia:
         return const IdentidadVisual(
@@ -93,6 +117,7 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
           exitoContenedor: NavajaColors.exitoContenedor,
           alertaContenedor: NavajaColors.alertaContenedor,
           siempreOscura: true,
+          logoContenedor: NavajaColors.latonContenedor,
         );
       case Vertical.lavadero:
         final oscuro = b == Brightness.dark;
@@ -113,6 +138,7 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
           exitoContenedor: LavaderoColors.success.withValues(alpha: alfa),
           alertaContenedor: LavaderoColors.warning.withValues(alpha: alfa),
           siempreOscura: false,
+          logoContenedor: LavaderoColors.aquaContainer,
         );
     }
   }
@@ -147,6 +173,7 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
     Color? exitoContenedor,
     Color? alertaContenedor,
     bool? siempreOscura,
+    Color? logoContenedor,
   }) => IdentidadVisual(
     vertical: vertical ?? this.vertical,
     marca: marca ?? this.marca,
@@ -163,6 +190,7 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
     exitoContenedor: exitoContenedor ?? this.exitoContenedor,
     alertaContenedor: alertaContenedor ?? this.alertaContenedor,
     siempreOscura: siempreOscura ?? this.siempreOscura,
+    logoContenedor: logoContenedor ?? this.logoContenedor,
   );
 
   @override

@@ -98,7 +98,7 @@ class _DropPainter extends CustomPainter {
       ..shader =
           (claro
                   ? LinearGradient(
-                      colors: [identidad.sobreMarca, identidad.sobreMarcaSuave],
+                      colors: [identidad.sobreMarca, identidad.logoContenedor],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     )
