@@ -76,6 +76,38 @@ abstract final class LavaderoColors {
   static const Color transparent = Color(0x00000000);
 }
 
+/// Identidad "Navaja" (barbería, spec 019): negro cálido con latón. Siempre
+/// oscura. Los semánticos y el texto secundario están derivados para pasar
+/// 4.5:1 sobre [superficie], [tarjeta] y sus contenedores.
+abstract final class NavajaColors {
+  static const Color canvas = Color(0xFF0E0D0B);
+  static const Color superficie = Color(0xFF17150F);
+  static const Color tarjeta = Color(0xFF211E17);
+  static const Color borde = Color(0xFF3A3222);
+  static const Color laton = Color(0xFFD4AF6A);
+  static const Color ctaInicio = Color(0xFFE2C285);
+  static const Color ctaFin = Color(0xFFB08A45);
+  static const Color ctaTexto = Color(0xFF14110B);
+  static const Color texto = Color(0xFFEDE6D8);
+
+  /// Derivado de [texto]: más apagado, ≥4.5:1 sobre superficie y tarjeta.
+  static const Color textoSecundario = Color(0xFFB5AC9B);
+
+  /// Texto suave oscuro sobre los degradados dorados.
+  static const Color ctaTextoSuave = Color(0xFF2A2210);
+
+  /// Latón profundo decorativo (sin texto encima).
+  static const Color latonProfundo = Color(0xFF8F6E2F);
+
+  // Semánticos oscuros derivados.
+  static const Color exito = Color(0xFF4FC995);
+  static const Color alerta = Color(0xFFE8A93D);
+  static const Color info = Color(0xFF6DB8D8);
+  static const Color error = Color(0xFFF0707A);
+  static const Color exitoContenedor = Color(0xFF12281F);
+  static const Color alertaContenedor = Color(0xFF30230E);
+}
+
 /// Degradados de marca. Usarlos con moderación: héroes, CTA principal y
 /// la marca; nunca de fondo en listas o formularios.
 ///
