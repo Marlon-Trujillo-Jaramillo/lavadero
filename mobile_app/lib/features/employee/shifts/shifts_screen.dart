@@ -483,6 +483,7 @@ class _TarjetaEnCurso extends ConsumerWidget {
             child: GlassPill(
               label: 'Ahora · En progreso',
               icon: t.iconoServicio,
+              sobreMarcaFuerte: true,
             ),
           ),
           const SizedBox(height: LavaderoSpacing.smd),

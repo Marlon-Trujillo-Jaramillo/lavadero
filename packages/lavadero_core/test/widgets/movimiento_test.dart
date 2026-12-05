@@ -157,4 +157,37 @@ void main() {
     await tester.pump();
     expect(builds, tras);
   });
+
+  testWidgets('ParallaxHeroe: el fondo cubre el héroe al inicio y al bajar', (
+    tester,
+  ) async {
+    const heroe = Key('heroe');
+    const fondo = Key('fondo');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ListView(
+          children: const [
+            ParallaxHeroe(
+              key: heroe,
+              alto: 200,
+              child: ColoredBox(key: fondo, color: Colors.black),
+            ),
+            SizedBox(height: 2000),
+          ],
+        ),
+      ),
+    );
+
+    void cubre() {
+      final h = tester.getRect(find.byKey(heroe));
+      final f = tester.getRect(find.byKey(fondo));
+      expect(f.top, lessThanOrEqualTo(h.top + 0.01));
+      expect(f.bottom, greaterThanOrEqualTo(h.bottom - 0.01));
+    }
+
+    cubre();
+    await tester.drag(find.byType(ListView), const Offset(0, -100));
+    await tester.pump();
+    cubre();
+  });
 }

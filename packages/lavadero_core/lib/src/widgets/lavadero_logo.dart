@@ -65,7 +65,7 @@ class LavaderoLogo extends StatelessWidget {
               fontSize: size * 0.62,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.6,
-              color: onDark ? identidad.sobreMarca : null,
+              color: onDark ? identidad.sobreProfundo : null,
             ),
           ),
         ),

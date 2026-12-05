@@ -3,16 +3,27 @@ import '../theme/design_tokens.dart';
 import '../theme/identidad_visual.dart';
 
 /// Pill translúcida para usar ENCIMA de un degradado de marca (tarjetas
-/// héroe): blanco con transparencia, ícono opcional y texto blanco.
+/// héroe): el color de contenido del degradado con transparencia, ícono
+/// opcional y texto. Por defecto va sobre `profundo`; sobre `marcaFuerte`
+/// usar [sobreMarcaFuerte].
 class GlassPill extends StatelessWidget {
-  const GlassPill({super.key, required this.label, this.icon});
+  const GlassPill({
+    super.key,
+    required this.label,
+    this.icon,
+    this.sobreMarcaFuerte = false,
+  });
 
   final String label;
+  final bool sobreMarcaFuerte;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final blanco = IdentidadVisual.of(context).sobreMarca;
+    final identidad = IdentidadVisual.of(context);
+    final blanco = sobreMarcaFuerte
+        ? identidad.sobreMarca
+        : identidad.sobreProfundo;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: LavaderoSpacing.smd,

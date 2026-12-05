@@ -28,8 +28,9 @@ class _ParallaxHeroeState extends State<ParallaxHeroe> {
 
   @override
   Widget build(BuildContext context) {
-    // El fondo mide `alto` más lo que se va a desplazar; arranca subido para no
-    // dejar hueco y baja con el scroll.
+    // El fondo mide `alto` más lo que se va a desplazar, alineado abajo: sobra
+    // `extra` por arriba, y al bajar con el scroll (hasta `extra`) nunca deja
+    // hueco.
     final extra = widget.alto * LavaderoMotion.parallaxFactor;
     final fondo = RepaintBoundary(
       child: OverflowBox(
@@ -45,7 +46,7 @@ class _ParallaxHeroeState extends State<ParallaxHeroe> {
       width: double.infinity,
       child: ClipRect(
         child: position == null
-            ? Transform.translate(offset: Offset(0, -extra), child: fondo)
+            ? fondo
             : AnimatedBuilder(
                 animation: position,
                 child: fondo,
@@ -54,10 +55,7 @@ class _ParallaxHeroeState extends State<ParallaxHeroe> {
                       ? position.pixels.clamp(0.0, widget.alto)
                       : 0.0;
                   return Transform.translate(
-                    offset: Offset(
-                      0,
-                      -extra + scroll * LavaderoMotion.parallaxFactor,
-                    ),
+                    offset: Offset(0, scroll * LavaderoMotion.parallaxFactor),
                     child: child,
                   );
                 },
