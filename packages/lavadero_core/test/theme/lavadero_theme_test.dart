@@ -92,36 +92,42 @@ void main() {
     );
   });
 
-  testWidgets('golden: tildes y eñe en Bebas Neue', (tester) async {
-    final t = LavaderoTheme.de(Vertical.barberia).oscuro;
-    await tester.runAsync(() async {
-      final loader = FontLoader(LavaderoTypography.fuenteNavaja)
-        ..addFont(_bytes('assets/fonts/BebasNeue-Regular.ttf'));
-      await loader.load();
-    });
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: t,
-        home: RepaintBoundary(
-          key: const ValueKey('g'),
-          child: Container(
-            width: 520,
-            height: 90,
-            color: NavajaColors.canvas,
-            alignment: Alignment.center,
-            child: Text(
-              'CORTE CLÁSICO DISEÑO',
-              style: t.textTheme.headlineMedium,
+  testWidgets(
+    'golden: tildes y eñe en Bebas Neue',
+    (tester) async {
+      final t = LavaderoTheme.de(Vertical.barberia).oscuro;
+      await tester.runAsync(() async {
+        final loader = FontLoader(LavaderoTypography.fuenteNavaja)
+          ..addFont(_bytes('assets/fonts/BebasNeue-Regular.ttf'));
+        await loader.load();
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: t,
+          home: RepaintBoundary(
+            key: const ValueKey('g'),
+            child: Container(
+              width: 520,
+              height: 90,
+              color: NavajaColors.canvas,
+              alignment: Alignment.center,
+              child: Text(
+                'CORTE CLÁSICO DISEÑO',
+                style: t.textTheme.headlineMedium,
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await expectLater(
-      find.byKey(const ValueKey('g')),
-      matchesGoldenFile('goldens/navaja_titular.png'),
-    );
-  });
+      );
+      await expectLater(
+        find.byKey(const ValueKey('g')),
+        matchesGoldenFile('goldens/navaja_titular.png'),
+      );
+    },
+    // El rasterizado de fuentes cambia entre sistemas: la imagen se generó y
+    // revisó a ojo en macOS; en el CI (Linux) daría diferencias de píxel.
+    skip: !Platform.isMacOS,
+  );
 }
 
 Future<ByteData> _bytes(String path) async =>
