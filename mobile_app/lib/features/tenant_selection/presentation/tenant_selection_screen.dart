@@ -133,7 +133,7 @@ class _Results extends StatelessWidget {
     if (state.isLoading) return const SkeletonList.inline();
     if (state.query.trim().isEmpty) {
       return EmptyState(
-        icon: Icons.local_car_wash_outlined,
+        icon: terminos.iconoServicio,
         title: 'Busca tu ${terminos.negocio}',
         message: 'Escribe el nombre para buscar tu ${terminos.negocio}.',
       );

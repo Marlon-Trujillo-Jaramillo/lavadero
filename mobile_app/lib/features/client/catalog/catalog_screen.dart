@@ -137,7 +137,7 @@ class CatalogScreen extends ConsumerWidget {
                 const _GridSkeleton(columnas: _columnas)
               else if (catalog.items.isEmpty && catalog.errorMessage == null)
                 EmptyState(
-                  icon: Icons.local_car_wash_outlined,
+                  icon: t.iconoServicio,
                   title: 'Aún no hay servicios',
                   message:
                       '${Terminos.capitalizar(t.esteNegocio)} todavía no publicó servicios.',

@@ -11,7 +11,7 @@ import 'application/incidents_controller.dart';
 /// Ícono y color de cada categoría de incidencia.
 extension _CategoriaVisual on IncidenciaCategoria {
   IconData get icono => switch (this) {
-    IncidenciaCategoria.danioVehiculo => Icons.car_crash_rounded,
+    IncidenciaCategoria.danioVehiculo => Icons.report_problem_rounded,
     IncidenciaCategoria.clienteAusente => Icons.person_off_rounded,
     IncidenciaCategoria.faltanteInsumo => Icons.inventory_2_rounded,
     IncidenciaCategoria.otro => Icons.help_outline_rounded,
@@ -35,6 +35,13 @@ class IncidentsScreen extends ConsumerWidget {
     final state = ref.watch(incidentsControllerProvider);
     final t = ref.watch(terminosProvider);
     final controller = ref.read(incidentsControllerProvider.notifier);
+    final incidencias = state.incidencias
+        .where(
+          (i) =>
+              t.usaVehiculos ||
+              i.categoria != IncidenciaCategoria.danioVehiculo,
+        )
+        .toList();
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -67,7 +74,7 @@ class IncidentsScreen extends ConsumerWidget {
                   message: state.errorMessage!,
                   onRetry: controller.cargar,
                 )
-              else if (state.incidencias.isEmpty) ...[
+              else if (incidencias.isEmpty) ...[
                 const SizedBox(height: LavaderoSpacing.xl),
                 EmptyState(
                   icon: Icons.verified_outlined,
@@ -79,12 +86,12 @@ class IncidentsScreen extends ConsumerWidget {
                   onAction: () => _abrirFormulario(context),
                 ),
               ] else
-                for (var i = 0; i < state.incidencias.length; i++)
+                for (var i = 0; i < incidencias.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: LavaderoSpacing.sm),
                     child: FadeSlideIn(
                       index: i,
-                      child: _IncidenciaCard(incidencia: state.incidencias[i]),
+                      child: _IncidenciaCard(incidencia: incidencias[i]),
                     ),
                   ),
             ],
@@ -272,7 +279,11 @@ class _IncidenciaFormSheetState extends ConsumerState<_IncidenciaFormSheet> {
                   spacing: LavaderoSpacing.sm,
                   runSpacing: LavaderoSpacing.sm,
                   children: [
-                    for (final categoria in IncidenciaCategoria.values)
+                    for (final categoria in IncidenciaCategoria.values.where(
+                      (c) =>
+                          t.usaVehiculos ||
+                          c != IncidenciaCategoria.danioVehiculo,
+                    ))
                       ChoiceChip(
                         avatar: Icon(
                           categoria.icono,

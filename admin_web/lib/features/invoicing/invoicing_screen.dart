@@ -140,7 +140,7 @@ class _Seccion extends StatelessWidget {
   }
 }
 
-class _PorFacturar extends StatefulWidget {
+class _PorFacturar extends ConsumerStatefulWidget {
   const _PorFacturar({
     required this.reservas,
     required this.facturando,
@@ -155,10 +155,10 @@ class _PorFacturar extends StatefulWidget {
   onFacturarACliente;
 
   @override
-  State<_PorFacturar> createState() => _PorFacturarState();
+  ConsumerState<_PorFacturar> createState() => _PorFacturarState();
 }
 
-class _PorFacturarState extends State<_PorFacturar> {
+class _PorFacturarState extends ConsumerState<_PorFacturar> {
   /// Sin esto, decenas de servicios empujan "Facturas emitidas" fuera de la
   /// vista: se muestran los más recientes y el resto a pedido.
   static const _visibles = 5;
@@ -185,7 +185,7 @@ class _PorFacturarState extends State<_PorFacturar> {
                 for (final (i, r) in mostradas.indexed) ...[
                   if (i > 0) const Divider(height: LavaderoSizes.hairline),
                   _Fila(
-                    icono: Icons.local_car_wash_outlined,
+                    icono: ref.watch(terminosProvider).iconoServicio,
                     titulo: r.servicio,
                     detalle: [
                       Formato.fechaHora(r.fecha),

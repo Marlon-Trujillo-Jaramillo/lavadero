@@ -37,7 +37,7 @@ class ResumenVentasView extends ConsumerWidget {
         color: scheme.primary,
       ),
       StatCard(
-        icon: Icons.local_car_wash_outlined,
+        icon: t.iconoServicio,
         label: '${Terminos.capitalizar(t.servicios)} completados',
         value: '$completadas',
         caption: completadas == 1 ? 'reserva' : 'reservas',
@@ -94,7 +94,7 @@ class ResumenVentasView extends ConsumerWidget {
           LavaderoCard(
             child: EmptyState(
               minHeight: LavaderoSizes.emptyStateMinHeight,
-              icon: Icons.local_car_wash_outlined,
+              icon: t.iconoServicio,
               title: 'Aún no hay ${t.servicios} completados',
               message:
                   'Cuando tu equipo complete reservas en este rango, '

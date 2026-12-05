@@ -1,4 +1,5 @@
 import 'package:admin_web/app/di/providers.dart';
+import 'package:admin_web/app/di/terminos_provider.dart';
 import 'package:admin_web/features/crm/crm_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,8 +78,12 @@ void main() {
     );
   });
 
-  Future<void> pintar(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1440, 1000);
+  Future<void> pintar(
+    WidgetTester tester, {
+    Terminos terminos = Terminos.lavadero,
+    Size size = const Size(1440, 1000),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -86,6 +91,7 @@ void main() {
       ProviderScope(
         overrides: [
           crmRepositoryProvider.overrideWithValue(crm),
+          terminosProvider.overrideWithValue(terminos),
           abrirUrlExternaProvider.overrideWithValue((uri) async {
             abiertas.add(uri);
             return true;
@@ -120,6 +126,40 @@ void main() {
     expect(correo.path, 'laura@example.com');
     expect(Uri.decodeComponent(correo.query), contains('Te extrañamos, Laura'));
   });
+
+  testWidgets('barbería oculta vehículos y placas históricas de la ficha', (
+    tester,
+  ) async {
+    await pintar(tester, terminos: Terminos.barberia);
+    await tester.tap(find.text('Laura Ríos'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vehículos'), findsNothing);
+    expect(find.text('ABC123', skipOffstage: false), findsNothing);
+    expect(find.textContaining('ABC123', skipOffstage: false), findsNothing);
+    expect(find.byIcon(Icons.directions_car_outlined), findsNothing);
+    expect(find.byIcon(Icons.content_cut_rounded), findsOneWidget);
+    expect(find.textContaining('Sede Centro'), findsOneWidget);
+  });
+
+  for (final size in [const Size(1920, 1080), const Size(390, 844)]) {
+    testWidgets('barbería oculta vehículos y placas en la ficha ($size)', (
+      tester,
+    ) async {
+      await pintar(tester, terminos: Terminos.barberia, size: size);
+
+      await tester.ensureVisible(find.text('Laura Ríos'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Laura Ríos'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Vehículos'), findsNothing);
+      expect(find.textContaining('ABC123', skipOffstage: false), findsNothing);
+      expect(find.byIcon(Icons.directions_car_outlined), findsNothing);
+      expect(find.byIcon(Icons.content_cut_rounded), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('el aviso de clientes en riesgo filtra por ese segmento', (
     tester,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../../app/di/terminos_provider.dart';
 import '../../client/catalog/application/catalog_controller.dart';
 import '../../shared/widgets/profile_menu_button.dart';
 import '../shifts/application/agenda_controller.dart';
@@ -17,6 +18,7 @@ class ChecklistScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final agenda = ref.watch(agendaControllerProvider);
+    final t = ref.watch(terminosProvider);
     final servicios = {
       for (final s in ref.watch(catalogControllerProvider).items) s.id: s,
     };
@@ -40,10 +42,11 @@ class ChecklistScreen extends ConsumerWidget {
               LavaderoSpacing.xl,
             ),
             children: [
-              const PageHeader(
+              PageHeader(
                 title: 'Checklist',
-                description: 'Elige un lavado y marca cada tarea al terminarla.',
-                trailing: ProfileMenuButton(),
+                description:
+                    'Elige un ${t.servicio} y marca cada tarea al terminarla.',
+                trailing: const ProfileMenuButton(),
               ),
               if (agenda.isLoading)
                 const SkeletonList.inline(itemCount: 4)
@@ -100,7 +103,7 @@ class ChecklistScreen extends ConsumerWidget {
   }
 }
 
-class _ReservaFila extends StatelessWidget {
+class _ReservaFila extends ConsumerWidget {
   const _ReservaFila({
     required this.reserva,
     required this.servicio,
@@ -112,16 +115,17 @@ class _ReservaFila extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final t = ref.watch(terminosProvider);
     final inicio = reserva.fechaHoraInicio.toLocal();
     return LavaderoCard(
       onTap: onTap,
       child: Row(
         children: [
           IconBadge(
-            icon: servicio?.icono ?? Icons.local_car_wash_rounded,
+            icon: servicio?.icono ?? t.iconoServicio,
             color: servicio?.colorAcento ?? scheme.primary,
           ),
           const SizedBox(width: LavaderoSpacing.md),
@@ -321,9 +325,7 @@ class _TareaTile extends StatelessWidget {
         child: AnimatedContainer(
           duration: LavaderoMotion.normal,
           curve: LavaderoMotion.emphasized,
-          padding: const EdgeInsets.all(
-            LavaderoSpacing.smd,
-          ),
+          padding: const EdgeInsets.all(LavaderoSpacing.smd),
           decoration: BoxDecoration(
             color: hecho
                 ? LavaderoColors.success.withValues(alpha: 0.08)
@@ -379,8 +381,7 @@ class _TareaTile extends StatelessWidget {
                   child: Text(label),
                 ),
               ),
-              if (enCurso)
-                const InlineSpinner(size: LavaderoSizes.iconSm),
+              if (enCurso) const InlineSpinner(size: LavaderoSizes.iconSm),
             ],
           ),
         ),

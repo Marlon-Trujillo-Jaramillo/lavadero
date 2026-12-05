@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../app/di/terminos_provider.dart';
 import 'booking/application/booking_controller.dart';
 import 'booking/booking_screen.dart';
 import 'catalog/application/catalog_controller.dart';
@@ -46,36 +47,49 @@ class _ClienteShellState extends ConsumerState<ClienteShell> {
   @override
   Widget build(BuildContext context) {
     final tab = ref.watch(clienteTabProvider);
+    final t = ref.watch(terminosProvider);
+    final tabs = [
+      ClienteTab.inicio,
+      ClienteTab.reservar,
+      ClienteTab.reservas,
+      if (t.usaVehiculos) ClienteTab.vehiculos,
+    ];
+    final tabVisible = tabs.contains(tab) ? tab : ClienteTab.inicio;
+
     return Scaffold(
       body: AnimatedSwitcher(
         duration: LavaderoMotion.normal,
-        child: KeyedSubtree(key: ValueKey(tab), child: _screens[tab]!),
+        child: KeyedSubtree(
+          key: ValueKey(tabVisible),
+          child: _screens[tabVisible]!,
+        ),
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: tab.index,
+        selectedIndex: tabs.indexOf(tabVisible),
         onDestinationSelected: (i) =>
-            ref.read(clienteTabProvider.notifier).ir(ClienteTab.values[i]),
-        destinations: const [
-          NavigationDestination(
+            ref.read(clienteTabProvider.notifier).ir(tabs[i]),
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: 'Inicio',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.add_circle_outline_rounded),
             selectedIcon: Icon(Icons.add_circle_rounded),
             label: 'Reservar',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.event_note_outlined),
             selectedIcon: Icon(Icons.event_note_rounded),
             label: 'Mis reservas',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.directions_car_outlined),
-            selectedIcon: Icon(Icons.directions_car_rounded),
-            label: 'Vehículos',
-          ),
+          if (t.usaVehiculos)
+            const NavigationDestination(
+              icon: Icon(Icons.directions_car_outlined),
+              selectedIcon: Icon(Icons.directions_car_rounded),
+              label: 'Vehículos',
+            ),
         ],
       ),
     );

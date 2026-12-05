@@ -505,6 +505,7 @@ class _ReservaFila extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final t = ref.watch(terminosProvider);
     final color = reserva.estado.colorDe(context);
     final inicio = reserva.fechaHoraInicio.toLocal();
     final fin = reserva.fechaHoraFin.toLocal();
@@ -562,9 +563,9 @@ class _ReservaFila extends ConsumerWidget {
               icon: Icons.payments_outlined,
               label: Formato.moneda(reserva.precio, reserva.moneda),
             ),
-            if (reserva.vehiculoPlaca != null)
+            if (t.usaVehiculos && reserva.vehiculoPlaca != null)
               MetaPill(
-                icon: Icons.directions_car_rounded,
+                icon: t.iconoCliente,
                 label: reserva.vehiculoPlaca!,
               ),
           ],
@@ -572,8 +573,10 @@ class _ReservaFila extends ConsumerWidget {
       ],
     );
 
-    final estadoYAcciones = Row(
-      mainAxisSize: MainAxisSize.min,
+    final estadoYAcciones = Wrap(
+      spacing: LavaderoSpacing.xs,
+      runSpacing: LavaderoSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ReservaEstadoBadge(estado: reserva.estado),
         ..._acciones(context),

@@ -103,7 +103,7 @@ class _RoleSelectorScreen extends ConsumerWidget {
                 FadeSlideIn(
                   index: 1,
                   child: _RoleCard(
-                    icon: Icons.local_car_wash_rounded,
+                    icon: t.iconoServicio,
                     title: 'Como cliente',
                     message: t.promesaCliente,
                     gradient: true,

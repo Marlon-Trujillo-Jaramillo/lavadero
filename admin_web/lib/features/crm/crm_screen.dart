@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
 import '../../app/di/providers.dart';
+import '../../app/di/terminos_provider.dart';
 import '../shared/widgets/admin_page.dart';
 import 'application/crm_controller.dart';
 import 'application/mensaje_sugerido.dart';
@@ -461,15 +462,16 @@ class _ClienteFila extends StatelessWidget {
                   ),
                 ],
               )
-            : Row(
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: identidad),
-                  const SizedBox(width: LavaderoSpacing.sm),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  identidad,
+                  const SizedBox(height: LavaderoSpacing.sm),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    runSpacing: LavaderoSpacing.xs,
                     children: [
                       segmento,
-                      const SizedBox(height: LavaderoSpacing.xs),
                       Text(
                         '$gasto · ${_ultimaVisita(cliente)}',
                         style: secundario,
@@ -586,14 +588,15 @@ class _FichaClienteDialog extends ConsumerWidget {
   }
 }
 
-class _ContenidoFicha extends StatelessWidget {
+class _ContenidoFicha extends ConsumerWidget {
   const _ContenidoFicha({required this.ficha});
 
   final FichaCliente ficha;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final t = ref.watch(terminosProvider);
     final cliente = ficha.cliente;
     final proxima = cliente.proximaReserva;
 
@@ -605,7 +608,7 @@ class _ContenidoFicha extends StatelessWidget {
           runSpacing: LavaderoSpacing.sm,
           children: [
             MetaPill(
-              icon: Icons.local_car_wash_outlined,
+              icon: t.iconoServicio,
               label: cliente.visitas == 1
                   ? '1 visita'
                   : '${cliente.visitas} visitas',
@@ -632,28 +635,30 @@ class _ContenidoFicha extends StatelessWidget {
           ],
         ),
         const SizedBox(height: LavaderoSpacing.lg),
-        Text('Vehículos', style: theme.textTheme.titleSmall),
-        const SizedBox(height: LavaderoSpacing.sm),
-        if (ficha.vehiculos.isEmpty)
-          Text(
-            'No ha registrado vehículos.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+        if (t.usaVehiculos) ...[
+          Text('Vehículos', style: theme.textTheme.titleSmall),
+          const SizedBox(height: LavaderoSpacing.sm),
+          if (ficha.vehiculos.isEmpty)
+            Text(
+              'No ha registrado vehículos.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            )
+          else
+            Wrap(
+              spacing: LavaderoSpacing.sm,
+              runSpacing: LavaderoSpacing.sm,
+              children: [
+                for (final v in ficha.vehiculos)
+                  MetaPill(
+                    icon: Icons.directions_car_outlined,
+                    label: '${v.placa} · ${v.descripcion}',
+                  ),
+              ],
             ),
-          )
-        else
-          Wrap(
-            spacing: LavaderoSpacing.sm,
-            runSpacing: LavaderoSpacing.sm,
-            children: [
-              for (final v in ficha.vehiculos)
-                MetaPill(
-                  icon: Icons.directions_car_outlined,
-                  label: '${v.placa} · ${v.descripcion}',
-                ),
-            ],
-          ),
-        const SizedBox(height: LavaderoSpacing.lg),
+          const SizedBox(height: LavaderoSpacing.lg),
+        ],
         Text('Últimas reservas', style: theme.textTheme.titleSmall),
         const SizedBox(height: LavaderoSpacing.sm),
         if (ficha.historial.isEmpty)
@@ -670,45 +675,69 @@ class _ContenidoFicha extends StatelessWidget {
   }
 }
 
-class _VisitaFila extends StatelessWidget {
+class _VisitaFila extends ConsumerWidget {
   const _VisitaFila({required this.visita});
+
+  static const double _anchoCompacto = 420;
 
   final VisitaCliente visita;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final t = ref.watch(terminosProvider);
     final detalle = [
       Formato.fechaHora(visita.fecha.toLocal()),
       visita.sucursal,
-      if (visita.placa != null) visita.placa!,
+      if (t.usaVehiculos && visita.placa != null) visita.placa!,
     ].join(' · ');
+    final resumen = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(visita.servicio, style: theme.textTheme.bodyMedium),
+        Text(
+          detalle,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+    final precio = Text(
+      Formato.moneda(visita.precio, visita.moneda),
+      style: theme.textTheme.bodyMedium,
+    );
+    final estado = ReservaEstadoBadge(estado: visita.estado);
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: LavaderoSpacing.xs),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < _anchoCompacto) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(visita.servicio, style: theme.textTheme.bodyMedium),
-                Text(
-                  detalle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                resumen,
+                const SizedBox(height: LavaderoSpacing.xs),
+                Wrap(
+                  spacing: LavaderoSpacing.sm,
+                  runSpacing: LavaderoSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [precio, estado],
                 ),
               ],
-            ),
-          ),
-          const SizedBox(width: LavaderoSpacing.sm),
-          Text(
-            Formato.moneda(visita.precio, visita.moneda),
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(width: LavaderoSpacing.sm),
-          ReservaEstadoBadge(estado: visita.estado),
-        ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: resumen),
+              const SizedBox(width: LavaderoSpacing.sm),
+              precio,
+              const SizedBox(width: LavaderoSpacing.sm),
+              estado,
+            ],
+          );
+        },
       ),
     );
   }

@@ -160,7 +160,9 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
     }
 
     final sucursal = _sucursalEfectiva(state.sucursales);
-    final vehiculoId = _vehiculoEfectivo(state.vehiculos);
+    final vehiculoId = t.usaVehiculos
+        ? _vehiculoEfectivo(state.vehiculos)
+        : null;
     final ahora = DateTime.now();
     final horarios = _horariosDe(_dia, ahora);
     final puedeReservar = !state.isLoading && state.servicios.isNotEmpty;
@@ -207,7 +209,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
             else if (state.servicios.isEmpty) ...[
               if (state.errorMessage == null)
                 EmptyState(
-                  icon: Icons.local_car_wash_outlined,
+                  icon: t.iconoServicio,
                   title: 'Aún no hay servicios',
                   message:
                       '${Terminos.capitalizar(t.esteNegocio)} todavía no publicó servicios para '
@@ -313,19 +315,22 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                 )
               else if (sucursal != null)
                 _SucursalUnica(sucursal: sucursal),
-              _Paso(
-                numero: state.sucursales.length > 1 ? 5 : 4,
-                titulo: 'Vehículo (opcional)',
-                completo: vehiculoId != null,
-                child: _VehiculoOpciones(
-                  vehiculos: state.vehiculos,
-                  seleccionadoId: vehiculoId,
-                  onElegir: _elegirVehiculo,
-                  onAgregar: _agregarVehiculo,
+              if (t.usaVehiculos)
+                _Paso(
+                  numero: state.sucursales.length > 1 ? 5 : 4,
+                  titulo: 'Vehículo (opcional)',
+                  completo: vehiculoId != null,
+                  child: _VehiculoOpciones(
+                    vehiculos: state.vehiculos,
+                    seleccionadoId: vehiculoId,
+                    onElegir: _elegirVehiculo,
+                    onAgregar: _agregarVehiculo,
+                  ),
                 ),
-              ),
               _Paso(
-                numero: state.sucursales.length > 1 ? 6 : 5,
+                numero:
+                    (state.sucursales.length > 1 ? 5 : 4) +
+                    (t.usaVehiculos ? 1 : 0),
                 titulo: 'Cupón (opcional)',
                 completo: state.cupon != null,
                 child: _CuponPaso(
@@ -877,7 +882,7 @@ class _ConfirmacionReserva extends StatelessWidget {
                 child: Column(
                   children: [
                     _Detalle(
-                      icon: Icons.local_car_wash_rounded,
+                      icon: terminos.iconoServicio,
                       label: 'Servicio',
                       valor: servicio?.nombre ?? '—',
                     ),
@@ -887,9 +892,9 @@ class _ConfirmacionReserva extends StatelessWidget {
                         label: 'Sucursal',
                         valor: sucursal!.nombre,
                       ),
-                    if (reserva.vehiculoPlaca != null)
+                    if (terminos.usaVehiculos && reserva.vehiculoPlaca != null)
                       _Detalle(
-                        icon: Icons.directions_car_rounded,
+                        icon: terminos.iconoCliente,
                         label: 'Vehículo',
                         valor: reserva.vehiculoPlaca!,
                       ),

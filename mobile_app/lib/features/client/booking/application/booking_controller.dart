@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
 import '../../../../app/di/providers.dart';
+import '../../../../app/di/terminos_provider.dart';
 
 /// Estado de la pantalla de reserva: catálogo + sucursales para elegir, más el resultado del envío.
 class BookingState {
@@ -83,11 +84,18 @@ class BookingController extends Notifier<BookingState> {
 
   @override
   BookingState build() {
+    // La vertical del negocio (`/negocio`) puede llegar después de la primera
+    // carga: si cambia si se usan vehículos, se recargan las opciones.
+    ref.listen(
+      terminosProvider.select((t) => t.usaVehiculos),
+      (_, _) => cargarOpciones(),
+    );
     Future.microtask(cargarOpciones);
     return const BookingState(isLoading: true);
   }
 
   Future<void> cargarOpciones() async {
+    final usaVehiculos = ref.read(terminosProvider).usaVehiculos;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final servicios = await ref
@@ -99,7 +107,7 @@ class BookingController extends Notifier<BookingState> {
       state = state.copyWith(
         servicios: servicios,
         sucursales: sucursales,
-        vehiculos: await _vehiculosSinFallar(),
+        vehiculos: usaVehiculos ? await _vehiculosSinFallar() : const [],
         isLoading: false,
       );
     } on ApiException catch (e) {
@@ -121,7 +129,9 @@ class BookingController extends Notifier<BookingState> {
             sucursalId: sucursalId,
             servicioId: servicioId,
             fechaHoraInicio: fechaHoraInicio,
-            vehiculoId: vehiculoId,
+            vehiculoId: ref.read(terminosProvider).usaVehiculos
+                ? vehiculoId
+                : null,
             codigoCupon: state.cupon,
           );
       state = state.copyWith(isSubmitting: false, reservaCreada: reserva);

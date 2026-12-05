@@ -1,11 +1,16 @@
+import 'package:flutter/material.dart';
+
 import 'vertical.dart';
 
-/// Palabras que cambian según la vertical del negocio (spec 017). Sin ARB ni
-/// traducciones: constantes. Los textos de vehículos, checklist y asistente
-/// no están aquí (pasos 2 y 3 del plan de barberías).
+/// Palabras, capacidades e iconos que cambian según la vertical del negocio
+/// (specs 017 y 018). Sin ARB ni traducciones: constantes. Los textos del
+/// asistente no están aquí (paso 3 del plan de barberías).
 class Terminos {
   const Terminos._({
     required this.vertical,
+    required this.usaVehiculos,
+    required this.iconoServicio,
+    required this.iconoCliente,
     required this.nombreApp,
     required this.negocio,
     required this.negocios,
@@ -32,6 +37,9 @@ class Terminos {
 
   static const lavadero = Terminos._(
     vertical: Vertical.lavadero,
+    usaVehiculos: true,
+    iconoServicio: Icons.local_car_wash_rounded,
+    iconoCliente: Icons.directions_car_rounded,
     nombreApp: 'Lavadero',
     negocio: 'lavadero',
     negocios: 'lavaderos',
@@ -58,6 +66,9 @@ class Terminos {
 
   static const barberia = Terminos._(
     vertical: Vertical.barberia,
+    usaVehiculos: false,
+    iconoServicio: Icons.content_cut_rounded,
+    iconoCliente: Icons.person_rounded,
     nombreApp: 'Barbería',
     negocio: 'barbería',
     negocios: 'barberías',
@@ -88,6 +99,15 @@ class Terminos {
   };
 
   final Vertical vertical;
+
+  /// Si la vertical administra vehículos asociados a sus reservas y clientes.
+  final bool usaVehiculos;
+
+  /// Icono genérico del servicio ofrecido por el negocio.
+  final IconData iconoServicio;
+
+  /// Icono de la persona o vehículo que recibe el servicio.
+  final IconData iconoCliente;
 
   /// Nombre de la app en títulos y logo ("Lavadero", "Barbería").
   final String nombreApp;
