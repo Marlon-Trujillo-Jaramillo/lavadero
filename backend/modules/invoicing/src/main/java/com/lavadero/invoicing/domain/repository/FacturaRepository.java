@@ -13,6 +13,9 @@ public interface FacturaRepository {
 
   Optional<Factura> findById(UUID id);
 
+  /** Con la fila bloqueada hasta el fin de la transacción ({@code select … for update}). */
+  Optional<Factura> findByIdParaActualizar(UUID id);
+
   Optional<Factura> findByReservaId(UUID reservaId);
 
   /** Las más recientes primero. {@code sucursalId} null = todo el lavadero. */

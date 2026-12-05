@@ -23,8 +23,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  *
  * <p>Límite por IP y por ruta, configurable por ruta ({@link #LIMITES}): 5/minuto para auth y
  * onboarding; 120/minuto para el webhook público de Wompi (la pasarela puede mandar ráfagas
- * legítimas, pero sin tope cualquiera podría forzar a verificar firmas sin fin). Excedido el
- * límite, responde 429 sin llegar a ejecutar el controlador.
+ * legítimas, pero sin tope cualquiera podría forzar a verificar firmas sin fin); 30/minuto para el
+ * asistente. Excedido el límite, responde 429 sin llegar a ejecutar el controlador.
  *
  * <p>Los buckets se guardan en una cache con eviction por inactividad ({@code expireAfterAccess}),
  * no en un mapa simple: una IP que deja de pegarle al endpoint no debe ocupar memoria para siempre.
@@ -39,13 +39,18 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
   private static final Limite ESTRICTO = new Limite(5, Duration.ofMinutes(1));
 
+  /** Cada mensaje puede costar hasta 5 llamadas al modelo: tope por IP además del cupo de IA. */
+  private static final Limite ASISTENTE = new Limite(30, Duration.ofMinutes(1));
+
   static final Map<String, Limite> LIMITES =
       Map.of(
           "/api/v1/auth/login", ESTRICTO,
           "/api/v1/auth/refresh", ESTRICTO,
           "/api/v1/auth/register", ESTRICTO,
           "/api/v1/onboarding/tenants", ESTRICTO,
-          "/api/v1/pagos/webhook/wompi", new Limite(120, Duration.ofMinutes(1)));
+          "/api/v1/pagos/webhook/wompi", new Limite(120, Duration.ofMinutes(1)),
+          "/api/v1/asistente/mensajes", ASISTENTE,
+          "/api/v1/asistente/simulador", ASISTENTE);
 
   private static final Duration TTL_INACTIVIDAD = Duration.ofMinutes(10);
 

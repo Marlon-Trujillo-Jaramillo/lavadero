@@ -10,6 +10,7 @@ import com.lavadero.invoicing.domain.model.Factura;
 import com.lavadero.invoicing.domain.model.TotalesFactura;
 import com.lavadero.shared.domain.Money;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -106,6 +107,31 @@ class FacturacionDominioTest {
     assertThat(factura.getMotivo()).isEmpty();
     assertThatThrownBy(() -> factura.rechazar("otra cosa", AHORA))
         .isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  void mientrasUnEnvioEstaEnCursoNoSePuedeEnviarOtraVez() {
+    Duration turno = Duration.ofMinutes(2);
+    Factura recienCreada = factura();
+    assertThat(recienCreada.puedeEnviarse(AHORA.plusSeconds(30), turno)).isFalse();
+    assertThat(recienCreada.puedeEnviarse(AHORA.plusSeconds(121), turno)).isTrue();
+
+    Factura enviandose = factura();
+    enviandose.tomarTurnoDeEnvio(AHORA.plusSeconds(200));
+    assertThat(enviandose.getEstado()).isEqualTo(EstadoFactura.EN_PROCESO);
+    assertThat(enviandose.puedeEnviarse(AHORA.plusSeconds(260), turno)).isFalse();
+  }
+
+  @Test
+  void unaRechazadaSePuedeReenviarDeInmediatoYUnaAceptadaNunca() {
+    Duration turno = Duration.ofMinutes(2);
+    Factura rechazada = factura();
+    rechazada.rechazar("FAD06", AHORA);
+    assertThat(rechazada.puedeEnviarse(AHORA, turno)).isTrue();
+
+    Factura aceptada = factura();
+    aceptada.aceptar("cufe", null, AHORA);
+    assertThat(aceptada.puedeEnviarse(AHORA.plusSeconds(3600), turno)).isFalse();
   }
 
   @Test
