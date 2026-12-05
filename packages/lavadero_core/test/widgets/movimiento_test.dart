@@ -1,0 +1,160 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lavadero_core/lavadero_core.dart';
+
+Widget _app(Widget child, {bool disableAnimations = false}) => MaterialApp(
+  home: MediaQuery(
+    data: MediaQueryData(disableAnimations: disableAnimations),
+    child: Scaffold(body: child),
+  ),
+);
+
+double _opacidad(WidgetTester tester, Finder f) {
+  expect(f, findsOneWidget);
+  final o = find.ancestor(
+    of: f,
+    matching: find.byType(Opacity, skipOffstage: false),
+  );
+  if (o.evaluate().isEmpty) return 1;
+  return tester.widget<Opacity>(o.first).opacity;
+}
+
+Finder _item(int i) => find.text('item $i', skipOffstage: false);
+
+class _Contador extends StatelessWidget {
+  const _Contador(this.texto, this.alConstruir);
+  final String texto;
+  final VoidCallback alConstruir;
+
+  @override
+  Widget build(BuildContext context) {
+    alConstruir();
+    return Text(texto);
+  }
+}
+
+// Viewport de 300 px: el ítem 4 queda fuera de pantalla pero dentro del
+// margen de construcción del ListView (250 px, explícito).
+Widget _lista({required Widget Function(int) item, int n = 100}) => Align(
+  alignment: Alignment.topCenter,
+  child: SizedBox(
+    height: 300,
+    child: ListView.builder(
+      itemCount: n,
+      itemExtent: 100,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(250),
+      itemBuilder: (_, i) => ScrollReveal(index: i, child: item(i)),
+    ),
+  ),
+);
+
+void main() {
+  testWidgets('a) ConteoAnimado llega al valor final', (tester) async {
+    await tester.pumpWidget(
+      _app(ConteoAnimado(valor: 35000, formato: (n) => 'S/ ${n.round()}')),
+    );
+    expect(find.text('S/ 35000'), findsNothing);
+    await tester.pump(); // arranca el ticker
+    await tester.pump(LavaderoMotion.conteoDuracion);
+    expect(find.text('S/ 35000'), findsOneWidget);
+    // El lector de pantalla oye el valor final desde el primer cuadro.
+    expect(find.bySemanticsLabel('S/ 35000'), findsOneWidget);
+  });
+
+  testWidgets('a) ConteoAnimado sin animaciones: final en el primer pump', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        ConteoAnimado(valor: 35000, formato: (n) => 'S/ ${n.round()}'),
+        disableAnimations: true,
+      ),
+    );
+    expect(find.text('S/ 35000'), findsOneWidget);
+  });
+
+  testWidgets('b) ScrollReveal fuera de pantalla: oculto hasta hacer scroll', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_lista(item: (i) => Text('item $i'))));
+    await tester.pump();
+    expect(_opacidad(tester, _item(4)), 0);
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(_opacidad(tester, _item(4)), 1);
+    // Al volver arriba no se vuelve a ocultar.
+    await tester.drag(find.byType(ListView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(_opacidad(tester, _item(4)), 1);
+  });
+
+  testWidgets('b) ScrollReveal con animaciones reducidas: visible sin scroll', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_lista(item: (i) => Text('item $i')), disableAnimations: true),
+    );
+    await tester.pump();
+    expect(_opacidad(tester, _item(4)), 1);
+  });
+
+  testWidgets('b) ScrollReveal visible al inicio entra con escalonado', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_lista(item: (i) => Text('item $i'))));
+    await tester.pump();
+    expect(_opacidad(tester, _item(0)), lessThan(1));
+    await tester.pump(LavaderoMotion.revealDuracion);
+    expect(_opacidad(tester, _item(0)), 1);
+    expect(_opacidad(tester, _item(2)), 1);
+  });
+
+  testWidgets('c) CabeceraColapsable reduce la escala del título', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        CustomScrollView(
+          slivers: [
+            const CabeceraColapsable(titulo: 'Catálogo'),
+            SliverList.builder(
+              itemCount: 50,
+              itemBuilder: (_, i) => SizedBox(height: 80, child: Text('f$i')),
+            ),
+          ],
+        ),
+      ),
+    );
+    double escala() => tester
+        .widget<Transform>(find.byKey(CabeceraColapsable.claveTitulo))
+        .transform
+        .storage[0];
+    expect(escala(), 1);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(escala(), lessThan(1));
+  });
+
+  testWidgets('d) hacer scroll no reconstruye el hijo de ScrollReveal', (
+    tester,
+  ) async {
+    var builds = 0;
+    await tester.pumpWidget(
+      _app(_lista(item: (i) => _Contador('item $i', () => builds++))),
+    );
+    await tester.pumpAndSettle();
+    final antes = builds;
+    await tester.drag(find.byType(ListView), const Offset(0, -50));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    // Los ítems ya montados no se reconstruyen; solo entran los nuevos.
+    expect(builds - antes, lessThanOrEqualTo(1));
+    await tester.drag(find.byType(ListView), const Offset(0, 50));
+    await tester.pumpAndSettle();
+    final tras = builds;
+    await tester.drag(find.byType(ListView), const Offset(0, -20));
+    await tester.pump();
+    expect(builds, tras);
+  });
+}

@@ -285,6 +285,14 @@ abstract final class LavaderoMotion {
   static const Duration shimmer = Duration(milliseconds: 1400);
   static const Curve emphasized = Curves.easeOutCubic;
   static const Curve standard = Curves.easeInOutCubic;
+
+  /// Movimiento ligado al scroll: recorrido y duración de entrada de los
+  /// elementos, cuenta de las cifras y fracción del scroll que recorre el
+  /// fondo de un héroe (el fondo va más lento que el contenido).
+  static const double revealDistancia = 24.0;
+  static const Duration revealDuracion = Duration(milliseconds: 360);
+  static const Duration conteoDuracion = Duration(milliseconds: 900);
+  static const double parallaxFactor = 0.35;
 }
 
 /// Jerarquía tipográfica sobre Plus Jakarta Sans (empaquetada en
