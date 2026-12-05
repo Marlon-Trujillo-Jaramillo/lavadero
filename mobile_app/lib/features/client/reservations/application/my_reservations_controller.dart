@@ -63,9 +63,12 @@ class MyReservationsController extends Notifier<MyReservationsState> {
       final reservas = await ref
           .read(schedulingRepositoryProvider)
           .misReservas();
-      // `listar()` (no `listarActivos()`) para poder mostrar el nombre de
-      // servicios ya desactivados en reservas pasadas.
-      final servicios = await ref.read(catalogRepositoryProvider).listar();
+      // `listarActivos()`: `listar()` es solo para administradores y al
+      // cliente le daba 403. Una reserva de un servicio ya desactivado se
+      // muestra sin nombre de servicio.
+      final servicios = await ref
+          .read(catalogRepositoryProvider)
+          .listarActivos();
       // Más recientes primero.
       final ordenadas = [...reservas]
         ..sort((a, b) => b.fechaHoraInicio.compareTo(a.fechaHoraInicio));
