@@ -21,7 +21,10 @@ class ServicioCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            IconBadge(icon: servicio.icono, color: servicio.colorAcento),
+            IconBadge(
+              icon: servicio.icono,
+              color: servicio.colorAcentoDe(context),
+            ),
             const SizedBox(height: LavaderoSpacing.md),
             Text(
               servicio.nombre,

@@ -93,8 +93,18 @@ class IdentidadVisual extends ThemeExtension<IdentidadVisual> {
     }
   }
 
-  static IdentidadVisual of(BuildContext context) =>
-      Theme.of(context).extension<IdentidadVisual>()!;
+  /// Color sólido de marca (brillos, sombras): inicio de [marcaFuerte].
+  Color get colorMarca => marcaFuerte.colors.first;
+
+  /// Color de acento secundario: final de [marca].
+  Color get colorAcento => marca.colors.last;
+
+  /// Sin extensión en el tema (pruebas sueltas): identidad de lavadero.
+  static IdentidadVisual of(BuildContext context) {
+    final tema = Theme.of(context);
+    return tema.extension<IdentidadVisual>() ??
+        IdentidadVisual.de(Vertical.lavadero, tema.brightness);
+  }
 
   @override
   IdentidadVisual copyWith({

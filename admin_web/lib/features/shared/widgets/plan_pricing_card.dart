@@ -30,11 +30,15 @@ class PlanPricingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final principal = destacado ? LavaderoColors.white : scheme.onSurface;
+    final principal = destacado
+        ? IdentidadVisual.of(context).sobreMarca
+        : scheme.onSurface;
     final secundario = destacado
-        ? LavaderoColors.onBrandMuted
+        ? IdentidadVisual.of(context).sobreMarcaSuave
         : scheme.onSurfaceVariant;
-    final acento = destacado ? LavaderoColors.aquaBright : scheme.primary;
+    final acento = destacado
+        ? IdentidadVisual.of(context).sobreMarca
+        : scheme.primary;
     final gratis = plan.precio <= 0;
 
     final contenido = Column(
@@ -92,7 +96,7 @@ class PlanPricingCard extends StatelessWidget {
         Divider(
           height: LavaderoSizes.hairline,
           color: destacado
-              ? LavaderoColors.white.withValues(alpha: 0.2)
+              ? IdentidadVisual.of(context).sobreMarca.withValues(alpha: 0.2)
               : scheme.outlineVariant,
         ),
         const SizedBox(height: LavaderoSpacing.md),
@@ -128,8 +132,10 @@ class PlanPricingCard extends StatelessWidget {
                 ? Theme(
                     data: theme.copyWith(
                       colorScheme: scheme.copyWith(
-                        primary: LavaderoColors.white,
-                        onPrimary: LavaderoColors.oceanDeep,
+                        primary: IdentidadVisual.of(context).sobreMarca,
+                        onPrimary: IdentidadVisual.of(
+                          context,
+                        ).profundo.colors.first,
                       ),
                     ),
                     child: accion!,
@@ -142,7 +148,7 @@ class PlanPricingCard extends StatelessWidget {
 
     return LavaderoCard(
       onTap: onTap,
-      gradient: destacado ? LavaderoGradients.deep : null,
+      gradient: destacado ? IdentidadVisual.of(context).profundo : null,
       padding: const EdgeInsets.all(LavaderoSpacing.lg),
       child: contenido,
     );

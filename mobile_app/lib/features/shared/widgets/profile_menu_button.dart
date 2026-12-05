@@ -114,7 +114,10 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
                 for (final rol in user.rolesLegibles)
                   StatusBadge(label: rol, color: scheme.primary),
                 if (tenant != null)
-                  StatusBadge(label: tenant, color: LavaderoColors.aqua),
+                  StatusBadge(
+                    label: tenant,
+                    color: IdentidadVisual.of(context).colorAcento,
+                  ),
               ],
             ),
             const SizedBox(height: LavaderoSpacing.lg),

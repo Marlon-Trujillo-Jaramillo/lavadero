@@ -189,7 +189,9 @@ class _VistaStock extends ConsumerWidget {
                   icon: Icons.notifications_active_outlined,
                   label: 'Por reponer',
                   value: '$porReponer',
-                  color: porReponer > 0 ? LavaderoColors.warning : null,
+                  color: porReponer > 0
+                      ? IdentidadVisual.of(context).alerta
+                      : null,
                 ),
                 StatCard(
                   icon: Icons.payments_outlined,
@@ -306,7 +308,7 @@ class _InsumoFila extends ConsumerWidget {
     final colorCantidad = insumo.cantidad < 0
         ? scheme.error
         : insumo.bajoMinimo
-        ? LavaderoColors.warning
+        ? IdentidadVisual.of(context).alerta
         : null;
     final secundario = theme.textTheme.bodySmall?.copyWith(
       color: scheme.onSurfaceVariant,
@@ -326,9 +328,9 @@ class _InsumoFila extends ConsumerWidget {
             ),
             if (insumo.bajoMinimo) ...[
               const SizedBox(width: LavaderoSpacing.sm),
-              const StatusBadge(
+              StatusBadge(
                 label: 'Reponer',
-                color: LavaderoColors.warning,
+                color: IdentidadVisual.of(context).alerta,
               ),
             ],
           ],
@@ -538,8 +540,8 @@ class _CostoCard extends ConsumerWidget {
                 StatusBadge(
                   label: 'Margen $porcentaje %',
                   color: porcentaje >= 70
-                      ? LavaderoColors.success
-                      : LavaderoColors.warning,
+                      ? IdentidadVisual.of(context).exito
+                      : IdentidadVisual.of(context).alerta,
                 ),
             ],
           ),
@@ -1075,12 +1077,12 @@ class _MovimientoFila extends ConsumerWidget {
     final (icono, color) = switch (m.tipo) {
       TipoMovimiento.entrada => (
         Icons.south_west_rounded,
-        LavaderoColors.success,
+        IdentidadVisual.of(context).exito,
       ),
       TipoMovimiento.consumo => (t.iconoServicio, scheme.primary),
       TipoMovimiento.ajuste => (
         Icons.fact_check_outlined,
-        LavaderoColors.warning,
+        IdentidadVisual.of(context).alerta,
       ),
     };
     final signo = m.cantidad > 0 ? '+' : '';

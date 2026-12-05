@@ -77,9 +77,9 @@ class _AvisoPagoSeguro extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const IconBadge(
+        IconBadge(
           icon: Icons.verified_user_outlined,
-          color: LavaderoColors.success,
+          color: IdentidadVisual.of(context).exito,
           size: LavaderoSizes.avatarSm + LavaderoSpacing.xs,
         ),
         const SizedBox(width: LavaderoSpacing.smd),
@@ -190,10 +190,10 @@ extension _PagoEstadoVisual on PagoEstado {
     PagoEstado.rechazado => 'Rechazado',
   };
 
-  Color get color => switch (this) {
-    PagoEstado.pendiente => LavaderoColors.warning,
-    PagoEstado.aprobado => LavaderoColors.success,
-    PagoEstado.rechazado => LavaderoColors.error,
+  Color color(BuildContext context) => switch (this) {
+    PagoEstado.pendiente => IdentidadVisual.of(context).alerta,
+    PagoEstado.aprobado => IdentidadVisual.of(context).exito,
+    PagoEstado.rechazado => Theme.of(context).colorScheme.error,
   };
 
   IconData get icono => switch (this) {
@@ -267,7 +267,7 @@ class _PagoFila extends StatelessWidget {
       ),
       child: Row(
         children: [
-          IconBadge(icon: pago.estado.icono, color: pago.estado.color),
+          IconBadge(icon: pago.estado.icono, color: pago.estado.color(context)),
           const SizedBox(width: LavaderoSpacing.smd),
           Expanded(
             child: Column(
@@ -296,7 +296,10 @@ class _PagoFila extends StatelessWidget {
             ),
           ),
           const SizedBox(width: LavaderoSpacing.md),
-          StatusBadge(label: pago.estado.etiqueta, color: pago.estado.color),
+          StatusBadge(
+            label: pago.estado.etiqueta,
+            color: pago.estado.color(context),
+          ),
         ],
       ),
     );

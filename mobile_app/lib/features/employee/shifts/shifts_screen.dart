@@ -141,6 +141,7 @@ class _Resumen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final identidad = IdentidadVisual.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Row(
       children: [
@@ -148,7 +149,7 @@ class _Resumen extends StatelessWidget {
           child: _ResumenDato(
             valor: _contar(ReservaEstado.pendiente),
             etiqueta: 'Por atender',
-            color: LavaderoColors.warning,
+            color: identidad.alerta,
           ),
         ),
         const SizedBox(width: LavaderoSpacing.sm),
@@ -164,7 +165,7 @@ class _Resumen extends StatelessWidget {
           child: _ResumenDato(
             valor: _contar(ReservaEstado.completada),
             etiqueta: 'Listas',
-            color: LavaderoColors.success,
+            color: identidad.exito,
           ),
         ),
       ],
@@ -471,8 +472,9 @@ class _TarjetaEnCurso extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(terminosProvider);
+    final identidad = IdentidadVisual.of(context);
     return LavaderoCard(
-      gradient: LavaderoGradients.brandStrong,
+      gradient: identidad.marcaFuerte,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -487,8 +489,8 @@ class _TarjetaEnCurso extends ConsumerWidget {
           _ServicioResumen(
             reserva: reserva,
             servicio: servicio,
-            color: LavaderoColors.white,
-            secundario: LavaderoColors.onBrandMuted,
+            color: identidad.sobreMarca,
+            secundario: identidad.sobreMarcaSuave,
             sobreDegradado: true,
           ),
           const SizedBox(height: LavaderoSpacing.smd),
@@ -527,13 +529,14 @@ class _ServicioResumen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final t = ref.watch(terminosProvider);
+    final identidad = IdentidadVisual.of(context);
     return Row(
       children: [
         IconBadge(
           icon: servicio?.icono ?? t.iconoServicio,
           color: sobreDegradado
-              ? LavaderoColors.white
-              : servicio?.colorAcento ?? theme.colorScheme.primary,
+              ? identidad.sobreMarca
+              : servicio?.colorAcentoDe(context) ?? theme.colorScheme.primary,
         ),
         const SizedBox(width: LavaderoSpacing.smd),
         Expanded(
@@ -582,21 +585,22 @@ class _BotonAccion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final identidad = IdentidadVisual.of(context);
     final foreground = sobreDegradado
-        ? LavaderoColors.ocean
+        ? identidad.colorMarca
         : tonal
         ? scheme.onPrimaryContainer
         : scheme.onPrimary;
     final style = FilledButton.styleFrom(
       minimumSize: const Size(0, LavaderoSizes.minTapTarget),
       backgroundColor: sobreDegradado
-          ? LavaderoColors.white
+          ? identidad.sobreMarca
           : tonal
           ? scheme.primaryContainer
           : scheme.primary,
       foregroundColor: foreground,
       disabledBackgroundColor: sobreDegradado
-          ? LavaderoColors.white.withValues(alpha: 0.8)
+          ? identidad.sobreMarca.withValues(alpha: 0.8)
           : null,
     );
     return FilledButton.icon(
@@ -605,7 +609,7 @@ class _BotonAccion extends StatelessWidget {
       icon: procesando
           ? InlineSpinner(
               size: LavaderoSizes.iconSm,
-              color: sobreDegradado ? LavaderoColors.ocean : scheme.primary,
+              color: sobreDegradado ? identidad.colorMarca : scheme.primary,
             )
           : Icon(icon, size: LavaderoSizes.iconMd),
       label: Text(label),

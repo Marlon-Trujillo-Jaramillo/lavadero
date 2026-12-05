@@ -78,4 +78,12 @@ void main() {
       expect(sinVertical.vertical, Vertical.lavadero);
     });
   });
+
+  test('iconoMarca por vertical', () {
+    expect(Terminos.de(Vertical.lavadero).iconoMarca, Icons.water_drop_rounded);
+    expect(
+      Terminos.de(Vertical.barberia).iconoMarca,
+      Icons.content_cut_rounded,
+    );
+  });
 }

@@ -68,13 +68,14 @@ class ProximaReservaHero extends ConsumerWidget {
     final t = ref.watch(terminosProvider);
     final theme = Theme.of(context);
     final inicio = reserva.fechaHoraInicio.toLocal();
-    final secundario = LavaderoColors.onBrandMuted;
+    final identidad = IdentidadVisual.of(context);
+    final secundario = identidad.sobreMarcaSuave;
     return Semantics(
       button: onTap != null,
       label: 'Próxima reserva',
       child: LavaderoCard(
         onTap: onTap,
-        gradient: LavaderoGradients.deep,
+        gradient: identidad.profundo,
         padding: const EdgeInsets.all(LavaderoSpacing.lg - LavaderoSpacing.xs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,7 +98,7 @@ class ProximaReservaHero extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleLarge?.copyWith(
-                color: LavaderoColors.white,
+                color: identidad.sobreMarca,
               ),
             ),
             const SizedBox(height: LavaderoSpacing.xxs),
@@ -121,10 +122,10 @@ class ProximaReservaHero extends ConsumerWidget {
                       value: value,
                       minHeight: LavaderoSpacing.sm,
                       borderRadius: BorderRadius.circular(LavaderoRadii.full),
-                      backgroundColor: LavaderoColors.white.withValues(
+                      backgroundColor: identidad.sobreMarca.withValues(
                         alpha: 0.2,
                       ),
-                      color: LavaderoColors.white,
+                      color: identidad.sobreMarca,
                     ),
                   ),
                 ),
@@ -132,7 +133,7 @@ class ProximaReservaHero extends ConsumerWidget {
                 Text(
                   _faltaTexto,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: LavaderoColors.white,
+                    color: identidad.sobreMarca,
                     fontFeatures: LavaderoTypography.tabular,
                   ),
                 ),
@@ -155,8 +156,9 @@ class ReservarCtaHero extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(terminosProvider);
     final theme = Theme.of(context);
+    final identidad = IdentidadVisual.of(context);
     return LavaderoCard(
-      gradient: LavaderoGradients.deep,
+      gradient: identidad.profundo,
       padding: const EdgeInsets.all(LavaderoSpacing.lg - LavaderoSpacing.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,22 +171,22 @@ class ReservarCtaHero extends ConsumerWidget {
           Text(
             'Agenda tu próximo ${t.servicio}',
             style: theme.textTheme.titleLarge?.copyWith(
-              color: LavaderoColors.white,
+              color: identidad.sobreMarca,
             ),
           ),
           const SizedBox(height: LavaderoSpacing.xxs),
           Text(
             'Elige servicio, día y hora en segundos.',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: LavaderoColors.onBrandMuted,
+              color: identidad.sobreMarcaSuave,
             ),
           ),
           const SizedBox(height: LavaderoSpacing.md),
           FilledButton.icon(
             onPressed: onReservar,
             style: FilledButton.styleFrom(
-              backgroundColor: LavaderoColors.white,
-              foregroundColor: LavaderoColors.ocean,
+              backgroundColor: identidad.sobreMarca,
+              foregroundColor: identidad.colorMarca,
               minimumSize: const Size(0, LavaderoSizes.minTapTarget),
             ),
             icon: const Icon(Icons.add_rounded),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/reserva_estado.dart';
-import '../theme/design_tokens.dart';
+import '../theme/identidad_visual.dart';
 import 'status_badge.dart';
 
 /// Etiqueta y color de cada [ReservaEstado], en un solo sitio para que la
@@ -16,10 +16,11 @@ extension ReservaEstadoVisual on ReservaEstado {
 
   Color colorDe(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final identidad = IdentidadVisual.of(context);
     return switch (this) {
-      ReservaEstado.pendiente => LavaderoColors.warning,
+      ReservaEstado.pendiente => identidad.alerta,
       ReservaEstado.enProgreso => scheme.primary,
-      ReservaEstado.completada => LavaderoColors.success,
+      ReservaEstado.completada => identidad.exito,
       ReservaEstado.cancelada => scheme.outline,
     };
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
+import '../theme/identidad_visual.dart';
 import 'fade_slide_in.dart';
 import 'lavadero_logo.dart';
 
@@ -28,7 +29,6 @@ class AuthLayout extends StatelessWidget {
 
   /// Botón de volver u otro control arriba del formulario.
   final Widget? leading;
-
 
   @override
   Widget build(BuildContext context) {
@@ -131,8 +131,9 @@ class _BrandPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final identidad = IdentidadVisual.of(context);
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: LavaderoGradients.deep),
+      decoration: BoxDecoration(gradient: identidad.profundo),
       child: Stack(
         children: [
           const Positioned.fill(child: _Bubbles()),
@@ -150,7 +151,7 @@ class _BrandPanel extends StatelessWidget {
                 Text(
                   headline,
                   style: textTheme.displaySmall?.copyWith(
-                    color: LavaderoColors.white,
+                    color: identidad.sobreMarca,
                   ),
                 ),
                 const SizedBox(height: LavaderoSpacing.md),
@@ -161,7 +162,7 @@ class _BrandPanel extends StatelessWidget {
                   child: Text(
                     message,
                     style: textTheme.bodyLarge?.copyWith(
-                      color: LavaderoColors.onBrandMuted,
+                      color: identidad.sobreMarcaSuave,
                     ),
                   ),
                 ),
@@ -192,8 +193,9 @@ class _CompactLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final topInset = MediaQuery.paddingOf(context).top;
+    final identidad = IdentidadVisual.of(context);
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: LavaderoGradients.deep),
+      decoration: BoxDecoration(gradient: identidad.profundo),
       child: SingleChildScrollView(
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -228,7 +230,8 @@ class _CompactLayout extends StatelessWidget {
               ),
               Container(
                 constraints: BoxConstraints(
-                  minHeight: MediaQuery.sizeOf(context).height -
+                  minHeight:
+                      MediaQuery.sizeOf(context).height -
                       LavaderoSizes.authHeaderHeight -
                       topInset,
                 ),
@@ -265,18 +268,26 @@ class _Bubbles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(child: CustomPaint(painter: _BubblesPainter()));
+    return IgnorePointer(
+      child: CustomPaint(
+        painter: _BubblesPainter(IdentidadVisual.of(context).sobreMarca),
+      ),
+    );
   }
 }
 
 class _BubblesPainter extends CustomPainter {
+  _BubblesPainter(this.color);
+
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = LavaderoColors.white.withValues(alpha: 0.07);
+    final paint = Paint()..color = color.withValues(alpha: 0.07);
     final ring = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
-      ..color = LavaderoColors.white.withValues(alpha: 0.12);
+      ..color = color.withValues(alpha: 0.12);
     final w = size.width;
     final h = size.height;
     canvas
@@ -288,5 +299,5 @@ class _BubblesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BubblesPainter oldDelegate) => false;
+  bool shouldRepaint(_BubblesPainter oldDelegate) => oldDelegate.color != color;
 }

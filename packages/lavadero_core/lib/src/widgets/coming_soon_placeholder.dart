@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
+import '../theme/identidad_visual.dart';
 import 'fade_slide_in.dart';
 import 'glass_pill.dart';
 import 'icon_badge.dart';
@@ -51,6 +52,7 @@ class ComingSoonPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final identidad = IdentidadVisual.of(context);
     final scheme = theme.colorScheme;
     return ListView(
       padding: padding,
@@ -64,7 +66,7 @@ class ComingSoonPlaceholder extends StatelessWidget {
                 ?header,
                 FadeSlideIn(
                   child: LavaderoCard(
-                    gradient: LavaderoGradients.deep,
+                    gradient: identidad.profundo,
                     padding: const EdgeInsets.all(LavaderoSpacing.lg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +75,7 @@ class ComingSoonPlaceholder extends StatelessWidget {
                           children: [
                             IconBadge(
                               icon: icon,
-                              color: LavaderoColors.white,
+                              color: identidad.sobreMarca,
                               size: LavaderoSizes.avatarLg,
                             ),
                             const Spacer(),
@@ -87,14 +89,14 @@ class ComingSoonPlaceholder extends StatelessWidget {
                         Text(
                           headline,
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            color: LavaderoColors.white,
+                            color: identidad.sobreMarca,
                           ),
                         ),
                         const SizedBox(height: LavaderoSpacing.sm),
                         Text(
                           message,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: LavaderoColors.onBrandMuted,
+                            color: identidad.sobreMarcaSuave,
                           ),
                         ),
                       ],

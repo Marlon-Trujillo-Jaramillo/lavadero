@@ -89,7 +89,7 @@ class _Saludo extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return FadeSlideIn(
       child: LavaderoCard(
-        gradient: LavaderoGradients.deep,
+        gradient: IdentidadVisual.of(context).profundo,
         padding: const EdgeInsets.all(LavaderoSpacing.xl),
         child: Row(
           children: [
@@ -100,14 +100,14 @@ class _Saludo extends StatelessWidget {
                   Text(
                     _saludo,
                     style: textTheme.headlineMedium?.copyWith(
-                      color: LavaderoColors.white,
+                      color: IdentidadVisual.of(context).sobreMarca,
                     ),
                   ),
                   const SizedBox(height: LavaderoSpacing.xs),
                   Text(
                     'Así va tu ${terminos.negocio} hoy, ${Formato.fechaCorta(fecha)}.',
                     style: textTheme.bodyLarge?.copyWith(
-                      color: LavaderoColors.onBrandMuted,
+                      color: IdentidadVisual.of(context).sobreMarcaSuave,
                     ),
                   ),
                 ],

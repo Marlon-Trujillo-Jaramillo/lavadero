@@ -17,12 +17,16 @@ extension _CategoriaVisual on IncidenciaCategoria {
     IncidenciaCategoria.otro => Icons.help_outline_rounded,
   };
 
-  Color get color => switch (this) {
-    IncidenciaCategoria.danioVehiculo => LavaderoColors.error,
-    IncidenciaCategoria.clienteAusente => LavaderoColors.warning,
-    IncidenciaCategoria.faltanteInsumo => LavaderoColors.info,
-    IncidenciaCategoria.otro => LavaderoColors.inkTertiary,
-  };
+  Color colorDe(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final identidad = IdentidadVisual.of(context);
+    return switch (this) {
+      IncidenciaCategoria.danioVehiculo => scheme.error,
+      IncidenciaCategoria.clienteAusente => identidad.alerta,
+      IncidenciaCategoria.faltanteInsumo => identidad.info,
+      IncidenciaCategoria.otro => scheme.onSurfaceVariant,
+    };
+  }
 }
 
 /// Incidencias reportadas por el empleado, con un formulario en hoja
@@ -130,7 +134,7 @@ class _IncidenciaCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconBadge(icon: categoria.icono, color: categoria.color),
+          IconBadge(icon: categoria.icono, color: categoria.colorDe(context)),
           const SizedBox(width: LavaderoSpacing.md),
           Expanded(
             child: Column(
@@ -288,7 +292,7 @@ class _IncidenciaFormSheetState extends ConsumerState<_IncidenciaFormSheet> {
                         avatar: Icon(
                           categoria.icono,
                           size: LavaderoSizes.iconSm,
-                          color: categoria.color,
+                          color: categoria.colorDe(context),
                         ),
                         showCheckmark: false,
                         label: Text(categoria.label),

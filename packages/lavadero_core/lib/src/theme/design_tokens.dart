@@ -122,6 +122,17 @@ abstract final class NavajaColors {
 /// blanco, usar [brandStrong] o [deep], que terminan en
 /// [LavaderoColors.aquaDeep] (blanco ≥5:1 en todo el recorrido; texto
 /// secundario con [LavaderoColors.onBrandMuted]).
+/// Acentos de categoría (servicios) para quien no tiene contexto de tema.
+abstract final class AcentosServicio {
+  static const List<Color> paleta = [
+    LavaderoColors.ocean,
+    LavaderoColors.aqua,
+    LavaderoColors.success,
+    LavaderoColors.warning,
+    LavaderoColors.info,
+  ];
+}
+
 abstract final class LavaderoGradients {
   static const LinearGradient brand = LinearGradient(
     begin: Alignment.topLeft,

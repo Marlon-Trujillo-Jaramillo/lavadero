@@ -152,17 +152,17 @@ class _PromocionCard extends StatelessWidget {
     final estado = _estado(p);
     final vigente = estado == _Estado.activa || estado == _Estado.programada;
     final badge = switch (estado) {
-      _Estado.activa => const StatusBadge(
+      _Estado.activa => StatusBadge(
         label: 'Activa',
-        color: LavaderoColors.success,
+        color: IdentidadVisual.of(context).exito,
       ),
-      _Estado.programada => const StatusBadge(
+      _Estado.programada => StatusBadge(
         label: 'Programada',
-        color: LavaderoColors.info,
+        color: IdentidadVisual.of(context).info,
       ),
-      _Estado.agotada => const StatusBadge(
+      _Estado.agotada => StatusBadge(
         label: 'Agotada',
-        color: LavaderoColors.warning,
+        color: IdentidadVisual.of(context).alerta,
       ),
       _Estado.vencida => StatusBadge(label: 'Vencida', color: scheme.outline),
       _Estado.inactiva => StatusBadge(label: 'Inactiva', color: scheme.outline),

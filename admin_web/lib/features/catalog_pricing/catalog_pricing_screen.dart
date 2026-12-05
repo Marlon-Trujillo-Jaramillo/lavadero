@@ -181,7 +181,9 @@ class _ServicioCard extends StatelessWidget {
               const Spacer(),
               StatusBadge(
                 label: activo ? 'Activo' : 'Inactivo',
-                color: activo ? LavaderoColors.success : scheme.outline,
+                color: activo
+                    ? IdentidadVisual.of(context).exito
+                    : scheme.outline,
               ),
             ],
           ),

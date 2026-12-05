@@ -14,6 +14,7 @@ class SuccessCheck extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final identidad = IdentidadVisual.of(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
       duration: LavaderoMotion.slow * 2,
@@ -35,7 +36,7 @@ class SuccessCheck extends StatelessWidget {
                 height: size * (1 + 0.5 * t),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: LavaderoColors.aqua.withValues(alpha: 0.18 * halo),
+                  color: identidad.colorAcento.withValues(alpha: 0.18 * halo),
                 ),
               ),
               Transform.scale(
@@ -45,10 +46,15 @@ class SuccessCheck extends StatelessWidget {
                   height: size,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LavaderoGradients.brandStrong,
-                    boxShadow: LavaderoShadows.glow(LavaderoColors.ocean),
+                    gradient: identidad.marcaFuerte,
+                    boxShadow: LavaderoShadows.glow(identidad.colorMarca),
                   ),
-                  child: CustomPaint(painter: _CheckPainter(progress: draw)),
+                  child: CustomPaint(
+                    painter: _CheckPainter(
+                      progress: draw,
+                      color: identidad.sobreMarca,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -60,9 +66,10 @@ class SuccessCheck extends StatelessWidget {
 }
 
 class _CheckPainter extends CustomPainter {
-  const _CheckPainter({required this.progress});
+  const _CheckPainter({required this.progress, required this.color});
 
   final double progress;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -76,7 +83,7 @@ class _CheckPainter extends CustomPainter {
     canvas.drawPath(
       metric.extractPath(0, metric.length * progress),
       Paint()
-        ..color = LavaderoColors.white
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = w * 0.085
         ..strokeCap = StrokeCap.round
@@ -86,5 +93,5 @@ class _CheckPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CheckPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }

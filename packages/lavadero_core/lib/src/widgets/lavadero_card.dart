@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
+import '../theme/identidad_visual.dart';
 import 'pressable.dart';
 
 /// Superficie base de la UI: fondo de tarjeta, borde de 1px y sombra difusa.
@@ -43,7 +44,7 @@ class LavaderoCard extends StatelessWidget {
         boxShadow: !elevated
             ? null
             : gradient != null
-            ? LavaderoShadows.glow(LavaderoColors.ocean)
+            ? LavaderoShadows.glow(IdentidadVisual.of(context).colorMarca)
             : LavaderoShadows.soft(scheme.brightness),
       ),
       child: ClipRRect(

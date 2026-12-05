@@ -41,21 +41,21 @@ class ResumenVentasView extends ConsumerWidget {
         label: '${Terminos.capitalizar(t.servicios)} completados',
         value: '$completadas',
         caption: completadas == 1 ? 'reserva' : 'reservas',
-        color: LavaderoColors.aqua,
+        color: Theme.of(context).colorScheme.secondary,
       ),
       StatCard(
         icon: Icons.receipt_long_outlined,
         label: 'Ticket promedio',
         value: Formato.moneda(ticketPromedio, resumen.moneda),
         caption: 'por ${t.servicio}',
-        color: LavaderoColors.success,
+        color: IdentidadVisual.of(context).exito,
       ),
       StatCard(
         icon: Icons.star_outline_rounded,
         label: 'Servicio estrella',
         value: estrella,
         caption: 'el más pedido',
-        color: LavaderoColors.warning,
+        color: IdentidadVisual.of(context).alerta,
       ),
     ];
 
@@ -141,7 +141,9 @@ class _RankingServicios extends StatelessWidget {
                     height: LavaderoSizes.avatarSm,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      gradient: i == 0 ? LavaderoGradients.brandStrong : null,
+                      gradient: i == 0
+                          ? IdentidadVisual.of(context).marcaFuerte
+                          : null,
                       color: i == 0 ? null : scheme.surfaceContainer,
                       borderRadius: BorderRadius.circular(LavaderoRadii.sm),
                     ),
@@ -149,7 +151,7 @@ class _RankingServicios extends StatelessWidget {
                       '${i + 1}',
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: i == 0
-                            ? LavaderoColors.white
+                            ? IdentidadVisual.of(context).sobreMarca
                             : scheme.onSurfaceVariant,
                       ),
                     ),
@@ -212,7 +214,9 @@ class _BarraProporcional extends StatelessWidget {
                 widthFactor: value.clamp(0.02, 1),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: destacada ? LavaderoGradients.brand : null,
+                    gradient: destacada
+                        ? IdentidadVisual.of(context).marca
+                        : null,
                     color: destacada
                         ? null
                         : scheme.primary.withValues(alpha: 0.45),

@@ -16,8 +16,8 @@ class UtilidadView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final utilidadColor = finanzas.utilidad >= 0
-        ? LavaderoColors.success
-        : LavaderoColors.error;
+        ? IdentidadVisual.of(context).exito
+        : Theme.of(context).colorScheme.error;
     final moneda = finanzas.moneda;
 
     return Column(
