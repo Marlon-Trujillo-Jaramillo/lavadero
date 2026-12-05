@@ -101,6 +101,24 @@ class FacturacionPersistenciaIntegrationTest {
   }
 
   @Test
+  void laFacturaSoloApuntaASucursalesYReservasDeSuMismoLavadero() {
+    // Cada FK de factura hacia sucursal o reserva incluye tenant_id (V31).
+    List<String> fks =
+        jdbc.queryForList(
+            "select c.conname || ':' || string_agg(a.attname, ',' order by a.attname)"
+                + " from pg_constraint c"
+                + " join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)"
+                + " where c.conrelid = 'factura'::regclass and c.contype = 'f'"
+                + " and c.confrelid in ('sucursal'::regclass, 'reserva'::regclass)"
+                + " group by c.conname",
+            String.class);
+    assertThat(fks)
+        .containsExactlyInAnyOrder(
+            "fk_factura_sucursal_mismo_tenant:sucursal_id,tenant_id",
+            "fk_factura_reserva_mismo_tenant:reserva_id,tenant_id");
+  }
+
+  @Test
   void lasDosTablasTienenRlsActivadaYForzada() {
     List<String> sinRls =
         jdbc.queryForList(
