@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
+import '../../../app/di/terminos_provider.dart';
 import '../../client/catalog/application/catalog_controller.dart';
 import '../../shared/widgets/profile_menu_button.dart';
 import 'application/agenda_controller.dart';
@@ -332,9 +333,7 @@ class _TimelineItem extends StatelessWidget {
           const SizedBox(width: LavaderoSpacing.sm),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(
-                bottom: LavaderoSpacing.smd,
-              ),
+              padding: const EdgeInsets.only(bottom: LavaderoSpacing.smd),
               child: AnimatedOpacity(
                 duration: LavaderoMotion.normal,
                 opacity: cerrada ? 0.72 : 1,
@@ -363,7 +362,7 @@ class _TimelineItem extends StatelessWidget {
   }
 }
 
-class _TarjetaReserva extends StatelessWidget {
+class _TarjetaReserva extends ConsumerWidget {
   const _TarjetaReserva({
     required this.reserva,
     required this.servicio,
@@ -383,9 +382,10 @@ class _TarjetaReserva extends StatelessWidget {
   final VoidCallback onCompletar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final t = ref.watch(terminosProvider);
     return LavaderoCard(
       elevated: !cerrada,
       color: esSiguiente
@@ -417,12 +417,12 @@ class _TarjetaReserva extends StatelessWidget {
               ReservaEstadoBadge(estado: reserva.estado),
             ],
           ),
-          if (reserva.vehiculoPlaca != null) ...[
+          if (t.usaVehiculos && reserva.vehiculoPlaca != null) ...[
             const SizedBox(height: LavaderoSpacing.sm),
             Align(
               alignment: Alignment.centerLeft,
               child: MetaPill(
-                icon: Icons.directions_car_rounded,
+                icon: t.iconoCliente,
                 label: reserva.vehiculoPlaca!,
               ),
             ),
@@ -455,7 +455,7 @@ class _TarjetaReserva extends StatelessWidget {
 }
 
 /// El lavado que se está haciendo ahora: tarjeta héroe con degradado.
-class _TarjetaEnCurso extends StatelessWidget {
+class _TarjetaEnCurso extends ConsumerWidget {
   const _TarjetaEnCurso({
     required this.reserva,
     required this.servicio,
@@ -469,17 +469,18 @@ class _TarjetaEnCurso extends StatelessWidget {
   final VoidCallback onCompletar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(terminosProvider);
     return LavaderoCard(
       gradient: LavaderoGradients.brandStrong,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
             child: GlassPill(
               label: 'Ahora · En progreso',
-              icon: Icons.local_car_wash_rounded,
+              icon: t.iconoServicio,
             ),
           ),
           const SizedBox(height: LavaderoSpacing.smd),
@@ -507,7 +508,7 @@ class _TarjetaEnCurso extends StatelessWidget {
   }
 }
 
-class _ServicioResumen extends StatelessWidget {
+class _ServicioResumen extends ConsumerWidget {
   const _ServicioResumen({
     required this.reserva,
     required this.servicio,
@@ -523,12 +524,13 @@ class _ServicioResumen extends StatelessWidget {
   final bool sobreDegradado;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final t = ref.watch(terminosProvider);
     return Row(
       children: [
         IconBadge(
-          icon: servicio?.icono ?? Icons.local_car_wash_rounded,
+          icon: servicio?.icono ?? t.iconoServicio,
           color: sobreDegradado
               ? LavaderoColors.white
               : servicio?.colorAcento ?? theme.colorScheme.primary,
@@ -602,9 +604,9 @@ class _BotonAccion extends StatelessWidget {
       style: style,
       icon: procesando
           ? InlineSpinner(
- size: LavaderoSizes.iconSm,
- color: sobreDegradado ? LavaderoColors.ocean : scheme.primary,
- )
+              size: LavaderoSizes.iconSm,
+              color: sobreDegradado ? LavaderoColors.ocean : scheme.primary,
+            )
           : Icon(icon, size: LavaderoSizes.iconMd),
       label: Text(label),
     );

@@ -209,7 +209,7 @@ class _Capacidad extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(LavaderoRadii.xs),
                 ),
                 child: Icon(
-                  Icons.directions_car_rounded,
+                  t.iconoCliente,
                   size: LavaderoSizes.iconSm,
                   color: scheme.primary,
                 ),
@@ -345,7 +345,7 @@ class _SucursalFormDialogState extends ConsumerState<_SucursalFormDialog> {
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
             labelText: 'Capacidad simultánea',
-            prefixIcon: const Icon(Icons.directions_car_outlined),
+            prefixIcon: Icon(t.iconoCliente),
             helperText: t.capacidadAyuda,
           ),
           validator: (value) {

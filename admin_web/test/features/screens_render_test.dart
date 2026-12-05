@@ -82,6 +82,8 @@ void main() {
     estado: estado,
     clienteNombre: 'Ana Pérez',
     clienteTelefono: telefono,
+    vehiculoId: 'v1',
+    vehiculoPlaca: 'ABC123',
   );
   const planes = [
     SubscriptionPlan(
@@ -312,7 +314,12 @@ void main() {
     );
   });
 
-  Future<void> pintar(WidgetTester tester, Widget screen, Size size) async {
+  Future<void> pintar(
+    WidgetTester tester,
+    Widget screen,
+    Size size, {
+    Terminos terminos = Terminos.lavadero,
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -321,6 +328,7 @@ void main() {
       ProviderScope(
         overrides: [
           negocioActualProvider.overrideWith((ref) async => null),
+          terminosProvider.overrideWithValue(terminos),
           schedulingRepositoryProvider.overrideWithValue(scheduling),
           catalogRepositoryProvider.overrideWithValue(catalog),
           empleadoRepositoryProvider.overrideWithValue(empleados),
@@ -477,6 +485,36 @@ void main() {
       expect(find.byTooltip('Avisar por WhatsApp'), findsOneWidget);
     },
   );
+
+  for (final size in [const Size(1920, 1080), const Size(390, 844)]) {
+    testWidgets('agenda de barbería oculta vehículos ($size)', (tester) async {
+      await pintar(
+        tester,
+        const AgendaScreen(),
+        size,
+        terminos: Terminos.barberia,
+      );
+
+      expect(find.text('ABC123', skipOffstage: false), findsNothing);
+      expect(find.byIcon(Icons.directions_car_rounded), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('sucursales de barbería usan iconos de cliente ($size)', (
+      tester,
+    ) async {
+      await pintar(
+        tester,
+        const BranchesScreen(),
+        size,
+        terminos: Terminos.barberia,
+      );
+
+      expect(find.byIcon(Icons.person_rounded), findsNWidgets(3));
+      expect(find.byIcon(Icons.directions_car_rounded), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('suscripción: "Pagar con Wompi" inicia el pago del plan', (
     tester,

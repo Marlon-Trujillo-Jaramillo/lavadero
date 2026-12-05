@@ -129,7 +129,7 @@ class _AdminSignupScreenState extends ConsumerState<AdminSignupScreen> {
                 onChanged: _onNombreChanged,
                 decoration: InputDecoration(
                   labelText: 'Nombre ${t.delNegocio}',
-                  prefixIcon: const Icon(Icons.local_car_wash_outlined),
+                  prefixIcon: Icon(t.iconoServicio),
                 ),
                 validator: (v) => _requerido(v, 'el nombre ${t.delNegocio}'),
               ),

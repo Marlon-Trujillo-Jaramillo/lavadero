@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 import 'package:mobile_app/app/di/providers.dart';
+import 'package:mobile_app/app/di/terminos_provider.dart';
 import 'package:mobile_app/features/client/booking/application/booking_controller.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -58,6 +59,7 @@ void main() {
         schedulingRepositoryProvider.overrideWithValue(scheduling),
         vehiculoRepositoryProvider.overrideWithValue(vehiculos),
         promocionRepositoryProvider.overrideWithValue(promociones),
+        negocioActualProvider.overrideWith((ref) async => null),
       ],
     );
     addTearDown(container.dispose);

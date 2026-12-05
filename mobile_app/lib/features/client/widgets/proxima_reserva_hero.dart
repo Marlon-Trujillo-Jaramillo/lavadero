@@ -84,7 +84,7 @@ class ProximaReservaHero extends ConsumerWidget {
                 GlassPill(
                   label: _enCurso ? 'Lavando ahora' : 'Próxima reserva',
                   icon: _enCurso
-                      ? Icons.local_car_wash_rounded
+                      ? t.iconoServicio
                       : Icons.event_available_rounded,
                 ),
                 const Spacer(),

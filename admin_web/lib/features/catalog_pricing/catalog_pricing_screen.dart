@@ -105,7 +105,7 @@ class _CatalogPricingScreenState extends ConsumerState<CatalogPricingScreen> {
         CatalogPricingState(errorMessage: _?, items: []) =>
           const SizedBox.shrink(),
         CatalogPricingState(items: []) => EmptyState(
-          icon: Icons.local_car_wash_outlined,
+          icon: t.iconoServicio,
           title: 'Arma tu menú de servicios',
           message:
               'Agrega lo que ofreces —${t.ejemplosServicios}— con su '
@@ -366,7 +366,7 @@ class _ServicioFormDialogState extends ConsumerState<_ServicioFormDialog> {
       subtitle: _esEdicion
           ? 'El nuevo precio aplica a las reservas que se hagan desde ahora.'
           : 'Aparecerá en el catálogo que ven tus clientes al reservar.',
-      icon: Icons.local_car_wash_rounded,
+      icon: t.iconoServicio,
       formKey: _formKey,
       isLoading: _isLoading,
       onSubmit: _guardar,
@@ -382,7 +382,7 @@ class _ServicioFormDialogState extends ConsumerState<_ServicioFormDialog> {
           decoration: InputDecoration(
             labelText: 'Nombre',
             hintText: 'ej. ${t.ejemploServicio}',
-            prefixIcon: const Icon(Icons.local_car_wash_outlined),
+            prefixIcon: Icon(t.iconoServicio),
           ),
           validator: (value) => (value == null || value.trim().isEmpty)
               ? 'El nombre es obligatorio'

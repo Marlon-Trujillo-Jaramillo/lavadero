@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
@@ -28,6 +29,18 @@ void main() {
       expect(barberia.elNegocio, 'la barbería');
       expect(barberia.delNegocio, 'de la barbería');
       expect(barberia.servicio, 'corte');
+    });
+
+    test('expone vehículos e iconos según la vertical', () {
+      final lavadero = Terminos.de(Vertical.lavadero);
+      final barberia = Terminos.de(Vertical.barberia);
+
+      expect(lavadero.usaVehiculos, isTrue);
+      expect(lavadero.iconoServicio, Icons.local_car_wash_rounded);
+      expect(lavadero.iconoCliente, Icons.directions_car_rounded);
+      expect(barberia.usaVehiculos, isFalse);
+      expect(barberia.iconoServicio, Icons.content_cut_rounded);
+      expect(barberia.iconoCliente, Icons.person_rounded);
     });
 
     test('ninguna palabra de barbería menciona el lavadero', () {

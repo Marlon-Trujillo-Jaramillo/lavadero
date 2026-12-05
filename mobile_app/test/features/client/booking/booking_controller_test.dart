@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 import 'package:mobile_app/app/di/providers.dart';
+import 'package:mobile_app/app/di/terminos_provider.dart';
 import 'package:mobile_app/features/client/booking/application/booking_controller.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -25,21 +26,33 @@ void main() {
     moneda: 'COP',
     activo: true,
   );
-  const sucursal = Sucursal(id: 'suc1', nombre: 'Principal', capacidadSimultanea: 1);
+  const sucursal = Sucursal(
+    id: 'suc1',
+    nombre: 'Principal',
+    capacidadSimultanea: 1,
+  );
 
   setUp(() async {
     catalogRepository = MockCatalogRepository();
     schedulingRepository = MockSchedulingRepository();
-    when(() => catalogRepository.listarActivos()).thenAnswer((_) async => [servicio]);
-    when(() => schedulingRepository.listarSucursales()).thenAnswer((_) async => [sucursal]);
+    when(
+      () => catalogRepository.listarActivos(),
+    ).thenAnswer((_) async => [servicio]);
+    when(
+      () => schedulingRepository.listarSucursales(),
+    ).thenAnswer((_) async => [sucursal]);
 
     vehiculoRepository = MockVehiculoRepository();
     when(() => vehiculoRepository.misVehiculos()).thenAnswer((_) async => []);
+  });
+
+  Future<void> iniciar({Terminos terminos = Terminos.lavadero}) async {
     container = ProviderContainer(
       overrides: [
         catalogRepositoryProvider.overrideWithValue(catalogRepository),
         schedulingRepositoryProvider.overrideWithValue(schedulingRepository),
         vehiculoRepositoryProvider.overrideWithValue(vehiculoRepository),
+        terminosProvider.overrideWithValue(terminos),
       ],
     );
     addTearDown(container.dispose);
@@ -49,9 +62,10 @@ void main() {
     // paralelo con `reservar()` y su `clearError` pisa el estado de error.
     container.read(bookingControllerProvider);
     await Future<void>.delayed(Duration.zero);
-  });
+  }
 
   test('carga servicios activos y sucursales al construirse', () async {
+    await iniciar();
     final state = container.read(bookingControllerProvider);
     expect(state.servicios, [servicio]);
     expect(state.sucursales, [sucursal]);
@@ -59,6 +73,7 @@ void main() {
   });
 
   test('reservar() guarda la reserva creada en el estado', () async {
+    await iniciar();
     final inicio = DateTime.utc(2026, 8, 1, 10);
     final reserva = Reserva(
       id: 'r1',
@@ -80,7 +95,9 @@ void main() {
       ),
     ).thenAnswer((_) async => reserva);
 
-    await container.read(bookingControllerProvider.notifier).reservar(
+    await container
+        .read(bookingControllerProvider.notifier)
+        .reservar(
           sucursalId: 'suc1',
           servicioId: 's1',
           fechaHoraInicio: inicio,
@@ -92,6 +109,7 @@ void main() {
   });
 
   test('reservar() surfaces ApiException.message on failure', () async {
+    await iniciar();
     when(
       () => schedulingRepository.crear(
         sucursalId: any(named: 'sucursalId'),
@@ -100,7 +118,9 @@ void main() {
       ),
     ).thenThrow(const ApiException(message: 'No hay cupo disponible'));
 
-    await container.read(bookingControllerProvider.notifier).reservar(
+    await container
+        .read(bookingControllerProvider.notifier)
+        .reservar(
           sucursalId: 'suc1',
           servicioId: 's1',
           fechaHoraInicio: DateTime.utc(2026, 8, 1, 10),
@@ -112,6 +132,7 @@ void main() {
   });
 
   test('reservar() envía el vehículo elegido', () async {
+    await iniciar();
     final inicio = DateTime.utc(2026, 8, 1, 10);
     when(
       () => schedulingRepository.crear(
@@ -137,7 +158,9 @@ void main() {
       ),
     );
 
-    await container.read(bookingControllerProvider.notifier).reservar(
+    await container
+        .read(bookingControllerProvider.notifier)
+        .reservar(
           sucursalId: 'suc1',
           servicioId: 's1',
           fechaHoraInicio: inicio,
@@ -157,5 +180,82 @@ void main() {
       'ABC123',
     );
   });
-}
 
+  test('barbería no carga vehículos al preparar la reserva', () async {
+    await iniciar(terminos: Terminos.barberia);
+
+    expect(container.read(bookingControllerProvider).vehiculos, isEmpty);
+    verifyNever(() => vehiculoRepository.misVehiculos());
+  });
+
+  test(
+    'si la vertical del negocio llega tarde y usa vehículos, los carga',
+    () async {
+      // La app arranca con la vertical de compilación (barbería) y luego
+      // `/negocio` dice que es un lavadero.
+      final vertical = StateProvider<Terminos>((ref) => Terminos.barberia);
+      container = ProviderContainer(
+        overrides: [
+          catalogRepositoryProvider.overrideWithValue(catalogRepository),
+          schedulingRepositoryProvider.overrideWithValue(schedulingRepository),
+          vehiculoRepositoryProvider.overrideWithValue(vehiculoRepository),
+          terminosProvider.overrideWith((ref) => ref.watch(vertical)),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(bookingControllerProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+      verifyNever(() => vehiculoRepository.misVehiculos());
+
+      container.read(vertical.notifier).state = Terminos.lavadero;
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      verify(() => vehiculoRepository.misVehiculos()).called(1);
+    },
+  );
+
+  test('barbería nunca envía un vehículo aunque llegue uno viejo', () async {
+    await iniciar(terminos: Terminos.barberia);
+    final inicio = DateTime.utc(2026, 8, 1, 10);
+    when(
+      () => schedulingRepository.crear(
+        sucursalId: 'suc1',
+        servicioId: 's1',
+        fechaHoraInicio: inicio,
+        vehiculoId: null,
+      ),
+    ).thenAnswer(
+      (_) async => Reserva(
+        id: 'r1',
+        sucursalId: 'suc1',
+        servicioId: 's1',
+        clienteId: 'c1',
+        fechaHoraInicio: inicio,
+        fechaHoraFin: inicio.add(const Duration(minutes: 20)),
+        duracionEstimadaMinutos: 20,
+        precio: 15000,
+        moneda: 'COP',
+        estado: ReservaEstado.pendiente,
+      ),
+    );
+
+    await container
+        .read(bookingControllerProvider.notifier)
+        .reservar(
+          sucursalId: 'suc1',
+          servicioId: 's1',
+          fechaHoraInicio: inicio,
+          vehiculoId: 'vehiculo-de-otra-vertical',
+        );
+
+    verify(
+      () => schedulingRepository.crear(
+        sucursalId: 'suc1',
+        servicioId: 's1',
+        fechaHoraInicio: inicio,
+        vehiculoId: null,
+      ),
+    ).called(1);
+  });
+}

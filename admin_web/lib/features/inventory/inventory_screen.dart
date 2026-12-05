@@ -461,7 +461,7 @@ String _textoUnidadCosto(UnidadMedida unidad) => switch (unidad) {
   UnidadMedida.unidad => 'unidad',
 };
 
-class _VistaCostos extends StatelessWidget {
+class _VistaCostos extends ConsumerWidget {
   const _VistaCostos({
     required this.costos,
     required this.insumos,
@@ -473,10 +473,11 @@ class _VistaCostos extends StatelessWidget {
   final bool puedeEditar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(terminosProvider);
     if (costos.isEmpty) {
-      return const EmptyState(
-        icon: Icons.local_car_wash_outlined,
+      return EmptyState(
+        icon: t.iconoServicio,
         title: 'Aún no tienes servicios',
         message: 'Crea tus servicios en el catálogo para calcular su costo.',
       );
@@ -1076,7 +1077,7 @@ class _MovimientoFila extends ConsumerWidget {
         Icons.south_west_rounded,
         LavaderoColors.success,
       ),
-      TipoMovimiento.consumo => (Icons.local_car_wash_outlined, scheme.primary),
+      TipoMovimiento.consumo => (t.iconoServicio, scheme.primary),
       TipoMovimiento.ajuste => (
         Icons.fact_check_outlined,
         LavaderoColors.warning,
