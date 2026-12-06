@@ -1,6 +1,6 @@
 # Spec 020 · Web del cliente en React (Next.js): landing, reserva y tarjeta de sellos
 
-5 de diciembre de 2026 · **propuesta**, no empezada. Va después de la 019 y antes o junto al paso 6 del plan de barberías (`Desktop/Proyectos/Nuevas aplicaciones - análisis de nichos.md`).
+5 de diciembre de 2026 · **Fase 1 hecha el 6 dic 2026** (falta publicarla); Fases 2 y 3 sin empezar. Va después de la 019 y antes o junto al paso 6 del plan de barberías (`Desktop/Proyectos/Nuevas aplicaciones - análisis de nichos.md`).
 
 ## Por qué (dos razones a la vez)
 1. **Producto:** el cliente de una barbería no quiere bajar una app para reservar ni para juntar sellos. Una web que se abre con un QR del mostrador sí la usa. La idea sale del reel de TapCard (5 dic): tarjeta de sellos en el celular sin app, sello doble si traes a un amigo y un aviso a las 4 semanas ("¿repasamos ese fade?").
@@ -38,9 +38,14 @@
 - Backend con las reglas de siempre: agregado `TarjetaDeSellos` sin framework, un caso de uso por operación, evento `ReservaCompletada` consumido de forma idempotente con el outbox existente y RLS en la tabla nueva.
 - **Listo cuando:** completar una reserva suma un sello en la web en menos de 5 s, el canje funciona y las pruebas cubren el sello doble y el aviso.
 
-## Preguntas abiertas (para decidir al empezar la Fase 1)
-- Despliegue: exportación estática a GitHub Pages, como las otras demos (solo sirve para la Fase 1), o Vercel con ISR.
-- ¿Next.js o Vite + React Router? Recomendación: Next.js, porque es lo que piden las ofertas.
+## Decisiones de la Fase 1 (6 dic 2026)
+- **Next.js (App Router) + TypeScript estricto con exportación estática** (`output: 'export'`): se publica en GitHub Pages como las otras demos. El build lee los datos del backend (SSG); con `NEGOCIO_FIXTURES=1` usa `web_cliente/fixtures/` (pruebas y CI).
+- **npm** en vez de pnpm (pnpm no viene con Node 26 y corepack ya no está incluido).
+- Endpoint: `GET /api/v1/publico/negocios/{slug}` en el módulo `scheduling` (ya depende de tenant-management y catalog). Resuelve el slug (solo negocios activos), fija el tenant de ese negocio mientras lee servicios activos y sucursales (la RLS de siempre filtra) y lo restaura al terminar. Devuelve nombre, vertical, horario de agenda, servicios (id, nombre, descripción, duración, precio) y sucursales (nombre y dirección). Slug con formato inválido → 404 sin consultar. Tope de 60 por minuto por IP para todo `/api/v1/publico/` y `Cache-Control: public, max-age=300`.
+- Sin botón de WhatsApp todavía: ni el tenant ni la sucursal guardan un teléfono público. Queda para cuando exista ese dato.
+
+## Preguntas abiertas
+- Fase 2: la reserva necesita llamadas desde el navegador (CORS hacia el backend) y quizá dejar la exportación estática por Vercel o un servidor Node.
 
 ## Cómo se verifica (todas las fases)
-`pnpm lint && pnpm typecheck && pnpm test && pnpm e2e` en verde en CI, más las pruebas de backend del módulo nuevo (Fase 3). La UI se revisa en el navegador a 1920 y 390 px.
+`npm run lint && npm run typecheck && npm test && npm run e2e` en verde en CI, más las pruebas de backend del módulo nuevo (Fase 3). La UI se revisa en el navegador a 1920 y 390 px.

@@ -52,6 +52,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
           "/api/v1/asistente/mensajes", ASISTENTE,
           "/api/v1/asistente/simulador", ASISTENTE);
 
+  /**
+   * Web pública por slug (spec 020): una sola cuenta por IP para todo el prefijo, así cambiar de
+   * slug no da un cupo nuevo. Holgado para una persona navegando y para el build estático.
+   */
+  static final String PREFIJO_PUBLICO = "/api/v1/publico/";
+
+  static final Limite PUBLICO = new Limite(60, Duration.ofMinutes(1));
+
   private static final Duration TTL_INACTIVIDAD = Duration.ofMinutes(10);
 
   private final Cache<String, Bucket> buckets =
@@ -63,7 +71,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
       throws ServletException, IOException {
 
     String path = request.getRequestURI();
-    Limite limite = LIMITES.get(path);
+    boolean publico = path.startsWith(PREFIJO_PUBLICO);
+    Limite limite = publico ? PUBLICO : LIMITES.get(path);
     if (limite == null) {
       filterChain.doFilter(request, response);
       return;
@@ -72,7 +81,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     // getRemoteAddr y no X-Forwarded-For: ese header lo controla el cliente, y rotarlo daba
     // un bucket nuevo por request. Detrás de un proxy, `server.forward-headers-strategy: native`
     // (application.yml) hace que Tomcat lo resuelva solo si viene de un proxy interno.
-    String clave = path + ":" + request.getRemoteAddr();
+    String clave = (publico ? PREFIJO_PUBLICO : path) + ":" + request.getRemoteAddr();
     Bucket bucket = buckets.get(clave, k -> nuevoBucket(limite));
 
     if (bucket.tryConsume(1)) {
