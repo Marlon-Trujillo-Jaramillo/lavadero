@@ -175,6 +175,8 @@ class MotorReglasTest {
         null,
         null,
         null,
+        null,
+        null,
         null);
   }
 }

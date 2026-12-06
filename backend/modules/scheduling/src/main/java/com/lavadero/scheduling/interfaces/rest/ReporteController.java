@@ -1,7 +1,10 @@
 package com.lavadero.scheduling.interfaces.rest;
 
+import com.lavadero.scheduling.application.command.ComisionesQuery;
 import com.lavadero.scheduling.application.command.ResumenVentasQuery;
+import com.lavadero.scheduling.application.usecase.ObtenerComisionesUseCase;
 import com.lavadero.scheduling.application.usecase.ObtenerResumenVentasUseCase;
+import com.lavadero.scheduling.interfaces.rest.dto.ComisionesResponse;
 import com.lavadero.scheduling.interfaces.rest.dto.ResumenVentasResponse;
 import com.lavadero.shared.security.AlcanceSucursal;
 import com.lavadero.shared.security.PrincipalAutenticado;
@@ -17,9 +20,33 @@ import org.springframework.web.bind.annotation.RestController;
 public class ReporteController {
 
   private final ObtenerResumenVentasUseCase obtenerResumenVentasUseCase;
+  private final ObtenerComisionesUseCase obtenerComisionesUseCase;
 
-  public ReporteController(ObtenerResumenVentasUseCase obtenerResumenVentasUseCase) {
+  public ReporteController(
+      ObtenerResumenVentasUseCase obtenerResumenVentasUseCase,
+      ObtenerComisionesUseCase obtenerComisionesUseCase) {
     this.obtenerResumenVentasUseCase = obtenerResumenVentasUseCase;
+    this.obtenerComisionesUseCase = obtenerComisionesUseCase;
+  }
+
+  /**
+   * Comisiones por empleado de las reservas COMPLETADA entre {@code desde} y {@code hasta} (ISO
+   * date, ambos inclusive), mismas reglas de rango y alcance que el resumen (spec 022).
+   */
+  @GetMapping("/api/v1/agenda/reportes/comisiones")
+  @PreAuthorize("hasAnyRole('ADMIN_SUCURSAL','ADMIN_TENANT')")
+  public ComisionesResponse comisiones(
+      @AuthenticationPrincipal PrincipalAutenticado principal,
+      @RequestParam LocalDate desde,
+      @RequestParam LocalDate hasta,
+      @RequestParam(required = false) UUID sucursalId) {
+    return ComisionesResponse.from(
+        obtenerComisionesUseCase.execute(
+            new ComisionesQuery(
+                FechasConsulta.inicioDelDia(desde, "desde"),
+                FechasConsulta.finDelDia(hasta, "hasta"),
+                sucursalId,
+                AlcanceSucursal.de(principal))));
   }
 
   /**

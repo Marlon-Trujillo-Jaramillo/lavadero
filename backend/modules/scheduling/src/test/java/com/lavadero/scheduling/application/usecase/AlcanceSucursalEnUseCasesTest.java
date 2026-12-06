@@ -54,7 +54,11 @@ class AlcanceSucursalEnUseCasesTest {
 
   @Test
   void adminSucursalNoVeLaAgendaDeOtraSucursal() {
-    var useCase = new ListarAgendaDelDiaUseCase(reservas, contactos);
+    var useCase =
+        new ListarAgendaDelDiaUseCase(
+            reservas,
+            contactos,
+            mock(com.lavadero.scheduling.domain.repository.EmpleadoAgendaRepository.class));
 
     assertThatThrownBy(
             () ->
@@ -86,7 +90,10 @@ class AlcanceSucursalEnUseCasesTest {
                 new CompletarReservaUseCase(
                         reservas,
                         mock(org.springframework.context.ApplicationEventPublisher.class),
-                        java.time.Clock.systemUTC())
+                        java.time.Clock.systemUTC(),
+                        mock(
+                            com.lavadero.scheduling.domain.repository.EmpleadoAgendaRepository
+                                .class))
                     .execute(new ReservaStaffCommand(ajena.getId(), adminSucursal)))
         .isInstanceOf(ForbiddenException.class);
     verify(reservas, never()).save(any());
@@ -116,12 +123,20 @@ class AlcanceSucursalEnUseCasesTest {
         .isInstanceOf(ForbiddenException.class);
     assertThatThrownBy(
             () ->
-                new ListarAgendaDelDiaUseCase(reservas, contactos)
+                new ListarAgendaDelDiaUseCase(
+                        reservas,
+                        contactos,
+                        mock(
+                            com.lavadero.scheduling.domain.repository.EmpleadoAgendaRepository
+                                .class))
                     .execute(
                         new AgendaDiaQuery(OTRA_SUCURSAL, AHORA, AHORA.plusSeconds(1), empleado)))
         .isInstanceOf(ForbiddenException.class);
     assertThat(
-            new ListarAgendaDelDiaUseCase(reservas, contactos)
+            new ListarAgendaDelDiaUseCase(
+                    reservas,
+                    contactos,
+                    mock(com.lavadero.scheduling.domain.repository.EmpleadoAgendaRepository.class))
                 .execute(
                     new AgendaDiaQuery(SUCURSAL_PROPIA, AHORA, AHORA.plusSeconds(1), empleado)))
         .isEmpty();

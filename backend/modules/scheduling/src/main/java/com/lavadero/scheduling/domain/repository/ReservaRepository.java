@@ -1,5 +1,6 @@
 package com.lavadero.scheduling.domain.repository;
 
+import com.lavadero.scheduling.domain.model.ComisionAgregada;
 import com.lavadero.scheduling.domain.model.Reserva;
 import com.lavadero.scheduling.domain.model.ResumenVentas;
 import java.time.Instant;
@@ -42,6 +43,13 @@ public interface ReservaRepository {
    * dashboard/reportes. {@code sucursalId} opcional ({@code null} = todo el tenant).
    */
   ResumenVentas obtenerResumenVentas(Instant desde, Instant hasta, UUID sucursalId);
+
+  /**
+   * Totales por empleado de las reservas COMPLETADA en [desde, hasta), con la comisión de cada
+   * reserva redondeada al peso. Incluye una fila con {@code empleadoId} nulo para las que no tienen
+   * empleado. {@code sucursalId} opcional.
+   */
+  List<ComisionAgregada> obtenerComisiones(Instant desde, Instant hasta, UUID sucursalId);
 
   Reserva save(Reserva reserva);
 }

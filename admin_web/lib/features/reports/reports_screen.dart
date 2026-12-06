@@ -4,6 +4,7 @@ import 'package:lavadero_core/lavadero_core.dart';
 
 import '../shared/widgets/admin_page.dart';
 import '../shared/widgets/resumen_ventas_view.dart';
+import 'widgets/comisiones_view.dart';
 import 'widgets/utilidad_view.dart';
 import 'application/reports_controller.dart';
 
@@ -122,7 +123,12 @@ class ReportsScreen extends ConsumerWidget {
         ),
         ReportsState(isLoading: true, resumen: null) =>
           const _ReportesSkeleton(),
-        ReportsState(resumen: final resumen?, :final finanzas, :final gastos) =>
+        ReportsState(
+          resumen: final resumen?,
+          :final finanzas,
+          :final gastos,
+          :final comisiones,
+        ) =>
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -141,6 +147,10 @@ class ReportsScreen extends ConsumerWidget {
                     if (finanzas != null) ...[
                       const SizedBox(height: LavaderoSpacing.xl),
                       UtilidadView(finanzas: finanzas, gastos: gastos),
+                    ],
+                    if (comisiones != null) ...[
+                      const SizedBox(height: LavaderoSpacing.xl),
+                      ComisionesView(comisiones: comisiones),
                     ],
                   ],
                 ),

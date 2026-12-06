@@ -81,4 +81,16 @@ class EmployeesController extends Notifier<EmployeesState> {
         );
     await cargar();
   }
+
+  /// Cambia el porcentaje de comisión. Lanza la excepción hacia el diálogo, como [crear].
+  Future<void> cambiarComision(String empleadoId, double porcentaje) async {
+    final actualizado = await ref
+        .read(empleadoRepositoryProvider)
+        .cambiarComision(empleadoId, porcentaje);
+    state = state.copyWith(
+      empleados: [
+        for (final e in state.empleados) e.id == empleadoId ? actualizado : e,
+      ],
+    );
+  }
 }

@@ -179,8 +179,10 @@ public class EscritorDatosDemo {
   }
 
   private void insertarReservas(ContextoDemo ctx, DatosDemo datos) {
+    var asignaciones = AsignadorEmpleadosDemo.asignar(datos.reservas(), ctx.empleados());
     List<Object[]> reservas = new ArrayList<>();
     for (var r : datos.reservas()) {
+      var asignacion = asignaciones.get(r.id());
       reservas.add(
           new Object[] {
             r.id(),
@@ -197,14 +199,17 @@ public class EscritorDatosDemo {
             r.vehiculoId(),
             r.placa(),
             r.promocionId(),
-            r.precioLista()
+            r.precioLista(),
+            asignacion == null ? null : asignacion.empleadoId(),
+            asignacion == null ? null : asignacion.comisionPorcentaje()
           });
     }
     lote(
         "insert into reserva (id, tenant_id, sucursal_id, servicio_id, cliente_id,"
             + " fecha_hora_inicio, fecha_hora_fin, duracion_estimada_minutos, precio, moneda,"
-            + " estado, vehiculo_id, vehiculo_placa, promocion_id, precio_lista)"
-            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            + " estado, vehiculo_id, vehiculo_placa, promocion_id, precio_lista, empleado_id,"
+            + " comision_porcentaje)"
+            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         reservas);
 
     List<Object[]> items = new ArrayList<>();

@@ -8,6 +8,7 @@ import com.lavadero.shared.application.UseCase;
 import com.lavadero.shared.application.exception.ValidationException;
 import com.lavadero.shared.security.TenantContext;
 import com.lavadero.tenant.application.usecase.ObtenerSucursalPorIdUseCase;
+import java.math.BigDecimal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,6 +61,7 @@ public class CrearEmpleadoUseCase implements UseCase<CrearEmpleadoCommand, Emple
         guardado.getEmail(),
         guardado.getNombre(),
         guardado.getSucursalId().orElse(null),
-        guardado.getEstado().name());
+        guardado.getEstado().name(),
+        BigDecimal.ZERO);
   }
 }

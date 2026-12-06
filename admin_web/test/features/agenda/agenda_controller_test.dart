@@ -32,6 +32,9 @@ void main() {
 
   setUp(() {
     scheduling = MockSchedulingRepository();
+    when(
+      () => scheduling.listarProfesionales(any()),
+    ).thenAnswer((_) async => const <Profesional>[]);
     catalog = MockCatalogRepository();
     when(() => catalog.listar()).thenAnswer((_) async => const []);
     container = ProviderContainer(

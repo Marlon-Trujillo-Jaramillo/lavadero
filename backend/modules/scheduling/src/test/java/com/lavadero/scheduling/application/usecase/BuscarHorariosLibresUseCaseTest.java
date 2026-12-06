@@ -39,7 +39,15 @@ class BuscarHorariosLibresUseCaseTest {
   // 1 dic 2026, 10:00 en Colombia.
   private final Clock reloj = Clock.fixed(Instant.parse("2026-12-01T15:00:00Z"), ZoneOffset.UTC);
   private final BuscarHorariosLibresUseCase useCase =
-      new BuscarHorariosLibresUseCase(reservas, servicios, sucursales, reloj, "08:00", "12:00", 30);
+      new BuscarHorariosLibresUseCase(
+          reservas,
+          servicios,
+          sucursales,
+          mock(com.lavadero.scheduling.domain.repository.EmpleadoAgendaRepository.class),
+          reloj,
+          "08:00",
+          "12:00",
+          30);
 
   @BeforeEach
   void setUp() {

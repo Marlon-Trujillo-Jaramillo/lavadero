@@ -24,7 +24,21 @@ public record DatosDemo(
 
   /** Tenant, sucursal y personal ya existentes sobre los que se genera. */
   public record ContextoDemo(
-      UUID tenantId, UUID sucursalId, int capacidad, UUID empleadoId, String moneda) {}
+      UUID tenantId,
+      UUID sucursalId,
+      int capacidad,
+      UUID empleadoId,
+      String moneda,
+      List<EmpleadoContexto> empleados) {
+
+    public ContextoDemo(
+        UUID tenantId, UUID sucursalId, int capacidad, UUID empleadoId, String moneda) {
+      this(tenantId, sucursalId, capacidad, empleadoId, moneda, List.of());
+    }
+  }
+
+  /** Empleado del demo con su porcentaje de comisión (spec 022). */
+  public record EmpleadoContexto(UUID id, BigDecimal comisionPorcentaje) {}
 
   public record ServicioDemo(
       UUID id, String nombre, String descripcion, int minutos, BigDecimal precio, boolean activo) {}

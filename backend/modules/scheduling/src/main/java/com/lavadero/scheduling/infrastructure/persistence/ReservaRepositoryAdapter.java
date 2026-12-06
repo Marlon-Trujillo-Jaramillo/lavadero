@@ -1,6 +1,8 @@
 package com.lavadero.scheduling.infrastructure.persistence;
 
+import com.lavadero.scheduling.domain.model.ComisionAgregada;
 import com.lavadero.scheduling.domain.model.Placa;
+import com.lavadero.scheduling.domain.model.PorcentajeComision;
 import com.lavadero.scheduling.domain.model.PromocionAplicada;
 import com.lavadero.scheduling.domain.model.Reserva;
 import com.lavadero.scheduling.domain.model.ReservaEstado;
@@ -112,6 +114,20 @@ class ReservaRepositoryAdapter implements ReservaRepository {
   }
 
   @Override
+  @Transactional(readOnly = true)
+  public List<ComisionAgregada> obtenerComisiones(Instant desde, Instant hasta, UUID sucursalId) {
+    return jpaRepository.obtenerComisiones(desde, hasta, sucursalId).stream()
+        .map(
+            f ->
+                new ComisionAgregada(
+                    f.getEmpleadoId(),
+                    f.getServicios().intValue(),
+                    Money.de(f.getVentas(), f.getMoneda()),
+                    Money.de(f.getComision(), f.getMoneda())))
+        .toList();
+  }
+
+  @Override
   @Transactional
   public Reserva save(Reserva reserva) {
     ReservaJpaEntity entity =
@@ -130,7 +146,9 @@ class ReservaRepositoryAdapter implements ReservaRepository {
             reserva.getVehiculo().map(VehiculoReservado::vehiculoId).orElse(null),
             reserva.getVehiculo().map(v -> v.placa().valor()).orElse(null),
             reserva.getPromocion().map(PromocionAplicada::promocionId).orElse(null),
-            reserva.getPromocion().map(p -> p.precioLista().monto()).orElse(null));
+            reserva.getPromocion().map(p -> p.precioLista().monto()).orElse(null),
+            reserva.getEmpleadoId().orElse(null),
+            reserva.getComision().map(PorcentajeComision::valor).orElse(null));
     jpaRepository.save(entity);
     return reserva;
   }
@@ -152,6 +170,10 @@ class ReservaRepositoryAdapter implements ReservaRepository {
         entity.getPromocionId() == null
             ? null
             : new PromocionAplicada(
-                entity.getPromocionId(), Money.de(entity.getPrecioLista(), entity.getMoneda())));
+                entity.getPromocionId(), Money.de(entity.getPrecioLista(), entity.getMoneda())),
+        entity.getEmpleadoId(),
+        entity.getComisionPorcentaje() == null
+            ? null
+            : PorcentajeComision.de(entity.getComisionPorcentaje()));
   }
 }

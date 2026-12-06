@@ -20,6 +20,8 @@ class Reserva {
     this.precioLista,
     this.clienteNombre,
     this.clienteTelefono,
+    this.empleadoId,
+    this.empleadoNombre,
   });
 
   factory Reserva.fromJson(Map<String, dynamic> json) => Reserva(
@@ -39,6 +41,8 @@ class Reserva {
     precioLista: (json['precioLista'] as num?)?.toDouble(),
     clienteNombre: json['clienteNombre'] as String?,
     clienteTelefono: json['clienteTelefono'] as String?,
+    empleadoId: json['empleadoId'] as String?,
+    empleadoNombre: json['empleadoNombre'] as String?,
   );
 
   final String id;
@@ -66,6 +70,30 @@ class Reserva {
   final String? clienteNombre;
   final String? clienteTelefono;
 
+  final String? empleadoId;
+  final String? empleadoNombre;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'sucursalId': sucursalId,
+    'servicioId': servicioId,
+    'clienteId': clienteId,
+    'fechaHoraInicio': fechaHoraInicio.toIso8601String(),
+    'fechaHoraFin': fechaHoraFin.toIso8601String(),
+    'duracionEstimadaMinutos': duracionEstimadaMinutos,
+    'precio': precio,
+    'moneda': moneda,
+    'estado': estado.wireValue,
+    'vehiculoId': vehiculoId,
+    'vehiculoPlaca': vehiculoPlaca,
+    'promocionId': promocionId,
+    'precioLista': precioLista,
+    'clienteNombre': clienteNombre,
+    'clienteTelefono': clienteTelefono,
+    'empleadoId': empleadoId,
+    'empleadoNombre': empleadoNombre,
+  };
+
   /// Lo que se ahorró el cliente, o 0 si no hubo promoción.
   double get descuento => precioLista == null ? 0 : precioLista! - precio;
 
@@ -88,7 +116,9 @@ class Reserva {
           other.promocionId == promocionId &&
           other.precioLista == precioLista &&
           other.clienteNombre == clienteNombre &&
-          other.clienteTelefono == clienteTelefono;
+          other.clienteTelefono == clienteTelefono &&
+          other.empleadoId == empleadoId &&
+          other.empleadoNombre == empleadoNombre;
 
   @override
   int get hashCode => Object.hash(
@@ -108,6 +138,8 @@ class Reserva {
     precioLista,
     clienteNombre,
     clienteTelefono,
+    empleadoId,
+    empleadoNombre,
   );
 
   @override

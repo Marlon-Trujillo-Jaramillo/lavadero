@@ -40,6 +40,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Fotos del inicio del cliente por vertical (spec 023). Origen y licencia en
+  # cada carpeta (ORIGEN.md).
+  assets:
+    - assets/verticales/barberia/
+    - assets/verticales/lavadero/
 
 # Ícono de la app: `dart run flutter_launcher_icons` regenera las plataformas
 # desde assets/icon/ (fuentes SVG en la misma carpeta, paleta "Agua fresca").

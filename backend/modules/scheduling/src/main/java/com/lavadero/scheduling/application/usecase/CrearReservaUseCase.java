@@ -9,6 +9,7 @@ import com.lavadero.scheduling.domain.model.Reserva;
 import com.lavadero.scheduling.domain.model.Vehiculo;
 import com.lavadero.scheduling.domain.model.VehiculoReservado;
 import com.lavadero.scheduling.domain.model.promocion.PrecioCotizado;
+import com.lavadero.scheduling.domain.repository.EmpleadoAgendaRepository;
 import com.lavadero.scheduling.domain.repository.PromocionRepository;
 import com.lavadero.scheduling.domain.repository.ReservaRepository;
 import com.lavadero.scheduling.domain.repository.VehiculoRepository;
@@ -28,10 +29,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Crea una reserva del tenant actual, validando disponibilidad (capacidad de la sucursal en ese
- * horario, ver {@link DisponibilidadService}) y congelando precio/duración del servicio al momento
- * de reservar. Resuelve servicio/sucursal a través de la capa `application` de los módulos
- * `catalog`/`tenant-management` (no de sus repositorios de dominio directamente) — mismo patrón que
- * usa `identity-access` para llamar a `tenant-management` (ver `LoginUseCase`).
+ * horario, ver {@link DisponibilidadService}), la agenda del empleado elegido (si eligió uno, spec
+ * 022) y congelando precio/duración del servicio al momento de reservar. Resuelve servicio/sucursal
+ * a través de la capa `application` de los módulos `catalog`/`tenant-management` (no de sus
+ * repositorios de dominio directamente) — mismo patrón que usa `identity-access` para llamar a
+ * `tenant-management` (ver `LoginUseCase`).
  */
 @Service
 public class CrearReservaUseCase implements UseCase<CrearReservaCommand, ReservaDto> {
@@ -42,6 +44,7 @@ public class CrearReservaUseCase implements UseCase<CrearReservaCommand, Reserva
   private final VehiculoRepository vehiculoRepository;
   private final PromocionRepository promocionRepository;
   private final ResolvedorPromociones resolvedorPromociones;
+  private final EmpleadoAgendaRepository empleadoAgendaRepository;
 
   public CrearReservaUseCase(
       ReservaRepository reservaRepository,
@@ -49,13 +52,15 @@ public class CrearReservaUseCase implements UseCase<CrearReservaCommand, Reserva
       ObtenerSucursalPorIdUseCase obtenerSucursalPorIdUseCase,
       VehiculoRepository vehiculoRepository,
       PromocionRepository promocionRepository,
-      ResolvedorPromociones resolvedorPromociones) {
+      ResolvedorPromociones resolvedorPromociones,
+      EmpleadoAgendaRepository empleadoAgendaRepository) {
     this.reservaRepository = reservaRepository;
     this.obtenerServicioPorIdUseCase = obtenerServicioPorIdUseCase;
     this.obtenerSucursalPorIdUseCase = obtenerSucursalPorIdUseCase;
     this.vehiculoRepository = vehiculoRepository;
     this.promocionRepository = promocionRepository;
     this.resolvedorPromociones = resolvedorPromociones;
+    this.empleadoAgendaRepository = empleadoAgendaRepository;
   }
 
   @Override
@@ -80,6 +85,11 @@ public class CrearReservaUseCase implements UseCase<CrearReservaCommand, Reserva
     if (!hayCupo) {
       throw new ValidationException("No hay cupo disponible en esa sucursal para ese horario");
     }
+    if (input.empleadoId() != null) {
+      EmpleadosDeReserva.exigirDeSucursal(
+          empleadoAgendaRepository, input.empleadoId(), input.sucursalId());
+      EmpleadosDeReserva.exigirLibre(input.empleadoId(), activasEnRango, inicio, fin, null);
+    }
 
     Money precioLista = Money.de(servicio.precio(), servicio.moneda());
     PrecioCotizado precio = resolvedorPromociones.cotizar(precioLista, inicio, input.codigoCupon());
@@ -97,7 +107,11 @@ public class CrearReservaUseCase implements UseCase<CrearReservaCommand, Reserva
             vehiculo,
             promocion);
 
-    return ReservaMapper.toDto(reservaRepository.save(reserva));
+    if (input.empleadoId() != null) {
+      reserva.asignarEmpleado(input.empleadoId());
+    }
+    return EmpleadosDeReserva.conNombre(
+        ReservaMapper.toDto(reservaRepository.save(reserva)), empleadoAgendaRepository);
   }
 
   /**

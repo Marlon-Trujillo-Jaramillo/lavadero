@@ -216,6 +216,9 @@ void main() {
       () => scheduling.listarSucursales(),
     ).thenAnswer((_) async => const [sucursal]);
     when(
+      () => scheduling.listarProfesionales(any()),
+    ).thenAnswer((_) async => const <Profesional>[]);
+    when(
       () => scheduling.agendaDelDia(
         sucursalId: any(named: 'sucursalId'),
         fecha: any(named: 'fecha'),
@@ -266,6 +269,20 @@ void main() {
         hasta: any(named: 'hasta'),
       ),
     ).thenAnswer((_) async => const <Gasto>[]);
+    when(
+      () => scheduling.comisiones(
+        desde: any(named: 'desde'),
+        hasta: any(named: 'hasta'),
+      ),
+    ).thenAnswer(
+      (_) async => const ResumenComisiones(
+        moneda: 'COP',
+        empleados: [],
+        serviciosSinAsignar: 0,
+        ventasSinAsignar: 0,
+        totalComisiones: 0,
+      ),
+    );
     when(
       () => catalog.listar(),
     ).thenAnswer((_) async => const [servicio, servicioInactivo]);

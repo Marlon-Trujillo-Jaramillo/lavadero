@@ -165,7 +165,8 @@ class PromocionUseCasesTest {
         sucursales,
         mock(VehiculoRepository.class),
         promociones,
-        new ResolvedorPromociones(promociones));
+        new ResolvedorPromociones(promociones),
+        mock(com.lavadero.scheduling.domain.repository.EmpleadoAgendaRepository.class));
   }
 
   private CrearReservaCommand comando(String cupon) {

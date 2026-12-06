@@ -31,6 +31,8 @@ public class Reserva extends AggregateRoot<UUID> {
   private ReservaEstado estado;
   private final VehiculoReservado vehiculo;
   private final PromocionAplicada promocion;
+  private UUID empleadoId;
+  private PorcentajeComision comision;
 
   public Reserva(
       UUID id,
@@ -117,6 +119,40 @@ public class Reserva extends AggregateRoot<UUID> {
     this.promocion = promocion;
   }
 
+  /**
+   * Rehidratación completa (persistencia). {@code empleadoId} y {@code comision} son opcionales; la
+   * comisión solo existe en una reserva COMPLETADA con empleado.
+   */
+  public Reserva(
+      UUID id,
+      UUID tenantId,
+      UUID sucursalId,
+      UUID servicioId,
+      UUID clienteId,
+      Instant fechaHoraInicio,
+      int duracionEstimadaMinutos,
+      Money precio,
+      ReservaEstado estado,
+      VehiculoReservado vehiculo,
+      PromocionAplicada promocion,
+      UUID empleadoId,
+      PorcentajeComision comision) {
+    this(
+        id,
+        tenantId,
+        sucursalId,
+        servicioId,
+        clienteId,
+        fechaHoraInicio,
+        duracionEstimadaMinutos,
+        precio,
+        estado,
+        vehiculo,
+        promocion);
+    this.empleadoId = empleadoId;
+    this.comision = comision;
+  }
+
   public static Reserva nueva(
       UUID tenantId,
       UUID sucursalId,
@@ -191,6 +227,28 @@ public class Reserva extends AggregateRoot<UUID> {
     return Optional.ofNullable(vehiculo);
   }
 
+  /**
+   * Asigna (o quita, con {@code null}) el empleado que atiende. Solo mientras la reserva está
+   * activa: una completada ya tiene su comisión congelada.
+   */
+  public void asignarEmpleado(UUID empleadoId) {
+    if (!estaActiva()) {
+      throw new IllegalStateException(
+          "Solo se asigna empleado a una reserva activa (estado actual: %s)".formatted(estado));
+    }
+    this.empleadoId = empleadoId;
+  }
+
+  /**
+   * Inicia y, si nadie la tiene asignada, se la queda {@code empleadoQueInicia} (si no es nulo).
+   */
+  public void iniciar(UUID empleadoQueInicia) {
+    iniciar();
+    if (empleadoId == null) {
+      empleadoId = empleadoQueInicia;
+    }
+  }
+
   public void iniciar() {
     if (estado != ReservaEstado.PENDIENTE) {
       throw new IllegalStateException(
@@ -200,11 +258,42 @@ public class Reserva extends AggregateRoot<UUID> {
   }
 
   public void completar() {
+    completar(null);
+  }
+
+  /**
+   * Completa y congela el porcentaje vigente del empleado asignado ({@code null} = desconocido, se
+   * congela 0). Sin empleado no hay comisión.
+   */
+  public void completar(PorcentajeComision porcentajeDelEmpleado) {
     if (estado != ReservaEstado.EN_PROGRESO) {
       throw new IllegalStateException(
           "Solo una reserva EN_PROGRESO puede completarse (estado actual: %s)".formatted(estado));
     }
     estado = ReservaEstado.COMPLETADA;
+    if (empleadoId != null) {
+      comision = porcentajeDelEmpleado == null ? PorcentajeComision.CERO : porcentajeDelEmpleado;
+    }
+  }
+
+  public Optional<UUID> getEmpleadoId() {
+    return Optional.ofNullable(empleadoId);
+  }
+
+  public Optional<PorcentajeComision> getComision() {
+    return Optional.ofNullable(comision);
+  }
+
+  public Optional<Money> getComisionMonto() {
+    return getComision().map(c -> c.aplicarA(precio));
+  }
+
+  /** ¿Esta reserva ocupa a {@code empleado} en algún momento de [inicio, fin)? */
+  public boolean ocupaA(UUID empleado, Instant inicio, Instant fin) {
+    return empleado.equals(empleadoId)
+        && estaActiva()
+        && fechaHoraInicio.isBefore(fin)
+        && inicio.isBefore(getFechaHoraFin());
   }
 
   /**

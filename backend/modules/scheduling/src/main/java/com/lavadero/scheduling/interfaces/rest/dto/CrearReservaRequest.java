@@ -10,4 +10,5 @@ public record CrearReservaRequest(
     @NotNull UUID servicioId,
     @NotNull Instant fechaHoraInicio,
     UUID vehiculoId,
-    @Size(max = 40) String codigoCupon) {}
+    @Size(max = 40) String codigoCupon,
+    UUID empleadoId) {}

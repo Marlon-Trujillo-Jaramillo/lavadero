@@ -5,6 +5,7 @@ import com.lavadero.scheduling.application.dto.ReservaDto;
 import com.lavadero.scheduling.domain.model.ContactoAvisos;
 import com.lavadero.scheduling.domain.model.Reserva;
 import com.lavadero.scheduling.domain.repository.ContactoClienteRepository;
+import com.lavadero.scheduling.domain.repository.EmpleadoAgendaRepository;
 import com.lavadero.scheduling.domain.repository.ReservaRepository;
 import com.lavadero.shared.application.UseCase;
 import java.util.List;
@@ -22,11 +23,15 @@ public class ListarAgendaDelDiaUseCase implements UseCase<AgendaDiaQuery, List<R
 
   private final ReservaRepository reservaRepository;
   private final ContactoClienteRepository contactoClienteRepository;
+  private final EmpleadoAgendaRepository empleadoAgendaRepository;
 
   public ListarAgendaDelDiaUseCase(
-      ReservaRepository reservaRepository, ContactoClienteRepository contactoClienteRepository) {
+      ReservaRepository reservaRepository,
+      ContactoClienteRepository contactoClienteRepository,
+      EmpleadoAgendaRepository empleadoAgendaRepository) {
     this.reservaRepository = reservaRepository;
     this.contactoClienteRepository = contactoClienteRepository;
+    this.empleadoAgendaRepository = empleadoAgendaRepository;
   }
 
   @Override
@@ -37,7 +42,9 @@ public class ListarAgendaDelDiaUseCase implements UseCase<AgendaDiaQuery, List<R
         reservaRepository.findPorSucursalYRango(input.sucursalId(), input.desde(), input.hasta());
     List<UUID> clientes = reservas.stream().map(Reserva::getClienteId).distinct().toList();
     Map<UUID, ContactoAvisos> contactos = contactoClienteRepository.contactosParaAvisos(clientes);
-    return reservas.stream().map(reserva -> conContacto(reserva, contactos)).toList();
+    return EmpleadosDeReserva.conNombres(
+        reservas.stream().map(reserva -> conContacto(reserva, contactos)).toList(),
+        empleadoAgendaRepository);
   }
 
   private static ReservaDto conContacto(Reserva reserva, Map<UUID, ContactoAvisos> contactos) {

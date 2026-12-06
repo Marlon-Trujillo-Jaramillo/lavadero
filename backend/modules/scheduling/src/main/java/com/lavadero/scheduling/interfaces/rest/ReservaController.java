@@ -1,17 +1,20 @@
 package com.lavadero.scheduling.interfaces.rest;
 
 import com.lavadero.scheduling.application.command.AgendaDiaQuery;
+import com.lavadero.scheduling.application.command.AsignarEmpleadoCommand;
 import com.lavadero.scheduling.application.command.CancelarReservaCommand;
 import com.lavadero.scheduling.application.command.CrearReservaCommand;
 import com.lavadero.scheduling.application.command.MisReservasQuery;
 import com.lavadero.scheduling.application.command.ReservaStaffCommand;
 import com.lavadero.scheduling.application.dto.ReservaDto;
+import com.lavadero.scheduling.application.usecase.AsignarEmpleadoReservaUseCase;
 import com.lavadero.scheduling.application.usecase.CancelarReservaUseCase;
 import com.lavadero.scheduling.application.usecase.CompletarReservaUseCase;
 import com.lavadero.scheduling.application.usecase.CrearReservaUseCase;
 import com.lavadero.scheduling.application.usecase.IniciarReservaUseCase;
 import com.lavadero.scheduling.application.usecase.ListarAgendaDelDiaUseCase;
 import com.lavadero.scheduling.application.usecase.ListarMisReservasUseCase;
+import com.lavadero.scheduling.interfaces.rest.dto.AsignarEmpleadoRequest;
 import com.lavadero.scheduling.interfaces.rest.dto.CrearReservaRequest;
 import com.lavadero.scheduling.interfaces.rest.dto.ReservaResponse;
 import com.lavadero.shared.security.AlcanceSucursal;
@@ -50,6 +53,7 @@ public class ReservaController {
   private final CancelarReservaUseCase cancelarReservaUseCase;
   private final ListarAgendaDelDiaUseCase listarAgendaDelDiaUseCase;
   private final ListarMisReservasUseCase listarMisReservasUseCase;
+  private final AsignarEmpleadoReservaUseCase asignarEmpleadoReservaUseCase;
 
   public ReservaController(
       CrearReservaUseCase crearReservaUseCase,
@@ -57,13 +61,27 @@ public class ReservaController {
       CompletarReservaUseCase completarReservaUseCase,
       CancelarReservaUseCase cancelarReservaUseCase,
       ListarAgendaDelDiaUseCase listarAgendaDelDiaUseCase,
-      ListarMisReservasUseCase listarMisReservasUseCase) {
+      ListarMisReservasUseCase listarMisReservasUseCase,
+      AsignarEmpleadoReservaUseCase asignarEmpleadoReservaUseCase) {
     this.crearReservaUseCase = crearReservaUseCase;
     this.iniciarReservaUseCase = iniciarReservaUseCase;
     this.completarReservaUseCase = completarReservaUseCase;
     this.cancelarReservaUseCase = cancelarReservaUseCase;
     this.listarAgendaDelDiaUseCase = listarAgendaDelDiaUseCase;
     this.listarMisReservasUseCase = listarMisReservasUseCase;
+    this.asignarEmpleadoReservaUseCase = asignarEmpleadoReservaUseCase;
+  }
+
+  /** Reasigna o quita el empleado de una reserva activa (spec 022). Solo admins. */
+  @PatchMapping("/api/v1/agenda/reservas/{id}/empleado")
+  @PreAuthorize("hasAnyRole('ADMIN_SUCURSAL','ADMIN_TENANT')")
+  public ReservaResponse asignarEmpleado(
+      @PathVariable UUID id,
+      @AuthenticationPrincipal PrincipalAutenticado principal,
+      @RequestBody AsignarEmpleadoRequest request) {
+    return ReservaResponse.from(
+        asignarEmpleadoReservaUseCase.execute(
+            new AsignarEmpleadoCommand(id, request.empleadoId(), AlcanceSucursal.de(principal))));
   }
 
   @PostMapping("/api/v1/agenda/reservas")
@@ -79,7 +97,8 @@ public class ReservaController {
                 request.servicioId(),
                 request.fechaHoraInicio(),
                 request.vehiculoId(),
-                request.codigoCupon()));
+                request.codigoCupon(),
+                request.empleadoId()));
     return ResponseEntity.created(URI.create("/api/v1/agenda/reservas/" + creada.id()))
         .body(ReservaResponse.from(creada));
   }
@@ -131,7 +150,11 @@ public class ReservaController {
   public ReservaResponse iniciar(
       @PathVariable UUID id, @AuthenticationPrincipal PrincipalAutenticado principal) {
     return ReservaResponse.from(
-        iniciarReservaUseCase.execute(new ReservaStaffCommand(id, AlcanceSucursal.de(principal))));
+        iniciarReservaUseCase.execute(
+            new ReservaStaffCommand(
+                id,
+                AlcanceSucursal.de(principal),
+                principal.roles().contains("EMPLEADO") ? principal.usuarioId() : null)));
   }
 
   @PatchMapping("/api/v1/agenda/reservas/{id}/completar")

@@ -208,6 +208,15 @@ class _ReservaCard extends ConsumerWidget {
                           fontFeatures: LavaderoTypography.tabular,
                         ),
                       ),
+                      if (reserva.empleadoNombre != null)
+                        Text(
+                          'con ${reserva.empleadoNombre}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                     ],
                   ),
                 ),

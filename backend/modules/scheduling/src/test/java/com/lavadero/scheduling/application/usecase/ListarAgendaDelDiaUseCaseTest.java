@@ -32,7 +32,10 @@ class ListarAgendaDelDiaUseCaseTest {
   private final ReservaRepository reservas = mock(ReservaRepository.class);
   private final ContactoClienteRepository contactos = mock(ContactoClienteRepository.class);
   private final ListarAgendaDelDiaUseCase useCase =
-      new ListarAgendaDelDiaUseCase(reservas, contactos);
+      new ListarAgendaDelDiaUseCase(
+          reservas,
+          contactos,
+          mock(com.lavadero.scheduling.domain.repository.EmpleadoAgendaRepository.class));
   private final AlcanceSucursal alcance = AlcanceSucursal.de(adminTenant());
 
   @Test

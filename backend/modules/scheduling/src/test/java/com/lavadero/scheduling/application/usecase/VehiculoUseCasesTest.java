@@ -122,7 +122,8 @@ class VehiculoUseCasesTest {
         sucursales,
         vehiculos,
         promociones,
-        new ResolvedorPromociones(promociones));
+        new ResolvedorPromociones(promociones),
+        mock(com.lavadero.scheduling.domain.repository.EmpleadoAgendaRepository.class));
   }
 
   private CrearReservaCommand comando(UUID vehiculoId) {

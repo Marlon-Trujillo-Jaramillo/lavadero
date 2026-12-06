@@ -29,6 +29,8 @@ final class ReservaMapper {
         reserva.getPromocion().map(PromocionAplicada::promocionId).orElse(null),
         reserva.getPromocion().map(p -> p.precioLista().monto()).orElse(null),
         null,
+        null,
+        reserva.getEmpleadoId().orElse(null),
         null);
   }
 }

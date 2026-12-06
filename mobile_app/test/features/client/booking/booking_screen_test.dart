@@ -53,6 +53,17 @@ void main() {
       () => scheduling.listarSucursales(),
     ).thenAnswer((_) async => [sucursal]);
     when(() => scheduling.misReservas()).thenAnswer((_) async => []);
+    when(() => scheduling.listarProfesionales('suc1')).thenAnswer(
+      (_) async => const [Profesional(id: 'e1', nombre: 'Carlos Ruiz')],
+    );
+    when(
+      () => scheduling.horariosLibres(
+        sucursalId: any(named: 'sucursalId'),
+        servicioId: any(named: 'servicioId'),
+        fecha: any(named: 'fecha'),
+        empleadoId: any(named: 'empleadoId'),
+      ),
+    ).thenAnswer((_) async => [DateTime.utc(2099, 1, 1, 15)]);
     when(() => vehiculos.misVehiculos()).thenAnswer((_) async => [vehiculo]);
     when(() => auth.restoreSession()).thenAnswer((_) async => null);
   });
@@ -136,5 +147,34 @@ void main() {
     expect(find.text('Vehículo'), findsNothing);
     expect(find.text('ABC123'), findsNothing);
     expect(find.byIcon(Icons.content_cut_rounded), findsOneWidget);
+  });
+
+  testWidgets('elegir un profesional pide los horarios con su id', (
+    tester,
+  ) async {
+    final container = await pintar(tester);
+    container.read(servicioElegidoProvider.notifier).elegir(servicio);
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('Carlos Ruiz'),
+      find.byType(ListView).first,
+      const Offset(0, -200),
+    );
+    expect(find.text('Barbero'), findsOneWidget);
+    expect(find.text('Cualquiera'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, -150));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Carlos Ruiz'));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => scheduling.horariosLibres(
+        sucursalId: 'suc1',
+        servicioId: 's1',
+        fecha: any(named: 'fecha'),
+        empleadoId: 'e1',
+      ),
+    ).called(1);
   });
 }

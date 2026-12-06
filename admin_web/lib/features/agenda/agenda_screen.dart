@@ -120,6 +120,7 @@ class _Cuerpo extends StatelessWidget {
                     ?.nombre,
                 cambiandoEstado: state.cambiandoEstadoId == reserva.id,
                 accionesHabilitadas: !hayAccionEnCurso,
+                profesionales: state.profesionales,
                 controller: controller,
               ),
             ),
@@ -461,10 +462,12 @@ class _ReservaFila extends ConsumerWidget {
     required this.nombreSucursal,
     required this.cambiandoEstado,
     required this.accionesHabilitadas,
+    required this.profesionales,
     required this.controller,
   });
 
   final Reserva reserva;
+  final List<Profesional> profesionales;
   final String? nombreServicio;
   final String? nombreSucursal;
   final bool cambiandoEstado;
@@ -568,6 +571,10 @@ class _ReservaFila extends ConsumerWidget {
             ),
             if (t.usaVehiculos && reserva.vehiculoPlaca != null)
               MetaPill(icon: t.iconoCliente, label: reserva.vehiculoPlaca!),
+            MetaPill(
+              icon: Icons.person_outline_rounded,
+              label: reserva.empleadoNombre ?? 'Sin asignar',
+            ),
           ],
         ),
       ],
@@ -580,6 +587,7 @@ class _ReservaFila extends ConsumerWidget {
       children: [
         ReservaEstadoBadge(estado: reserva.estado),
         ..._acciones(context),
+        if (_puedeReasignar && !cambiandoEstado) _menuReasignar(),
         if (_enlaceWhatsapp(ref) case final enlace?)
           IconButton(
             tooltip: 'Avisar por WhatsApp',
@@ -628,6 +636,32 @@ class _ReservaFila extends ConsumerWidget {
       ),
     );
   }
+
+  bool get _puedeReasignar =>
+      profesionales.isNotEmpty &&
+      (reserva.estado == ReservaEstado.pendiente ||
+          reserva.estado == ReservaEstado.enProgreso);
+
+  /// Menú para reasignar: "Sin asignar" más los empleados de la sucursal.
+  Widget _menuReasignar() => PopupMenuButton<String?>(
+    tooltip: 'Reasignar',
+    enabled: accionesHabilitadas,
+    icon: const Icon(Icons.swap_horiz_rounded),
+    onSelected: (id) => controller.asignarEmpleado(reserva.id, id),
+    itemBuilder: (context) => [
+      CheckedPopupMenuItem<String?>(
+        value: null,
+        checked: reserva.empleadoId == null,
+        child: const Text('Sin asignar'),
+      ),
+      for (final p in profesionales)
+        CheckedPopupMenuItem<String?>(
+          value: p.id,
+          checked: reserva.empleadoId == p.id,
+          child: Text(p.nombre),
+        ),
+    ],
+  );
 
   List<Widget> _acciones(BuildContext context) {
     if (cambiandoEstado) {

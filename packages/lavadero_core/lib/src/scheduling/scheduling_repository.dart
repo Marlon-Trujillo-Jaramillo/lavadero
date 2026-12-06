@@ -4,6 +4,8 @@ import '../models/checklist_item.dart';
 import '../models/gasto.dart';
 import '../models/incidencia.dart';
 import '../models/incidencia_categoria.dart';
+import '../models/profesional.dart';
+import '../models/reporte_comisiones.dart';
 import '../models/reserva.dart';
 import '../models/resumen_ventas.dart';
 import '../models/sucursal.dart';
@@ -77,6 +79,7 @@ class SchedulingRepository {
     required DateTime fechaHoraInicio,
     String? vehiculoId,
     String? codigoCupon,
+    String? empleadoId,
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
@@ -88,9 +91,48 @@ class SchedulingRepository {
           if (vehiculoId != null) 'vehiculoId': vehiculoId,
           if (codigoCupon != null && codigoCupon.trim().isNotEmpty)
             'codigoCupon': codigoCupon.trim(),
+          if (empleadoId != null) 'empleadoId': empleadoId,
         },
       );
       return Reserva.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<List<Profesional>> listarProfesionales(String sucursalId) async {
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        '/agenda/profesionales',
+        queryParameters: {'sucursalId': sucursalId},
+      );
+      return (response.data ?? [])
+          .map((json) => Profesional.fromJson(json as Map<String, dynamic>))
+          .toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<List<DateTime>> horariosLibres({
+    required String sucursalId,
+    required String servicioId,
+    required DateTime fecha,
+    String? empleadoId,
+  }) async {
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        '/agenda/horarios-libres',
+        queryParameters: {
+          'sucursalId': sucursalId,
+          'servicioId': servicioId,
+          'fecha': fecha.toIso8601String().substring(0, 10),
+          if (empleadoId != null) 'empleadoId': empleadoId,
+        },
+      );
+      return (response.data ?? [])
+          .map((value) => DateTime.parse(value as String))
+          .toList();
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
@@ -157,6 +199,26 @@ class SchedulingRepository {
     }
   }
 
+  Future<ResumenComisiones> comisiones({
+    required DateTime desde,
+    required DateTime hasta,
+    String? sucursalId,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/agenda/reportes/comisiones',
+        queryParameters: {
+          'desde': desde.toIso8601String().substring(0, 10),
+          'hasta': hasta.toIso8601String().substring(0, 10),
+          if (sucursalId != null) 'sucursalId': sucursalId,
+        },
+      );
+      return ResumenComisiones.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
   /// Ingresos, gastos y utilidad del periodo (`/finanzas/resumen`).
   Future<ResumenFinanciero> resumenFinanciero({
     required DateTime desde,
@@ -217,6 +279,18 @@ class SchedulingRepository {
         },
       );
       return Gasto.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Reserva> asignarEmpleado(String reservaId, String? empleadoId) async {
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/agenda/reservas/$reservaId/empleado',
+        data: {'empleadoId': empleadoId},
+      );
+      return Reserva.fromJson(response.data!);
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }

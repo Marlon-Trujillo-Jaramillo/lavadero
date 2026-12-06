@@ -20,6 +20,7 @@ class Terminos {
     required this.esteNegocio,
     required this.servicio,
     required this.servicios,
+    required this.empleado,
     required this.empleados,
     required this.puesto,
     required this.puestos,
@@ -51,6 +52,7 @@ class Terminos {
     esteNegocio: 'este lavadero',
     servicio: 'lavado',
     servicios: 'lavados',
+    empleado: 'lavador',
     empleados: 'lavadores',
     puesto: 'puesto de lavado',
     puestos: 'puestos de lavado',
@@ -88,6 +90,7 @@ class Terminos {
     esteNegocio: 'esta barbería',
     servicio: 'corte',
     servicios: 'cortes',
+    empleado: 'barbero',
     empleados: 'barberos',
     puesto: 'silla',
     puestos: 'sillas',
@@ -144,7 +147,8 @@ class Terminos {
   final String servicio;
   final String servicios;
 
-  /// "lavadores" / "barberos".
+  /// "lavador" / "barbero" y sus plurales.
+  final String empleado;
   final String empleados;
 
   /// Lo que limita cuántas citas caben a la vez: "puestos de lavado" / "sillas".
@@ -185,6 +189,7 @@ class Terminos {
     esteNegocio,
     servicio,
     servicios,
+    empleado,
     empleados,
     puesto,
     puestos,
