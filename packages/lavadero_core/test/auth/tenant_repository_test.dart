@@ -23,21 +23,18 @@ void main() {
 
   test('search parses the tenant list from the backend', () async {
     when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-      (_) async => jsonResponseBody(
-        [
-          {
-            'id': '11111111-1111-1111-1111-111111111111',
-            'slug': 'lavadero-central',
-            'nombre': 'Lavadero Central',
-          },
-          {
-            'id': '22222222-2222-2222-2222-222222222222',
-            'slug': 'lavadero-norte',
-            'nombre': 'Lavadero Norte',
-          },
-        ],
-        200,
-      ),
+      (_) async => jsonResponseBody([
+        {
+          'id': '11111111-1111-1111-1111-111111111111',
+          'slug': 'lavadero-central',
+          'nombre': 'Lavadero Central',
+        },
+        {
+          'id': '22222222-2222-2222-2222-222222222222',
+          'slug': 'lavadero-norte',
+          'nombre': 'Lavadero Norte',
+        },
+      ], 200),
     );
 
     final results = await tenantRepository.search('lavadero');
@@ -45,9 +42,9 @@ void main() {
     expect(results, hasLength(2));
     expect(results.first.slug, 'lavadero-central');
 
-    final captured = verify(() => adapter.fetch(captureAny(), any(), any()))
-        .captured
-        .single as RequestOptions;
+    final captured =
+        verify(() => adapter.fetch(captureAny(), any(), any())).captured.single
+            as RequestOptions;
     expect(captured.path, '/tenants');
     expect(captured.queryParameters['query'], 'lavadero');
   });
@@ -67,11 +64,13 @@ void main() {
 
     await expectLater(
       tenantRepository.search('x'),
-      throwsA(isA<ApiException>().having(
-        (e) => e.isServerError,
-        'isServerError',
-        isTrue,
-      )),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.isServerError,
+          'isServerError',
+          isTrue,
+        ),
+      ),
     );
   });
 }

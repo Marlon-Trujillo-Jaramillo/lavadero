@@ -30,43 +30,49 @@ void main() {
     );
   });
 
-  test('adds X-Tenant-Slug and Authorization headers on protected calls',
-      () async {
-    FlutterSecureStoragePlatform.instance =
-        TestFlutterSecureStoragePlatform({});
-    final tokenStorage = TokenStorage(storage: const FlutterSecureStorage());
-    await tokenStorage.saveTokens(accessToken: 'abc', refreshToken: 'r');
+  test(
+    'adds X-Tenant-Slug and Authorization headers on protected calls',
+    () async {
+      FlutterSecureStoragePlatform.instance = TestFlutterSecureStoragePlatform(
+        {},
+      );
+      final tokenStorage = TokenStorage(storage: const FlutterSecureStorage());
+      await tokenStorage.saveTokens(accessToken: 'abc', refreshToken: 'r');
 
-    final adapter = MockHttpClientAdapter();
-    when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-      (_) async => jsonResponseBody({'ok': true}, 200),
-    );
+      final adapter = MockHttpClientAdapter();
+      when(
+        () => adapter.fetch(any(), any(), any()),
+      ).thenAnswer((_) async => jsonResponseBody({'ok': true}, 200));
 
-    final client = ApiClient(
-      baseUrl: 'https://api.dev.lavadero.app',
-      tokenStorage: tokenStorage,
-      tenantSlugProvider: () => 'lavadero-central',
-    )..dio.httpClientAdapter = adapter;
+      final client = ApiClient(
+        baseUrl: 'https://api.dev.lavadero.app',
+        tokenStorage: tokenStorage,
+        tenantSlugProvider: () => 'lavadero-central',
+      )..dio.httpClientAdapter = adapter;
 
-    await client.dio.get<Map<String, dynamic>>('/client/profile');
+      await client.dio.get<Map<String, dynamic>>('/client/profile');
 
-    final captured = verify(() => adapter.fetch(captureAny(), any(), any()))
-        .captured
-        .single as RequestOptions;
-    expect(captured.headers['X-Tenant-Slug'], 'lavadero-central');
-    expect(captured.headers['Authorization'], 'Bearer abc');
-  });
+      final captured =
+          verify(
+                () => adapter.fetch(captureAny(), any(), any()),
+              ).captured.single
+              as RequestOptions;
+      expect(captured.headers['X-Tenant-Slug'], 'lavadero-central');
+      expect(captured.headers['Authorization'], 'Bearer abc');
+    },
+  );
 
   test('does not add Authorization for public endpoints', () async {
-    FlutterSecureStoragePlatform.instance =
-        TestFlutterSecureStoragePlatform({});
+    FlutterSecureStoragePlatform.instance = TestFlutterSecureStoragePlatform(
+      {},
+    );
     final tokenStorage = TokenStorage(storage: const FlutterSecureStorage());
     await tokenStorage.saveTokens(accessToken: 'abc', refreshToken: 'r');
 
     final adapter = MockHttpClientAdapter();
-    when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-      (_) async => jsonResponseBody([], 200),
-    );
+    when(
+      () => adapter.fetch(any(), any(), any()),
+    ).thenAnswer((_) async => jsonResponseBody([], 200));
 
     final client = ApiClient(
       baseUrl: 'https://api.dev.lavadero.app',
@@ -78,9 +84,9 @@ void main() {
       queryParameters: {'query': 'a'},
     );
 
-    final captured = verify(() => adapter.fetch(captureAny(), any(), any()))
-        .captured
-        .single as RequestOptions;
+    final captured =
+        verify(() => adapter.fetch(captureAny(), any(), any())).captured.single
+            as RequestOptions;
     expect(captured.headers.containsKey('Authorization'), isFalse);
   });
 }
