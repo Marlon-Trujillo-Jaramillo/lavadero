@@ -1,5 +1,8 @@
 package com.lavadero.bootstrap.demo;
 
+import com.lavadero.bootstrap.demo.CatalogoDemo.Ingrediente;
+import com.lavadero.bootstrap.demo.CatalogoDemo.Insumo;
+import com.lavadero.bootstrap.demo.CatalogoDemo.Plantilla;
 import com.lavadero.bootstrap.demo.DatosDemo.ChecklistDemo;
 import com.lavadero.bootstrap.demo.DatosDemo.ClienteDemo;
 import com.lavadero.bootstrap.demo.DatosDemo.ContextoDemo;
@@ -61,130 +64,14 @@ public class GeneradorDatosDemo {
   }
 
   public DatosDemo generar(ContextoDemo ctx) {
-    Instant ahora = clock.instant().truncatedTo(ChronoUnit.MINUTES);
-    LocalDate hoy = ahora.atZone(ZONA).toLocalDate();
-    return new Corrida(ctx, ahora, hoy).ejecutar();
+    return generar(ctx, CatalogoDemo.LAVADERO);
   }
 
-  private record Insumo(
-      String nombre, String unidad, String costo, int minimo, int inicial, int lote) {}
-
-  private record Ingrediente(int insumo, int cantidad) {}
-
-  private record Plantilla(
-      String nombre, String descripcion, int minutos, int precio, List<Ingrediente> receta) {}
-
-  private static final List<Insumo> INSUMOS =
-      List.of(
-          new Insumo("Shampoo para autos", "ML", "12.0000", 3000, 15000, 20000),
-          new Insumo("Cera líquida", "ML", "45.0000", 1500, 3000, 5000),
-          new Insumo("Desengrasante", "ML", "9.0000", 3000, 6000, 10000),
-          new Insumo("Silicona para llantas", "ML", "30.0000", 1500, 6000, 4000),
-          new Insumo("Limpiador de tapicería", "ML", "26.0000", 2000, 4000, 5000),
-          new Insumo("Paños desechables", "UNIDAD", "350.0000", 100, 600, 600),
-          new Insumo("Aromatizante", "UNIDAD", "1800.0000", 30, 150, 100),
-          new Insumo("Abrillantador de plásticos", "ML", "35.0000", 1000, 3000, 3000));
-
-  private static final int SHAMPOO = 0;
-  private static final int CERA = 1;
-  private static final int DESENGRASANTE = 2;
-  private static final int SILICONA = 3;
-  private static final int TAPICERIA = 4;
-  private static final int PANOS = 5;
-  private static final int AROMA = 6;
-  private static final int PLASTICOS = 7;
-
-  // Indices en SERVICIOS; el ultimo esta descontinuado y no se usa en reservas.
-  private static final int BASICO = 0;
-  private static final int COMPLETO = 1;
-  private static final int PREMIUM = 2;
-  private static final int MOTO = 3;
-  private static final int CAMIONETA = 4;
-  private static final int TAPICERIA_SERVICIO = 5;
-  private static final int ENCERADO = 6;
-  private static final int MOTOR = 7;
-
-  private static final List<Plantilla> SERVICIOS =
-      List.of(
-          new Plantilla(
-              "Lavado básico",
-              "Lavado exterior a mano, llantas y secado.",
-              30,
-              25000,
-              List.of(
-                  new Ingrediente(SHAMPOO, 50),
-                  new Ingrediente(PANOS, 2),
-                  new Ingrediente(SILICONA, 15))),
-          new Plantilla(
-              "Lavado completo",
-              "Exterior e interior: aspirado, tablero y vidrios.",
-              60,
-              45000,
-              List.of(
-                  new Ingrediente(SHAMPOO, 60),
-                  new Ingrediente(PANOS, 3),
-                  new Ingrediente(SILICONA, 20),
-                  new Ingrediente(AROMA, 1),
-                  new Ingrediente(PLASTICOS, 20))),
-          new Plantilla(
-              "Lavado premium",
-              "Lavado completo con cera protectora y brillo de plásticos.",
-              90,
-              80000,
-              List.of(
-                  new Ingrediente(SHAMPOO, 60),
-                  new Ingrediente(CERA, 40),
-                  new Ingrediente(PANOS, 4),
-                  new Ingrediente(SILICONA, 20),
-                  new Ingrediente(AROMA, 1),
-                  new Ingrediente(PLASTICOS, 25))),
-          new Plantilla(
-              "Lavado de moto",
-              "Lavado completo de moto con desengrase de cadena.",
-              25,
-              15000,
-              List.of(
-                  new Ingrediente(SHAMPOO, 30),
-                  new Ingrediente(DESENGRASANTE, 40),
-                  new Ingrediente(PANOS, 1),
-                  new Ingrediente(SILICONA, 10))),
-          new Plantilla(
-              "Lavado de camioneta",
-              "Lavado completo para camionetas y SUV.",
-              60,
-              55000,
-              List.of(
-                  new Ingrediente(SHAMPOO, 80),
-                  new Ingrediente(PANOS, 3),
-                  new Ingrediente(SILICONA, 25),
-                  new Ingrediente(AROMA, 1))),
-          new Plantilla(
-              "Limpieza de tapicería",
-              "Lavado profundo de sillas y alfombras.",
-              90,
-              70000,
-              List.of(
-                  new Ingrediente(TAPICERIA, 120),
-                  new Ingrediente(PANOS, 4),
-                  new Ingrediente(AROMA, 1))),
-          new Plantilla(
-              "Encerado",
-              "Aplicación de cera líquida y brillado.",
-              45,
-              40000,
-              List.of(new Ingrediente(CERA, 50), new Ingrediente(PANOS, 3))),
-          new Plantilla(
-              "Lavado de motor",
-              "Desengrase y lavado del compartimiento del motor.",
-              40,
-              30000,
-              List.of(new Ingrediente(DESENGRASANTE, 150), new Ingrediente(PANOS, 2))),
-          new Plantilla(
-              "Desinfección con ozono",
-              "Servicio descontinuado.",
-              30,
-              35000,
-              List.of(new Ingrediente(AROMA, 1))));
+  public DatosDemo generar(ContextoDemo ctx, CatalogoDemo catalogo) {
+    Instant ahora = clock.instant().truncatedTo(ChronoUnit.MINUTES);
+    LocalDate hoy = ahora.atZone(ZONA).toLocalDate();
+    return new Corrida(ctx, catalogo, ahora, hoy).ejecutar();
+  }
 
   private static final List<String> NOMBRES =
       List.of(
@@ -299,12 +186,10 @@ public class GeneradorDatosDemo {
           "noviembre",
           "diciembre");
 
-  private static final List<String> TAREAS =
-      List.of("EXTERIOR_LAVADO", "INTERIOR_ASPIRADO", "LLANTAS", "SECADO", "AROMATIZANTE");
-
   private static final class Corrida {
 
     private final ContextoDemo ctx;
+    private final CatalogoDemo cat;
     private final Instant ahora;
     private final LocalDate hoy;
     private final Random rnd;
@@ -323,8 +208,9 @@ public class GeneradorDatosDemo {
     private PromocionDemo promocion;
     private int usosPromocion;
 
-    Corrida(ContextoDemo ctx, Instant ahora, LocalDate hoy) {
+    Corrida(ContextoDemo ctx, CatalogoDemo cat, Instant ahora, LocalDate hoy) {
       this.ctx = ctx;
+      this.cat = cat;
       this.ahora = ahora;
       this.hoy = hoy;
       this.rnd = new Random(hoy.toEpochDay() * 31 + 7);
@@ -408,9 +294,9 @@ public class GeneradorDatosDemo {
     // ---------- catalogo ----------
 
     private void crearServicios() {
-      for (int i = 0; i < SERVICIOS.size(); i++) {
-        Plantilla p = SERVICIOS.get(i);
-        boolean activo = i != SERVICIOS.size() - 1;
+      for (int i = 0; i < cat.servicios().size(); i++) {
+        Plantilla p = cat.servicios().get(i);
+        boolean activo = !cat.ultimoDescontinuado() || i != cat.servicios().size() - 1;
         servicios.add(
             new ServicioDemo(
                 id("servicio:" + i),
@@ -424,8 +310,8 @@ public class GeneradorDatosDemo {
 
     private List<RecetaDemo> recetas() {
       List<RecetaDemo> recetas = new ArrayList<>();
-      for (int i = 0; i < SERVICIOS.size(); i++) {
-        for (Ingrediente ing : SERVICIOS.get(i).receta()) {
+      for (int i = 0; i < cat.servicios().size(); i++) {
+        for (Ingrediente ing : cat.servicios().get(i).receta()) {
           recetas.add(
               new RecetaDemo(
                   servicios.get(i).id(), id("insumo:" + ing.insumo()), cantidad(ing.cantidad())));
@@ -474,9 +360,11 @@ public class GeneradorDatosDemo {
         ClienteDemo cliente =
             new ClienteDemo(id("cliente:" + clientes.size()), completo, correo, perfil);
         clientes.add(cliente);
-        int carros = rnd.nextInt(10) == 0 ? 2 : 1;
-        for (int v = 0; v < carros; v++) {
-          crearVehiculo(cliente);
+        if (cat.conVehiculos()) {
+          int carros = rnd.nextInt(10) == 0 ? 2 : 1;
+          for (int v = 0; v < carros; v++) {
+            crearVehiculo(cliente);
+          }
         }
       }
     }
@@ -566,27 +454,8 @@ public class GeneradorDatosDemo {
     }
 
     private int servicioPara(ClienteDemo cliente) {
-      String tipo = vehiculoDe.get(cliente.id()).tipo();
-      int s = rnd.nextInt(100);
-      if (tipo.equals("MOTO")) {
-        return MOTO;
-      }
-      if (tipo.equals("CAMIONETA")) {
-        return s < 50 ? CAMIONETA : s < 75 ? COMPLETO : s < 90 ? PREMIUM : TAPICERIA_SERVICIO;
-      }
-      if (s < 30) {
-        return BASICO;
-      }
-      if (s < 65) {
-        return COMPLETO;
-      }
-      if (s < 77) {
-        return PREMIUM;
-      }
-      if (s < 85) {
-        return ENCERADO;
-      }
-      return s < 90 ? MOTOR : TAPICERIA_SERVICIO;
+      VehiculoDemo v = vehiculoDe.get(cliente.id());
+      return cat.selector().elegir(v == null ? null : v.tipo(), rnd.nextInt(100));
     }
 
     private boolean libre(ClienteDemo cliente, LocalDate dia) {
@@ -597,6 +466,8 @@ public class GeneradorDatosDemo {
         ClienteDemo cliente, int servicio, Instant inicio, String estado, boolean conCupon) {
       ServicioDemo s = servicios.get(servicio);
       VehiculoDemo v = vehiculoDe.get(cliente.id());
+      UUID vehiculoId = v == null ? null : v.id();
+      String placa = v == null ? null : v.placa();
       BigDecimal precio = s.precio();
       BigDecimal lista = null;
       UUID promo = null;
@@ -611,8 +482,8 @@ public class GeneradorDatosDemo {
               id("reserva:" + secuencia++),
               s.id(),
               cliente.id(),
-              v.id(),
-              v.placa(),
+              vehiculoId,
+              placa,
               inicio,
               inicio.plus(Duration.ofMinutes(s.minutos())),
               s.minutos(),
@@ -824,7 +695,7 @@ public class GeneradorDatosDemo {
           continue;
         }
         long transcurridos = Math.max(0, ChronoUnit.MINUTES.between(r.inicio(), ahora));
-        for (int i = 0; i < TAREAS.size(); i++) {
+        for (int i = 0; i < cat.tareas().size(); i++) {
           boolean completa =
               r.estado().equals("COMPLETADA") || transcurridos >= (long) (i + 1) * r.minutos() / 6;
           Instant cuando = r.inicio().plus(Duration.ofMinutes((long) (i + 1) * r.minutos() / 6));
@@ -832,7 +703,7 @@ public class GeneradorDatosDemo {
               new ChecklistDemo(
                   id("check:" + r.id() + ":" + i),
                   r.id(),
-                  TAREAS.get(i),
+                  cat.tareas().get(i),
                   completa,
                   completa ? cuando : null));
         }
@@ -851,27 +722,16 @@ public class GeneradorDatosDemo {
         }
       }
       List<IncidenciaDemo> lista = new ArrayList<>();
+      var t = cat.textos();
       ReservaDemo a = uno(completadas);
-      lista.add(
-          incidencia(
-              a,
-              "DANIO_VEHICULO",
-              "Rayón previo en la puerta del conductor; se avisó al cliente antes de lavar."));
+      lista.add(incidencia(a, t.categoriaCompletada1(), t.incidenciaCompletada1()));
       ReservaDemo b = uno(completadas);
-      lista.add(
-          incidencia(
-              b, "OTRO", "El cliente pidió repasar los vidrios y se hizo sin costo adicional."));
+      lista.add(incidencia(b, "OTRO", t.incidenciaCompletada2()));
       if (!canceladas.isEmpty()) {
         ReservaDemo c = uno(canceladas);
-        lista.add(
-            incidencia(
-                c, "CLIENTE_AUSENTE", "El cliente no llegó a la cita y no respondió la llamada."));
+        lista.add(incidencia(c, "CLIENTE_AUSENTE", t.incidenciaCancelada()));
       }
-      lista.add(
-          incidenciaSinReserva(
-              "FALTANTE_INSUMO",
-              "Se acabó el limpiador de tapicería a media jornada; se compró en la ferretería del barrio.",
-              9));
+      lista.add(incidenciaSinReserva(t.categoriaLibre(), t.incidenciaLibre(), 9));
       return lista;
     }
 
@@ -893,16 +753,21 @@ public class GeneradorDatosDemo {
       final List<InsumoDemo> insumos = new ArrayList<>();
       final List<MovimientoDemo> movimientos = new ArrayList<>();
       final List<GastoDemo> compras = new ArrayList<>();
-      private final BigDecimal[] saldo = new BigDecimal[INSUMOS.size()];
-      private final Instant[] reposicion = new Instant[INSUMOS.size()];
+      private final BigDecimal[] saldo = new BigDecimal[cat.insumos().size()];
+      private final Instant[] reposicion = new Instant[cat.insumos().size()];
       private int numero;
 
       Inventario(List<RecetaDemo> recetas) {
         Instant inicio = en(hoy.minusDays(DIAS_HISTORIAL + 2), 540);
-        for (int i = 0; i < INSUMOS.size(); i++) {
+        for (int i = 0; i < cat.insumos().size(); i++) {
           saldo[i] = cantidad(0);
           mover(
-              i, "ENTRADA", cantidad(INSUMOS.get(i).inicial()), null, "Inventario inicial", inicio);
+              i,
+              "ENTRADA",
+              cantidad(cat.insumos().get(i).inicial()),
+              null,
+              "Inventario inicial",
+              inicio);
         }
         Map<UUID, List<RecetaDemo>> porServicio = new HashMap<>();
         for (RecetaDemo r : recetas) {
@@ -923,8 +788,8 @@ public class GeneradorDatosDemo {
         }
         reponerHasta(ahora);
         conteoFisico();
-        for (int i = 0; i < INSUMOS.size(); i++) {
-          Insumo in = INSUMOS.get(i);
+        for (int i = 0; i < cat.insumos().size(); i++) {
+          Insumo in = cat.insumos().get(i);
           insumos.add(
               new InsumoDemo(
                   id("insumo:" + i),
@@ -938,7 +803,7 @@ public class GeneradorDatosDemo {
       }
 
       private int indice(UUID insumoId) {
-        for (int i = 0; i < INSUMOS.size(); i++) {
+        for (int i = 0; i < cat.insumos().size(); i++) {
           if (id("insumo:" + i).equals(insumoId)) {
             return i;
           }
@@ -953,7 +818,7 @@ public class GeneradorDatosDemo {
           comprar(i, r.fin().minusSeconds(60));
         }
         mover(i, "CONSUMO", receta.cantidad().negate(), r.id(), null, r.fin());
-        boolean bajo = saldo[i].compareTo(cantidad(INSUMOS.get(i).minimo())) < 0;
+        boolean bajo = saldo[i].compareTo(cantidad(cat.insumos().get(i).minimo())) < 0;
         if (bajo && reposicion[i] == null) {
           // El pedido llega a las 8 a.m. del dia siguiente.
           LocalDate dia = r.fin().atZone(ZONA).toLocalDate().plusDays(1);
@@ -962,7 +827,7 @@ public class GeneradorDatosDemo {
       }
 
       private void reponerHasta(Instant limite) {
-        for (int i = 0; i < INSUMOS.size(); i++) {
+        for (int i = 0; i < cat.insumos().size(); i++) {
           if (reposicion[i] != null && !reposicion[i].isAfter(limite)) {
             Instant cuando = reposicion[i];
             reposicion[i] = null;
@@ -972,7 +837,7 @@ public class GeneradorDatosDemo {
       }
 
       private void comprar(int i, Instant cuando) {
-        Insumo in = INSUMOS.get(i);
+        Insumo in = cat.insumos().get(i);
         mover(i, "ENTRADA", cantidad(in.lote()), null, "Compra a proveedor", cuando);
         BigDecimal monto =
             new BigDecimal(in.costo()).multiply(BigDecimal.valueOf(in.lote())).setScale(2);
@@ -990,8 +855,8 @@ public class GeneradorDatosDemo {
 
       // Un conteo fisico de hoy deja el aromatizante por debajo del minimo ("por reponer").
       private void conteoFisico() {
-        int i = AROMA;
-        BigDecimal objetivo = cantidad(INSUMOS.get(i).minimo() / 2);
+        int i = cat.insumoConteo();
+        BigDecimal objetivo = cantidad(cat.insumos().get(i).minimo() / 2);
         if (saldo[i].compareTo(objetivo) > 0) {
           BigDecimal diferencia = objetivo.subtract(saldo[i]);
           mover(i, "AJUSTE", diferencia, null, "Conteo físico: faltante", ahora);
@@ -1040,17 +905,9 @@ public class GeneradorDatosDemo {
         cursor = cursor.plusMonths(1);
       }
       LocalDate a = hoy.minusDays(entre(30, 50));
-      gastos.add(
-          gasto("mant:1", a, "MANTENIMIENTO", "Mantenimiento de la hidrolavadora", 180000, true));
+      gastos.add(gasto("mant:1", a, "MANTENIMIENTO", cat.textos().mantenimiento1(), 180000, true));
       LocalDate b = hoy.minusDays(entre(5, 20));
-      gastos.add(
-          gasto(
-              "mant:2",
-              b,
-              "MANTENIMIENTO",
-              "Cambio de manguera y pistola de presión",
-              95000,
-              true));
+      gastos.add(gasto("mant:2", b, "MANTENIMIENTO", cat.textos().mantenimiento2(), 95000, true));
       gastos.removeIf(g -> g.fecha().isBefore(desde) || g.fecha().isAfter(hoy));
       return gastos;
     }

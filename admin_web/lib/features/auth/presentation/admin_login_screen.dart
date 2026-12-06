@@ -15,9 +15,15 @@ import '../application/admin_auth_controller.dart';
 /// el enlace de alta self-service visible).
 const bool _demoMode = bool.fromEnvironment('DEMO_MODE');
 
-const String _demoSlug = 'demo';
-const String _demoEmail = 'demo@lavadero.app';
-const String _demoPassword = 'LavaderoDemo2026';
+/// Credenciales públicas del demo según la vertical de compilación.
+final bool _esBarberia = Vertical.deCompilacion == Vertical.barberia;
+final String _demoSlug = _esBarberia ? 'demo-barberia' : 'demo';
+final String _demoEmail = _esBarberia
+    ? 'demo@barberia.app'
+    : 'demo@lavadero.app';
+final String _demoPassword = _esBarberia
+    ? 'BarberiaDemo2026'
+    : 'LavaderoDemo2026';
 
 /// Login de administración (dueño de lavadero / super-admin) sobre
 /// [AuthLayout]: panel de marca a la izquierda y formulario a la derecha. Reutiliza la

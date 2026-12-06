@@ -29,6 +29,7 @@ class Terminos {
     required this.invitacionCatalogo,
     required this.capacidadAyuda,
     required this.ejemplosServicios,
+    required this.ejemplosAsistente,
     required this.ejemploServicio,
     required this.ejemploNombre,
     required this.ejemploSlug,
@@ -59,6 +60,13 @@ class Terminos {
     invitacionCatalogo: 'Tu auto merece brillar',
     capacidadAyuda: 'Cuántos autos puedes lavar al mismo tiempo.',
     ejemplosServicios: 'lavado básico, full, polichado',
+    ejemplosAsistente: [
+      '¿Cuánto vale el lavado?',
+      'Quiero lavar mi carro mañana a las 3',
+      '¿Qué horarios tienes el sábado?',
+      'Mis reservas',
+      'Cancelar',
+    ],
     ejemploServicio: 'Lavado full',
     ejemploNombre: 'Lavadero Central',
     ejemploSlug: 'lavadero-centro',
@@ -89,6 +97,13 @@ class Terminos {
     invitacionCatalogo: 'Tu estilo merece cuidado',
     capacidadAyuda: 'Cuántos clientes puedes atender al mismo tiempo.',
     ejemplosServicios: 'corte, barba, cejas',
+    ejemplosAsistente: [
+      '¿Cuánto vale un fade?',
+      'Quiero un corte mañana a las 4',
+      '¿Qué horarios tienes el sábado?',
+      'Mis reservas',
+      'Cancelar',
+    ],
     ejemploServicio: 'Corte clásico',
     ejemploNombre: 'Barbería Central',
     ejemploSlug: 'barberia-centro',
@@ -147,6 +162,9 @@ class Terminos {
   final String invitacionCatalogo;
   final String capacidadAyuda;
   final String ejemplosServicios;
+
+  /// Mensajes de ejemplo que el simulador del asistente ofrece para probarlo.
+  final List<String> ejemplosAsistente;
   final String ejemploServicio;
   final String ejemploNombre;
   final String ejemploSlug;

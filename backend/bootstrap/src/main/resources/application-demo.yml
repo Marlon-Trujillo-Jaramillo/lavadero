@@ -12,6 +12,11 @@ lavadero:
     admin-password: ${LAVADERO_DEMO_ADMIN_PASSWORD:LavaderoDemo2026}
     # Se regenera si los datos son de otro día (Bogotá) o tienen más de estas horas.
     max-edad-horas: 6
+    # Segundo tenant: barbería "Navaja Barber Studio" (vertical BARBERIA), mismo ciclo de refresco.
+    barberia:
+      slug: demo-barberia
+      admin-email: demo@barberia.app
+      admin-password: ${LAVADERO_DEMO_BARBERIA_ADMIN_PASSWORD:BarberiaDemo2026}
     # Cada cuánto se revisa si hay que regenerar (duración ISO-8601).
     revision: PT30M
 

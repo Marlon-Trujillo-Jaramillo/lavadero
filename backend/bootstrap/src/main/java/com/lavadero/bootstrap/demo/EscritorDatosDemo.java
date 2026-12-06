@@ -43,6 +43,11 @@ public class EscritorDatosDemo {
   }
 
   public void reemplazar(ContextoDemo ctx, DatosDemo datos, String hashClientes) {
+    reemplazar(ctx, datos, hashClientes, RAZON_SOCIAL_LAVADERO);
+  }
+
+  public void reemplazar(
+      ContextoDemo ctx, DatosDemo datos, String hashClientes, String razonSocial) {
     for (String borrado : BORRADOS) {
       jdbc.update(borrado, ctx.tenantId());
     }
@@ -51,7 +56,7 @@ public class EscritorDatosDemo {
     insertarReservas(ctx, datos);
     insertarInventario(ctx, datos);
     insertarGastos(ctx, datos);
-    configurarFacturacion(ctx);
+    configurarFacturacion(ctx, razonSocial);
   }
 
   /**
@@ -59,10 +64,11 @@ public class EscritorDatosDemo {
    * no envía nada a la DIAN). Al regenerar, las facturas se borran y el consecutivo vuelve a 1. NIT
    * y resolución son ficticios.
    */
-  private void configurarFacturacion(ContextoDemo ctx) {
+  private void configurarFacturacion(ContextoDemo ctx, String razonSocial) {
     jdbc.update(
         INSERTAR_DATOS_FISCALES + " do update set siguiente_numero = 1, actualizado_en = now()",
-        ctx.tenantId());
+        ctx.tenantId(),
+        razonSocial);
   }
 
   /**
@@ -70,13 +76,19 @@ public class EscritorDatosDemo {
    * cuyos datos aún no tocaba regenerar (o anterior a la facturación) también puede facturar.
    */
   public void asegurarFacturacion(ContextoDemo ctx) {
-    jdbc.update(INSERTAR_DATOS_FISCALES + " do nothing", ctx.tenantId());
+    asegurarFacturacion(ctx, RAZON_SOCIAL_LAVADERO);
   }
+
+  public void asegurarFacturacion(ContextoDemo ctx, String razonSocial) {
+    jdbc.update(INSERTAR_DATOS_FISCALES + " do nothing", ctx.tenantId(), razonSocial);
+  }
+
+  private static final String RAZON_SOCIAL_LAVADERO = "Lavadero Agua Fresca S.A.S.";
 
   private static final String INSERTAR_DATOS_FISCALES =
       "insert into datos_fiscales (tenant_id, nit, razon_social, resolucion, prefijo, rango_desde,"
           + " rango_hasta, siguiente_numero, porcentaje_iva, actualizado_en)"
-          + " values (?, '900123456-7', 'Lavadero Agua Fresca S.A.S.', '18760000001', 'SETT', 1,"
+          + " values (?, '900123456-7', ?, '18760000001', 'SETT', 1,"
           + " 5000, 1, 19, now())"
           + " on conflict (tenant_id)";
 

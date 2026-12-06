@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -40,7 +41,6 @@ public class RefrescoDatosDemo implements ApplicationRunner {
 
   private static final UUID PLAN_STARTER = UUID.fromString("00000000-0000-0000-0000-000000000001");
   private static final String MONEDA = "COP";
-  private static final long CLAVE_BLOQUEO = 724911L;
 
   private final JdbcTemplate jdbc;
   private final TransactionTemplate transaccion;
@@ -48,11 +48,12 @@ public class RefrescoDatosDemo implements ApplicationRunner {
   private final Clock reloj;
   private final GeneradorDatosDemo generador;
   private final EscritorDatosDemo escritor;
-  private final String slug;
-  private final String correoAdmin;
-  private final String claveAdmin;
+  private final List<DemoDefinicion> demos;
   private final Duration edadMaxima;
 
+  // Constructor de Spring: el demo del lavadero (claves lavadero.demo.*) y el de la barberia
+  // (lavadero.demo.barberia.*).
+  @Autowired
   public RefrescoDatosDemo(
       JdbcTemplate jdbc,
       PlatformTransactionManager transacciones,
@@ -63,16 +64,62 @@ public class RefrescoDatosDemo implements ApplicationRunner {
       @Value("${lavadero.demo.slug:demo}") String slug,
       @Value("${lavadero.demo.admin-email:demo@lavadero.app}") String correoAdmin,
       @Value("${lavadero.demo.admin-password:}") String claveAdmin,
+      @Value("${lavadero.demo.barberia.slug:demo-barberia}") String slugBarberia,
+      @Value("${lavadero.demo.barberia.admin-email:demo@barberia.app}") String correoBarberia,
+      @Value("${lavadero.demo.barberia.admin-password:}") String claveBarberia,
       @Value("${lavadero.demo.max-edad-horas:6}") long edadMaximaHoras) {
+    this(
+        jdbc,
+        transacciones,
+        codificador,
+        reloj,
+        generador,
+        escritor,
+        List.of(
+            DemoDefinicion.lavadero(slug, correoAdmin, claveAdmin),
+            DemoDefinicion.barberia(slugBarberia, correoBarberia, claveBarberia)),
+        edadMaximaHoras);
+  }
+
+  // Solo el demo del lavadero.
+  public RefrescoDatosDemo(
+      JdbcTemplate jdbc,
+      PlatformTransactionManager transacciones,
+      PasswordEncoder codificador,
+      Clock reloj,
+      GeneradorDatosDemo generador,
+      EscritorDatosDemo escritor,
+      String slug,
+      String correoAdmin,
+      String claveAdmin,
+      long edadMaximaHoras) {
+    this(
+        jdbc,
+        transacciones,
+        codificador,
+        reloj,
+        generador,
+        escritor,
+        List.of(DemoDefinicion.lavadero(slug, correoAdmin, claveAdmin)),
+        edadMaximaHoras);
+  }
+
+  public RefrescoDatosDemo(
+      JdbcTemplate jdbc,
+      PlatformTransactionManager transacciones,
+      PasswordEncoder codificador,
+      Clock reloj,
+      GeneradorDatosDemo generador,
+      EscritorDatosDemo escritor,
+      List<DemoDefinicion> demos,
+      long edadMaximaHoras) {
     this.jdbc = jdbc;
     this.transaccion = new TransactionTemplate(transacciones);
     this.codificador = codificador;
     this.reloj = reloj;
     this.generador = generador;
     this.escritor = escritor;
-    this.slug = slug;
-    this.correoAdmin = correoAdmin;
-    this.claveAdmin = claveAdmin;
+    this.demos = demos;
     this.edadMaxima = Duration.ofHours(edadMaximaHoras);
   }
 
@@ -85,34 +132,46 @@ public class RefrescoDatosDemo implements ApplicationRunner {
       initialDelayString = "${lavadero.demo.revision:PT30M}",
       fixedDelayString = "${lavadero.demo.revision:PT30M}")
   public void revisar() {
-    try {
-      if (refrescarSiHaceFalta()) {
-        LOG.info("Datos del demo regenerados para el tenant '{}'", slug);
+    // Cada demo va en su propia transaccion y su propio try: si uno falla, el otro sigue.
+    for (DemoDefinicion demo : demos) {
+      try {
+        if (refrescar(demo)) {
+          LOG.info("Datos del demo regenerados para el tenant '{}'", demo.slug());
+        }
+      } catch (RuntimeException e) {
+        // Un fallo del demo nunca debe tumbar el servicio.
+        LOG.error("No se pudieron regenerar los datos del demo '{}'", demo.slug(), e);
       }
-    } catch (RuntimeException e) {
-      // Un fallo del demo nunca debe tumbar el servicio.
-      LOG.error("No se pudieron regenerar los datos del demo", e);
     }
   }
 
-  // Devuelve true si regeneró. Todo ocurre en una sola transaccion con un bloqueo asesor, asi que
-  // dos instancias no se pisan y una falla a medias no deja datos a medio borrar.
+  // Devuelve true si regeneró algun demo.
   public boolean refrescarSiHaceFalta() {
+    boolean alguno = false;
+    for (DemoDefinicion demo : demos) {
+      alguno |= refrescar(demo);
+    }
+    return alguno;
+  }
+
+  // Todo ocurre en una sola transaccion con un bloqueo asesor (uno por demo), asi que dos
+  // instancias no se pisan y una falla a medias no deja datos a medio borrar.
+  private boolean refrescar(DemoDefinicion demo) {
     Boolean regenerado =
         transaccion.execute(
             status -> {
-              jdbc.execute("select pg_advisory_xact_lock(" + CLAVE_BLOQUEO + ")");
-              UUID tenantId = asegurarTenant();
+              jdbc.execute("select pg_advisory_xact_lock(" + demo.claveBloqueo() + ")");
+              UUID tenantId = asegurarTenant(demo);
               fijarTenant(tenantId);
-              ContextoDemo ctx = asegurarBase(tenantId);
-              escritor.asegurarFacturacion(ctx);
+              ContextoDemo ctx = asegurarBase(demo, tenantId);
+              escritor.asegurarFacturacion(ctx, demo.razonSocial());
               Instant ahora = reloj.instant();
               if (!desactualizado(marcaDeGeneracion(tenantId), ahora, edadMaxima)) {
                 return false;
               }
-              DatosDemo datos = generador.generar(ctx);
+              DatosDemo datos = generador.generar(ctx, demo.catalogo());
               String hash = codificador.encode(UUID.randomUUID().toString());
-              escritor.reemplazar(ctx, datos, hash);
+              escritor.reemplazar(ctx, datos, hash, demo.razonSocial());
               return true;
             });
     return Boolean.TRUE.equals(regenerado);
@@ -121,7 +180,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
   public Instant marca() {
     return transaccion.execute(
         status -> {
-          UUID tenantId = asegurarTenant();
+          UUID tenantId = asegurarTenant(demos.get(0));
           fijarTenant(tenantId);
           return marcaDeGeneracion(tenantId);
         });
@@ -150,24 +209,28 @@ public class RefrescoDatosDemo implements ApplicationRunner {
         "select set_config('app.current_tenant_id', ?, true)", String.class, tenantId.toString());
   }
 
-  private UUID asegurarTenant() {
+  private UUID asegurarTenant(DemoDefinicion demo) {
     List<UUID> existentes =
-        jdbc.queryForList("select id from tenant where slug = ?", UUID.class, slug);
+        jdbc.queryForList("select id from tenant where slug = ?", UUID.class, demo.slug());
     if (!existentes.isEmpty()) {
       return existentes.get(0);
     }
-    UUID id = UUID.nameUUIDFromBytes(("demo-tenant:" + slug).getBytes(StandardCharsets.UTF_8));
+    UUID id =
+        UUID.nameUUIDFromBytes(("demo-tenant:" + demo.slug()).getBytes(StandardCharsets.UTF_8));
     jdbc.update(
-        "insert into tenant (id, nombre, nit, slug, estado, subscription_plan_id, fecha_creacion)"
-            + " values (?, 'Lavadero Demo', '900000000-0', ?, 'ACTIVO', ?, now())",
+        "insert into tenant (id, nombre, nit, slug, estado, subscription_plan_id, fecha_creacion,"
+            + " vertical) values (?, ?, ?, ?, 'ACTIVO', ?, now(), ?)",
         id,
-        slug,
-        PLAN_STARTER);
+        demo.nombre(),
+        "BARBERIA".equals(demo.vertical()) ? "900000001-0" : "900000000-0",
+        demo.slug(),
+        PLAN_STARTER,
+        demo.vertical());
     return id;
   }
 
   // Con el tenant ya fijado (RLS): sucursal, admin y empleado, creados solo si faltan.
-  private ContextoDemo asegurarBase(UUID tenantId) {
+  private ContextoDemo asegurarBase(DemoDefinicion demo, UUID tenantId) {
     UUID sucursalId;
     int capacidad;
     List<UUID> sucursales =
@@ -178,7 +241,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
     if (sucursales.isEmpty()) {
       sucursalId =
           UUID.nameUUIDFromBytes(("demo-sucursal:" + tenantId).getBytes(StandardCharsets.UTF_8));
-      capacidad = 2;
+      capacidad = demo.capacidadInicial();
       jdbc.update(
           "insert into sucursal (id, tenant_id, nombre, direccion, capacidad_simultanea)"
               + " values (?, ?, 'Sede Principal', 'Calle 45 # 23-10, Bogotá', ?)",
@@ -191,13 +254,14 @@ public class RefrescoDatosDemo implements ApplicationRunner {
           jdbc.queryForObject(
               "select capacidad_simultanea from sucursal where id = ?", Integer.class, sucursalId);
     }
-    asegurarUsuario(tenantId, correoAdmin, "Administrador Demo", "ADMIN_TENANT", null, true);
-    UUID empleadoId = primerEmpleado(tenantId);
-    if (empleadoId == null) {
-      empleadoId =
-          asegurarUsuario(
-              tenantId, "empleado@lavadero.app", "Empleado Demo", "EMPLEADO", sucursalId, false);
+    asegurarUsuario(
+        demo, tenantId, demo.adminEmail(), "Administrador Demo", "ADMIN_TENANT", null, true);
+    // Cada empleado de la definicion se crea si falta; el primero (por correo) firma las
+    // incidencias.
+    for (DemoDefinicion.Empleado e : demo.empleados()) {
+      asegurarUsuario(demo, tenantId, e.email(), e.nombre(), "EMPLEADO", sucursalId, false);
     }
+    UUID empleadoId = primerEmpleado(tenantId);
     return new ContextoDemo(tenantId, sucursalId, Math.max(1, capacidad), empleadoId, MONEDA);
   }
 
@@ -215,6 +279,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
   // alguien la cambio o lo bloqueo: la pantalla de login del demo muestra esa clave, asi que el
   // demo debe poder entrar siempre.
   private UUID asegurarUsuario(
+      DemoDefinicion demo,
       UUID tenantId,
       String correo,
       String nombre,
@@ -229,12 +294,12 @@ public class RefrescoDatosDemo implements ApplicationRunner {
             correo);
     if (!ids.isEmpty()) {
       UUID existente = ids.get(0);
-      if (restablecerClave && !claveAdmin.isBlank()) {
-        restablecerSiHaceFalta(existente);
+      if (restablecerClave && !demo.adminClave().isBlank()) {
+        restablecerSiHaceFalta(demo, existente);
       }
       return existente;
     }
-    if (claveAdmin.isBlank()) {
+    if (demo.adminClave().isBlank()) {
       throw new IllegalStateException(
           "Falta lavadero.demo.admin-password para crear el usuario " + correo);
     }
@@ -248,23 +313,23 @@ public class RefrescoDatosDemo implements ApplicationRunner {
         tenantId,
         correo,
         nombre,
-        codificador.encode(claveAdmin),
+        codificador.encode(demo.adminClave()),
         sucursalId);
     jdbc.update("insert into usuario_rol (usuario_id, rol) values (?, ?)", id, rol);
     return id;
   }
 
-  private void restablecerSiHaceFalta(UUID usuarioId) {
+  private void restablecerSiHaceFalta(DemoDefinicion demo, UUID usuarioId) {
     Map<String, Object> fila =
         jdbc.queryForMap("select password_hash, estado from usuario where id = ?", usuarioId);
     String hash = (String) fila.get("password_hash");
-    boolean claveOk = hash != null && codificador.matches(claveAdmin, hash);
+    boolean claveOk = hash != null && codificador.matches(demo.adminClave(), hash);
     if (claveOk && "ACTIVO".equals(fila.get("estado"))) {
       return;
     }
     jdbc.update(
         "update usuario set password_hash = ?, estado = 'ACTIVO' where id = ?",
-        codificador.encode(claveAdmin),
+        codificador.encode(demo.adminClave()),
         usuarioId);
     LOG.info("Usuario admin del demo restablecido a la clave publica y estado ACTIVO");
   }

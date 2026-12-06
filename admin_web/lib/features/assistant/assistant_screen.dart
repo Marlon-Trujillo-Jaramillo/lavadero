@@ -17,14 +17,6 @@ class AssistantScreen extends ConsumerStatefulWidget {
 }
 
 class _AssistantScreenState extends ConsumerState<AssistantScreen> {
-  static const _sugerencias = [
-    '¿Cuánto vale el lavado?',
-    'Quiero lavar mi carro mañana a las 3',
-    '¿Qué horarios tienes el sábado?',
-    'Mis reservas',
-    'Cancelar',
-  ];
-
   final _texto = TextEditingController();
   final _scroll = ScrollController();
 
@@ -110,7 +102,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
               Expanded(
                 child: state.mensajes.isEmpty
                     ? _Bienvenida(
-                        sugerencias: _sugerencias,
+                        sugerencias: ref
+                            .watch(terminosProvider)
+                            .ejemplosAsistente,
                         habilitado: state.clienteId != null && !state.enviando,
                         onElegir: _enviar,
                       )

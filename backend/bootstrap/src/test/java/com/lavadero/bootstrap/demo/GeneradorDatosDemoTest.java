@@ -316,4 +316,60 @@ class GeneradorDatosDemoTest {
             });
     assertThat(datos.promociones().get(0).usos()).isEqualTo(conCupon.size());
   }
+
+  private static DatosDemo generarBarberia(Instant ahora) {
+    return new GeneradorDatosDemo(Clock.fixed(ahora, ZoneOffset.UTC))
+        .generar(CTX, CatalogoDemo.BARBERIA);
+  }
+
+  @Test
+  void elCatalogoBarberiaNoCreaVehiculosNiChecklist() {
+    DatosDemo datos = generarBarberia(bogota(2, 10, 20));
+
+    assertThat(datos.vehiculos()).isEmpty();
+    assertThat(datos.checklist()).isEmpty();
+    assertThat(datos.reservas()).hasSizeGreaterThan(100);
+    assertThat(datos.reservas())
+        .allSatisfy(
+            r -> {
+              assertThat(r.vehiculoId()).isNull();
+              assertThat(r.placa()).isNull();
+            });
+  }
+
+  @Test
+  void elCatalogoBarberiaTieneLosServiciosDelSpecYLasReservasLosUsan() {
+    DatosDemo datos = generarBarberia(bogota(2, 10, 20));
+
+    assertThat(datos.servicios())
+        .extracting(s -> s.nombre() + "|" + s.precio().intValue() + "|" + s.minutos())
+        .containsExactly(
+            "Corte clásico|25000|30",
+            "Fade|30000|40",
+            "Corte + barba|40000|50",
+            "Perfilado de barba|18000|20",
+            "Diseño / líneas|15000|20",
+            "Afeitado con toalla caliente|28000|35",
+            "Corte niño|20000|25",
+            "Cejas|8000|10");
+    Set<UUID> ids = datos.servicios().stream().map(s -> s.id()).collect(Collectors.toSet());
+    assertThat(datos.reservas()).allSatisfy(r -> assertThat(ids).contains(r.servicioId()));
+    assertThat(datos.recetas()).allSatisfy(r -> assertThat(ids).contains(r.servicioId()));
+    assertThat(datos.incidencias()).extracting(i -> i.categoria()).doesNotContain("DANIO_VEHICULO");
+    assertThat(datos.insumos()).allSatisfy(i -> assertThat(i.cantidad()).isNotNegative());
+  }
+
+  @Test
+  void elCatalogoBarberiaEsDeterminista() {
+    assertThat(generarBarberia(bogota(2, 10, 20))).isEqualTo(generarBarberia(bogota(2, 10, 20)));
+  }
+
+  @Test
+  void generarSinCatalogoEsElDelLavadero() {
+    Instant ahora = bogota(2, 10, 20);
+    assertThat(generar(ahora))
+        .isEqualTo(
+            new GeneradorDatosDemo(Clock.fixed(ahora, ZoneOffset.UTC))
+                .generar(CTX, CatalogoDemo.LAVADERO));
+  }
 }

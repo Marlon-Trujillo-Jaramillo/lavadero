@@ -209,7 +209,10 @@ class _BarraProporcional extends StatelessWidget {
       borderRadius: BorderRadius.circular(LavaderoRadii.full),
       child: SizedBox(
         height: LavaderoSpacing.sm - LavaderoSpacing.xxs,
+        width: double.infinity,
+        // `expand`: sin él la parte llena recibía alto libre y medía 0.
         child: Stack(
+          fit: StackFit.expand,
           children: [
             Positioned.fill(child: ColoredBox(color: scheme.surfaceContainer)),
             TweenAnimationBuilder<double>(
@@ -217,6 +220,7 @@ class _BarraProporcional extends StatelessWidget {
               duration: LavaderoMotion.slow,
               curve: LavaderoMotion.emphasized,
               builder: (context, value, _) => FractionallySizedBox(
+                alignment: Alignment.centerLeft,
                 widthFactor: value.clamp(0.02, 1),
                 child: DecoratedBox(
                   decoration: BoxDecoration(

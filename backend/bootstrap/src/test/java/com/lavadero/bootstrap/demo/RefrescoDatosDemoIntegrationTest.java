@@ -63,6 +63,21 @@ class RefrescoDatosDemoIntegrationTest {
         6);
   }
 
+  private static RefrescoDatosDemo refrescoAmbos(Instant ahora) {
+    Clock reloj = Clock.fixed(ahora, ZoneOffset.UTC);
+    return new RefrescoDatosDemo(
+        app,
+        transacciones,
+        new BCryptPasswordEncoder(4),
+        reloj,
+        new GeneradorDatosDemo(reloj),
+        new EscritorDatosDemo(app),
+        java.util.List.of(
+            DemoDefinicion.lavadero("demo", "demo@lavadero.app", "ClaveDeLaPrueba1"),
+            DemoDefinicion.barberia("demo-barberia", "demo@barberia.app", "ClaveDeLaPrueba2")),
+        6);
+  }
+
   private static Instant bogota(int dia, int hora) {
     return LocalDateTime.of(2026, 12, dia, hora, 20).toInstant(ZoneOffset.ofHours(-5));
   }
@@ -182,5 +197,41 @@ class RefrescoDatosDemoIntegrationTest {
                     "select password_hash, estado from usuario where email = 'demo@lavadero.app'"));
     assertThat(bcrypt.matches("ClaveDeLaPrueba1", (String) admin.get("password_hash"))).isTrue();
     assertThat(admin.get("estado")).isEqualTo("ACTIVO");
+  }
+
+  @Test
+  void conElPerfilDemoExistenLosDosTenantsYElDeBarberiaEsBarberia() {
+    assertThat(refrescoAmbos(bogota(6, 10)).refrescarSiHaceFalta()).isTrue();
+
+    Map<String, Object> barberia =
+        app.queryForMap("select id, nombre, vertical from tenant where slug = 'demo-barberia'");
+    assertThat(barberia.get("vertical")).isEqualTo("BARBERIA");
+    assertThat(barberia.get("nombre")).isEqualTo("Navaja Barber Studio");
+    assertThat(app.queryForObject("select vertical from tenant where slug = 'demo'", String.class))
+        .isEqualTo("LAVADERO");
+    UUID id = (UUID) barberia.get("id");
+    assertThat(contar(id, "servicio")).isEqualTo(8);
+    assertThat(contar(id, "vehiculo")).isZero();
+    assertThat(contar(id, "reserva")).isGreaterThan(100);
+    assertThat(
+            comoTenant(
+                id,
+                () ->
+                    app.queryForObject(
+                        "select count(*) from reserva where vehiculo_id is not null", Long.class)))
+        .isZero();
+    assertThat(
+            comoTenant(
+                id,
+                () ->
+                    app.queryForObject(
+                        "select count(*) from usuario_rol r join usuario u on u.id = r.usuario_id"
+                            + " where r.rol = 'EMPLEADO'",
+                        Long.class)))
+        .isEqualTo(3);
+    // El lavadero sigue con sus 9 servicios y no se mezcla con el otro tenant.
+    assertThat(contar(tenantDemo(), "servicio")).isEqualTo(9);
+    // Idempotente por tenant.
+    assertThat(refrescoAmbos(bogota(6, 11)).refrescarSiHaceFalta()).isFalse();
   }
 }
