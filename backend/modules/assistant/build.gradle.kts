@@ -25,3 +25,19 @@ dependencies {
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
 }
+
+tasks.named<Test>("test") {
+    useJUnitPlatform {
+        excludeTags("eval-en-vivo")
+    }
+}
+
+tasks.register<Test>("evalAsistente") {
+    useJUnitPlatform {
+        includeTags("eval-en-vivo")
+    }
+    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida").forEach { nombre ->
+        providers.gradleProperty(nombre).orNull?.let { systemProperty(nombre, it) }
+    }
+    outputs.upToDateWhen { false }
+}
