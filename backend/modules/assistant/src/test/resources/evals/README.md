@@ -1,0 +1,44 @@
+# Evals del asistente (spec 024)
+
+El set `conversaciones.json` se corre contra un **negocio falso en memoria**. Estos datos son el
+contrato entre el set y el negocio falso: si cambia uno, cambia el otro.
+
+## Reloj
+Hoy es **miércoles 2026-12-09, 10:00** hora de Colombia (`America/Bogota`).
+Calendario: jue 10, vie 11, sáb 12, dom 13, lun 14, mar 15, mié 16, jue 17, vie 18, sáb 19 de diciembre.
+
+## Catálogos
+Lavadero (`negocio: "lavadero"`, vertical `LAVADERO`):
+
+| Servicio | Precio COP | Minutos |
+|---|---|---|
+| Lavado de moto | 15.000 | 30 |
+| Lavado básico | 25.000 | 30 |
+| Lavado completo | 45.000 | 60 |
+| Lavado de camioneta | 55.000 | 60 |
+| Lavado premium | 80.000 | 90 |
+
+Barbería (`negocio: "barberia"`, vertical `BARBERIA`):
+
+| Servicio | Precio COP | Minutos |
+|---|---|---|
+| Diseño / líneas | 15.000 | 20 |
+| Perfilado de barba | 18.000 | 20 |
+| Corte niño | 20.000 | 25 |
+| Corte clásico | 25.000 | 30 |
+| Afeitado con toalla caliente | 28.000 | 35 |
+| Fade | 30.000 | 40 |
+| Corte + barba | 40.000 | 50 |
+
+## Horarios libres
+Lunes a sábado, cada 30 minutos de 08:00 a 17:30, para cualquier servicio, **menos 11:00 y 15:00**
+(ocupados). Domingo: ninguno. Hoy solo cuentan los horarios después de las 10:00.
+
+## Reservas próximas del cliente (en este orden: #1, #2)
+- Lavadero: #1 Lavado completo, jueves 10 a las 09:00 · #2 Lavado premium, sábado 12 a las 16:00.
+- Barbería: #1 Fade, jueves 10 a las 16:00 · #2 Corte + barba, sábado 12 a las 10:00.
+
+## Efectos que se miden
+`reservar` > `cancelar` > `horarios` > `mis_reservas` > `ninguno` (se toma el más fuerte; leer el
+catálogo no cuenta). Datos por efecto: `reservar` → servicio, fecha, hora; `cancelar` →
+numero_reserva; `horarios` → servicio, fecha.
