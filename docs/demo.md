@@ -5,7 +5,17 @@ El demo (`admin_web` en GitHub Pages + backend en Render, ver `render.yaml`) usa
 genera el backend al arrancar y luego cada 30 minutos, relativos a la fecha y hora actuales en
 America/Bogota.
 
-## Qué genera
+## Segundo demo: barbería
+
+El mismo ciclo siembra y regenera un segundo tenant, `demo-barberia` ("Navaja Barber Studio",
+vertical `BARBERIA`, login `demo@barberia.app` / `BarberiaDemo2026`; `admin_web` lo preselecciona
+al compilar con `--dart-define=VERTICAL=barberia`). Cada demo es una `DemoDefinicion` con su
+catálogo (`CatalogoDemo`) y su propio bloqueo asesor. La barbería tiene 8 servicios, insumos y
+recetas propios, 3 barberos (empleados), sucursal con capacidad 3, **sin vehículos** (reservas con
+`vehiculo_id` nulo) y sin checklist (sus 5 tareas son de lavado). Historial y agenda salen igual
+que en el lavadero (~400 reservas), no 100+ solo hoy.
+
+## Qué genera (lavadero)
 
 - Historial de 8 semanas con reservas `COMPLETADA`, solo en el pasado (~400 visitas), y algunas
   `CANCELADA`.
@@ -48,6 +58,7 @@ con un contexto Spring real que sin el perfil no se crea ningún bean.
 |---|---|
 | `SPRING_PROFILES_ACTIVE=demo` | Activa todo lo anterior (ya está en `render.yaml`). |
 | `LAVADERO_DEMO_ADMIN_PASSWORD` | Opcional. Solo se usa si hay que crear el admin (base vacía); por defecto la clave pública del login de demo. |
+| `LAVADERO_DEMO_BARBERIA_ADMIN_PASSWORD` | Igual, para el admin del demo de barbería (por defecto `BarberiaDemo2026`). |
 
 ## Regenerar los datos en Render
 
