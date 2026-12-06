@@ -14,7 +14,8 @@ export interface Servicio {
 
 export interface Sucursal {
   nombre: string;
-  direccion: string;
+  /** Null si el negocio no la ha registrado. */
+  direccion: string | null;
 }
 
 export interface Negocio {
@@ -86,7 +87,8 @@ export function parsearNegocio(json: unknown): Negocio {
     sucursales: lista(o, 'sucursales').map((s, i) => {
       const d = `sucursales[${i}]`;
       const so = objeto(s, d);
-      return { nombre: texto(so, 'nombre', d), direccion: texto(so, 'direccion', d) };
+      const direccion = typeof so.direccion === 'string' && so.direccion.trim() !== '' ? so.direccion : null;
+      return { nombre: texto(so, 'nombre', d), direccion };
     }),
   };
 }
