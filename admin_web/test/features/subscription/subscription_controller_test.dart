@@ -61,7 +61,9 @@ void main() {
     abiertas = [];
     abrirOk = true;
     errorAlAbrir = null;
-    when(() => tenantRepository.listarPlanesDisponibles()).thenAnswer((_) async => const [pro, basico]);
+    when(
+      () => tenantRepository.listarPlanesDisponibles(),
+    ).thenAnswer((_) async => const [pro, basico]);
     when(() => pagoRepository.listar()).thenAnswer((_) async => [pago]);
 
     container = ProviderContainer(
@@ -104,80 +106,104 @@ void main() {
     expect(state.errorPago, isNull);
   });
 
-  test('un 400 de pasarela no configurada se muestra con un mensaje amigable', () async {
-    when(() => pagoRepository.iniciarPagoSuscripcion(subscriptionPlanId: 'p2')).thenThrow(
-      const ApiException(
-        message: 'Los pagos todavía no están configurados en este ambiente (falta la cuenta de Wompi)',
-        statusCode: 400,
-      ),
-    );
+  test(
+    'un 400 de pasarela no configurada se muestra con un mensaje amigable',
+    () async {
+      when(
+        () => pagoRepository.iniciarPagoSuscripcion(subscriptionPlanId: 'p2'),
+      ).thenThrow(
+        const ApiException(
+          message:
+              'Los pagos todavía no están configurados en este ambiente (falta la cuenta de Wompi)',
+          statusCode: 400,
+        ),
+      );
 
-    await container.read(subscriptionControllerProvider.notifier).pagar('p2');
+      await container.read(subscriptionControllerProvider.notifier).pagar('p2');
 
-    final state = container.read(subscriptionControllerProvider);
-    expect(
-      state.errorPago,
-      SubscriptionController.mensajePasarelaNoConfigurada(Terminos.lavadero),
-    );
-    expect(state.pagandoPlanId, isNull);
-    expect(abiertas, isEmpty);
-  });
+      final state = container.read(subscriptionControllerProvider);
+      expect(
+        state.errorPago,
+        SubscriptionController.mensajePasarelaNoConfigurada(Terminos.lavadero),
+      );
+      expect(state.pagandoPlanId, isNull);
+      expect(abiertas, isEmpty);
+    },
+  );
 
-  test('si el navegador bloquea la pestaña, se ofrece reabrir el checkout', () async {
-    abrirOk = false;
-    when(
-      () => pagoRepository.iniciarPagoSuscripcion(subscriptionPlanId: 'p2'),
-    ).thenAnswer((_) async => checkout);
+  test(
+    'si el navegador bloquea la pestaña, se ofrece reabrir el checkout',
+    () async {
+      abrirOk = false;
+      when(
+        () => pagoRepository.iniciarPagoSuscripcion(subscriptionPlanId: 'p2'),
+      ).thenAnswer((_) async => checkout);
 
-    await container.read(subscriptionControllerProvider.notifier).pagar('p2');
-    expect(
-      container.read(subscriptionControllerProvider).errorPago,
-      SubscriptionController.mensajeCheckoutBloqueado,
-    );
+      await container.read(subscriptionControllerProvider.notifier).pagar('p2');
+      expect(
+        container.read(subscriptionControllerProvider).errorPago,
+        SubscriptionController.mensajeCheckoutBloqueado,
+      );
 
-    abrirOk = true;
-    await container.read(subscriptionControllerProvider.notifier).reabrirCheckout();
-    expect(container.read(subscriptionControllerProvider).errorPago, isNull);
-    expect(abiertas, hasLength(2));
-  });
+      abrirOk = true;
+      await container
+          .read(subscriptionControllerProvider.notifier)
+          .reabrirCheckout();
+      expect(container.read(subscriptionControllerProvider).errorPago, isNull);
+      expect(abiertas, hasLength(2));
+    },
+  );
 
   test('un 403 al listar planes no rompe el historial', () async {
     when(
       () => tenantRepository.listarPlanesDisponibles(),
     ).thenThrow(const ApiException(message: 'Forbidden', statusCode: 403));
 
-    await container.read(subscriptionControllerProvider.notifier).cargarPlanes();
+    await container
+        .read(subscriptionControllerProvider.notifier)
+        .cargarPlanes();
 
     final state = container.read(subscriptionControllerProvider);
     expect(state.errorPlanes, SubscriptionController.mensajePlanesSinPermiso);
     expect(state.pagos, [pago]);
   });
 
-  test('si url_launcher lanza, se muestra el aviso amigable y el botón se libera', () async {
-    errorAlAbrir = Exception('PlatformException(ACTIVITY_NOT_FOUND)');
-    when(
-      () => pagoRepository.iniciarPagoSuscripcion(subscriptionPlanId: 'p2'),
-    ).thenAnswer((_) async => checkout);
+  test(
+    'si url_launcher lanza, se muestra el aviso amigable y el botón se libera',
+    () async {
+      errorAlAbrir = Exception('PlatformException(ACTIVITY_NOT_FOUND)');
+      when(
+        () => pagoRepository.iniciarPagoSuscripcion(subscriptionPlanId: 'p2'),
+      ).thenAnswer((_) async => checkout);
 
-    await container.read(subscriptionControllerProvider.notifier).pagar('p2');
+      await container.read(subscriptionControllerProvider.notifier).pagar('p2');
 
-    final state = container.read(subscriptionControllerProvider);
-    expect(state.errorPago, SubscriptionController.mensajeCheckoutBloqueado);
-    expect(state.pagandoPlanId, isNull);
-    expect(state.ultimoCheckout, checkout);
-  });
+      final state = container.read(subscriptionControllerProvider);
+      expect(state.errorPago, SubscriptionController.mensajeCheckoutBloqueado);
+      expect(state.pagandoPlanId, isNull);
+      expect(state.ultimoCheckout, checkout);
+    },
+  );
 
   test('un pago nuevo descarta el checkout anterior', () async {
     when(
       () => pagoRepository.iniciarPagoSuscripcion(subscriptionPlanId: 'p2'),
     ).thenAnswer((_) async => checkout);
     await container.read(subscriptionControllerProvider.notifier).pagar('p2');
-    expect(container.read(subscriptionControllerProvider).ultimoCheckout, checkout);
+    expect(
+      container.read(subscriptionControllerProvider).ultimoCheckout,
+      checkout,
+    );
 
-    when(() => pagoRepository.iniciarPagoSuscripcion(subscriptionPlanId: 'p1')).thenThrow(
+    when(
+      () => pagoRepository.iniciarPagoSuscripcion(subscriptionPlanId: 'p1'),
+    ).thenThrow(
       const ApiException(message: 'El plan no requiere pago', statusCode: 400),
     );
     await container.read(subscriptionControllerProvider.notifier).pagar('p1');
-    expect(container.read(subscriptionControllerProvider).ultimoCheckout, isNull);
+    expect(
+      container.read(subscriptionControllerProvider).ultimoCheckout,
+      isNull,
+    );
   });
 }

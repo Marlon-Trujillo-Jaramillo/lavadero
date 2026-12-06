@@ -14,21 +14,20 @@ class MockSchedulingRepository extends Mock implements SchedulingRepository {}
 
 class MockCatalogRepository extends Mock implements CatalogRepository {}
 
-UserProfile _userWith(List<UserRole> roles) => UserProfile(
-      id: 'u1',
-      email: 'admin@example.com',
-      roles: roles,
-    );
+UserProfile _userWith(List<UserRole> roles) =>
+    UserProfile(id: 'u1', email: 'admin@example.com', roles: roles);
 
 /// `AdminShell` muestra `DashboardScreen` por defecto (índice 0), que llama a
 /// `schedulingRepositoryProvider` al construirse — se sobreescribe con un mock
 /// para que estos tests de navegación no dependan de red.
 ProviderScope _appConDashboardMockeado(Widget home) {
   final schedulingRepository = MockSchedulingRepository();
-  when(() => schedulingRepository.resumenVentas(
-        desde: any(named: 'desde'),
-        hasta: any(named: 'hasta'),
-      )).thenAnswer(
+  when(
+    () => schedulingRepository.resumenVentas(
+      desde: any(named: 'desde'),
+      hasta: any(named: 'hasta'),
+    ),
+  ).thenAnswer(
     (_) async => const ResumenVentas(
       ingresosTotales: 0,
       moneda: 'COP',
@@ -36,7 +35,9 @@ ProviderScope _appConDashboardMockeado(Widget home) {
       serviciosMasPedidos: [],
     ),
   );
-  when(() => schedulingRepository.listarSucursales()).thenAnswer((_) async => const []);
+  when(
+    () => schedulingRepository.listarSucursales(),
+  ).thenAnswer((_) async => const []);
   final catalogRepository = MockCatalogRepository();
   when(() => catalogRepository.listar()).thenAnswer((_) async => const []);
   return ProviderScope(
@@ -61,11 +62,14 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  testWidgets('hides the "Tenants" section for a non-super-admin',
-      (tester) async {
+  testWidgets('hides the "Tenants" section for a non-super-admin', (
+    tester,
+  ) async {
     await useDesktopSurface(tester);
     await tester.pumpWidget(
-      _appConDashboardMockeado(AdminShell(user: _userWith([UserRole.adminTenant]))),
+      _appConDashboardMockeado(
+        AdminShell(user: _userWith([UserRole.adminTenant])),
+      ),
     );
 
     expect(find.text('Dashboard'), findsWidgets);
@@ -75,7 +79,9 @@ void main() {
   testWidgets('shows the "Tenants" section for a super-admin', (tester) async {
     await useDesktopSurface(tester);
     await tester.pumpWidget(
-      _appConDashboardMockeado(AdminShell(user: _userWith([UserRole.superAdmin]))),
+      _appConDashboardMockeado(
+        AdminShell(user: _userWith([UserRole.superAdmin])),
+      ),
     );
 
     expect(find.text('Tenants'), findsWidgets);
@@ -84,35 +90,42 @@ void main() {
   testWidgets('shows "Suscripción" only for a tenant admin', (tester) async {
     await useDesktopSurface(tester);
     await tester.pumpWidget(
-      _appConDashboardMockeado(AdminShell(user: _userWith([UserRole.adminTenant]))),
+      _appConDashboardMockeado(
+        AdminShell(user: _userWith([UserRole.adminTenant])),
+      ),
     );
     expect(find.text('Suscripción'), findsOneWidget);
 
     await tester.pumpWidget(
-      _appConDashboardMockeado(AdminShell(user: _userWith([UserRole.superAdmin]))),
+      _appConDashboardMockeado(
+        AdminShell(user: _userWith([UserRole.superAdmin])),
+      ),
     );
     expect(find.text('Suscripción'), findsNothing);
   });
 
-  testWidgets('las secciones del sidebar se navegan con teclado y anuncian su estado', (
-    tester,
-  ) async {
-    await useDesktopSurface(tester);
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(
-      _appConDashboardMockeado(AdminShell(user: _userWith([UserRole.adminTenant]))),
-    );
+  testWidgets(
+    'las secciones del sidebar se navegan con teclado y anuncian su estado',
+    (tester) async {
+      await useDesktopSurface(tester);
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _appConDashboardMockeado(
+          AdminShell(user: _userWith([UserRole.adminTenant])),
+        ),
+      );
 
-    final dashboard = tester.getSemantics(find.text('Dashboard').first);
-    expect(dashboard.flagsCollection.isButton, isTrue);
-    expect(dashboard.flagsCollection.isSelected, Tristate.isTrue);
+      final dashboard = tester.getSemantics(find.text('Dashboard').first);
+      expect(dashboard.flagsCollection.isButton, isTrue);
+      expect(dashboard.flagsCollection.isSelected, Tristate.isTrue);
 
-    // Tab → primera sección (Dashboard), Tab → Agenda, Enter la abre.
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    expect(find.text('Reservas de la sucursal'), findsOneWidget);
-    handle.dispose();
-  });
+      // Tab → primera sección (Dashboard), Tab → Agenda, Enter la abre.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(find.text('Reservas de la sucursal'), findsOneWidget);
+      handle.dispose();
+    },
+  );
 }

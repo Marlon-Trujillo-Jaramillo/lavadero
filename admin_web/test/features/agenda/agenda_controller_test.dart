@@ -53,9 +53,14 @@ void main() {
   }
 
   test('carga sucursales y la agenda del día ordenada por hora', () async {
-    when(() => scheduling.listarSucursales()).thenAnswer((_) async => const [sucursal]);
     when(
-      () => scheduling.agendaDelDia(sucursalId: 'b1', fecha: any(named: 'fecha')),
+      () => scheduling.listarSucursales(),
+    ).thenAnswer((_) async => const [sucursal]);
+    when(
+      () => scheduling.agendaDelDia(
+        sucursalId: 'b1',
+        fecha: any(named: 'fecha'),
+      ),
     ).thenAnswer((_) async => [reserva('r2', 11), reserva('r1', 9)]);
 
     await iniciar();
@@ -66,41 +71,63 @@ void main() {
     expect(state.contar(ReservaEstado.pendiente), 2);
   });
 
-  test('recargar() reintenta las sucursales si su carga había fallado', () async {
-    when(
-      () => scheduling.listarSucursales(),
-    ).thenThrow(const ApiException(message: 'Sin conexión'));
-    await iniciar();
-    expect(container.read(agendaControllerProvider).errorMessage, 'Sin conexión');
+  test(
+    'recargar() reintenta las sucursales si su carga había fallado',
+    () async {
+      when(
+        () => scheduling.listarSucursales(),
+      ).thenThrow(const ApiException(message: 'Sin conexión'));
+      await iniciar();
+      expect(
+        container.read(agendaControllerProvider).errorMessage,
+        'Sin conexión',
+      );
 
-    when(() => scheduling.listarSucursales()).thenAnswer((_) async => const [sucursal]);
-    when(
-      () => scheduling.agendaDelDia(sucursalId: 'b1', fecha: any(named: 'fecha')),
-    ).thenAnswer((_) async => [reserva('r1', 9)]);
-    await container.read(agendaControllerProvider.notifier).recargar();
+      when(
+        () => scheduling.listarSucursales(),
+      ).thenAnswer((_) async => const [sucursal]);
+      when(
+        () => scheduling.agendaDelDia(
+          sucursalId: 'b1',
+          fecha: any(named: 'fecha'),
+        ),
+      ).thenAnswer((_) async => [reserva('r1', 9)]);
+      await container.read(agendaControllerProvider.notifier).recargar();
 
-    final state = container.read(agendaControllerProvider);
-    expect(state.errorMessage, isNull);
-    expect(state.reservas, hasLength(1));
-  });
+      final state = container.read(agendaControllerProvider);
+      expect(state.errorMessage, isNull);
+      expect(state.reservas, hasLength(1));
+    },
+  );
 
-  test('si falla la carga de otro día no quedan las reservas del día anterior', () async {
-    when(() => scheduling.listarSucursales()).thenAnswer((_) async => const [sucursal]);
-    when(
-      () => scheduling.agendaDelDia(sucursalId: 'b1', fecha: any(named: 'fecha')),
-    ).thenAnswer((_) async => [reserva('r1', 9)]);
-    await iniciar();
+  test(
+    'si falla la carga de otro día no quedan las reservas del día anterior',
+    () async {
+      when(
+        () => scheduling.listarSucursales(),
+      ).thenAnswer((_) async => const [sucursal]);
+      when(
+        () => scheduling.agendaDelDia(
+          sucursalId: 'b1',
+          fecha: any(named: 'fecha'),
+        ),
+      ).thenAnswer((_) async => [reserva('r1', 9)]);
+      await iniciar();
 
-    when(
-      () => scheduling.agendaDelDia(sucursalId: 'b1', fecha: any(named: 'fecha')),
-    ).thenThrow(const ApiException(message: 'Error'));
-    final hoy = container.read(agendaControllerProvider).fecha;
-    await container
-        .read(agendaControllerProvider.notifier)
-        .irADia(hoy.add(const Duration(days: 1)));
+      when(
+        () => scheduling.agendaDelDia(
+          sucursalId: 'b1',
+          fecha: any(named: 'fecha'),
+        ),
+      ).thenThrow(const ApiException(message: 'Error'));
+      final hoy = container.read(agendaControllerProvider).fecha;
+      await container
+          .read(agendaControllerProvider.notifier)
+          .irADia(hoy.add(const Duration(days: 1)));
 
-    final state = container.read(agendaControllerProvider);
-    expect(state.reservas, isEmpty);
-    expect(state.errorMessage, 'Error');
-  });
+      final state = container.read(agendaControllerProvider);
+      expect(state.reservas, isEmpty);
+      expect(state.errorMessage, 'Error');
+    },
+  );
 }

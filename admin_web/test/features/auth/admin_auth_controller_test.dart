@@ -25,8 +25,7 @@ void main() {
 
   setUp(() async {
     authRepository = MockAuthRepository();
-    when(() => authRepository.restoreSession())
-        .thenAnswer((_) async => null);
+    when(() => authRepository.restoreSession()).thenAnswer((_) async => null);
 
     container = ProviderContainer(
       overrides: [authRepositoryProvider.overrideWithValue(authRepository)],
@@ -53,7 +52,9 @@ void main() {
       ),
     ).thenAnswer((_) async => authResponse);
 
-    await container.read(adminAuthControllerProvider.notifier).login(
+    await container
+        .read(adminAuthControllerProvider.notifier)
+        .login(
           tenantSlug: 'lavadero-central',
           email: 'dueno@example.com',
           password: 'secret123',
