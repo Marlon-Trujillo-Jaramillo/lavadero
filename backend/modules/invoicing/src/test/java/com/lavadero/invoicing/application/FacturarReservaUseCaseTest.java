@@ -224,6 +224,8 @@ class FacturarReservaUseCaseTest {
         null,
         null,
         null,
+        null,
+        null,
         null);
   }
 }

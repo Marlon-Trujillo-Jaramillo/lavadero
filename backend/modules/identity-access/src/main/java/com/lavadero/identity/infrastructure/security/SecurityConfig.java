@@ -82,6 +82,11 @@ public class SecurityConfig {
                     // SUPER_ADMIN en el propio controlador.
                     .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/tenants")
                     .permitAll()
+                    // Web pública del negocio (spec 020): solo lectura, sin sesión, con tope
+                    // por IP en RateLimitFilter.
+                    .requestMatchers(
+                        org.springframework.http.HttpMethod.GET, "/api/v1/publico/negocios/*")
+                    .permitAll()
                     .anyRequest()
                     .authenticated())
         .addFilterBefore(new RateLimitFilter(), UsernamePasswordAuthenticationFilter.class)

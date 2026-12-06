@@ -64,4 +64,46 @@ class DisponibilidadServiceTest {
 
     assertThat(hayCupo).isTrue();
   }
+
+  @Test
+  void empleado_ocupado_si_tiene_otra_reserva_activa_solapada() {
+    UUID barbero = UUID.randomUUID();
+    Reserva suya = reservaEn(Instant.parse("2026-08-01T10:00:00Z"), 30);
+    suya.asignarEmpleado(barbero);
+    Reserva deOtro = reservaEn(Instant.parse("2026-08-01T11:00:00Z"), 30);
+    deOtro.asignarEmpleado(UUID.randomUUID());
+
+    assertThat(
+            DisponibilidadService.empleadoLibre(
+                barbero,
+                List.of(suya, deOtro),
+                Instant.parse("2026-08-01T10:15:00Z"),
+                Instant.parse("2026-08-01T10:45:00Z"),
+                null))
+        .isFalse();
+    assertThat(
+            DisponibilidadService.empleadoLibre(
+                barbero,
+                List.of(suya, deOtro),
+                Instant.parse("2026-08-01T11:00:00Z"),
+                Instant.parse("2026-08-01T11:30:00Z"),
+                null))
+        .isTrue();
+  }
+
+  @Test
+  void al_reasignar_la_propia_reserva_no_cuenta_como_choque() {
+    UUID barbero = UUID.randomUUID();
+    Reserva suya = reservaEn(Instant.parse("2026-08-01T10:00:00Z"), 30);
+    suya.asignarEmpleado(barbero);
+
+    assertThat(
+            DisponibilidadService.empleadoLibre(
+                barbero,
+                List.of(suya),
+                suya.getFechaHoraInicio(),
+                suya.getFechaHoraFin(),
+                suya.getId()))
+        .isTrue();
+  }
 }

@@ -71,6 +71,17 @@ class FiltrosWebhookPublicoTest {
   }
 
   @Test
+  void laWebPublicaCompartePorIpUnSoloCupoParaTodosLosSlugs() throws Exception {
+    RateLimitFilter filtro = new RateLimitFilter();
+
+    for (int i = 0; i < 60; i++) {
+      // Cambiar de slug no da un cupo nuevo.
+      assertThat(estado(filtro, "/api/v1/publico/negocios/negocio-" + i)).isEqualTo(200);
+    }
+    assertThat(estado(filtro, "/api/v1/publico/negocios/otro")).isEqualTo(429);
+  }
+
+  @Test
   void elWebhookTieneUnBucketPropioMasHolgadoQueElLogin() throws Exception {
     RateLimitFilter filtro = new RateLimitFilter();
 

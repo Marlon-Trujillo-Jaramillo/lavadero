@@ -18,6 +18,9 @@ class BookingState {
     this.cupon,
     this.cuponError,
     this.isAplicandoCupon = false,
+    this.profesionales = const [],
+    this.horariosLibres,
+    this.isCargandoHorarios = false,
   });
 
   final List<ServiceItem> servicios;
@@ -41,6 +44,14 @@ class BookingState {
   final String? cuponError;
   final bool isAplicandoCupon;
 
+  /// Empleados de la sucursal elegida. Vacío = el paso no aparece.
+  final List<Profesional> profesionales;
+
+  /// Horarios libres del día según el backend. `null` mientras no se hayan
+  /// cargado o si falló: la pantalla usa entonces su grilla fija.
+  final List<DateTime>? horariosLibres;
+  final bool isCargandoHorarios;
+
   BookingState copyWith({
     List<ServiceItem>? servicios,
     List<Sucursal>? sucursales,
@@ -57,6 +68,10 @@ class BookingState {
     String? cuponError,
     bool limpiarCuponError = false,
     bool? isAplicandoCupon,
+    List<Profesional>? profesionales,
+    List<DateTime>? horariosLibres,
+    bool limpiarHorarios = false,
+    bool? isCargandoHorarios,
   }) {
     return BookingState(
       servicios: servicios ?? this.servicios,
@@ -70,6 +85,11 @@ class BookingState {
       cupon: limpiarCupon ? null : (cupon ?? this.cupon),
       cuponError: limpiarCuponError ? null : (cuponError ?? this.cuponError),
       isAplicandoCupon: isAplicandoCupon ?? this.isAplicandoCupon,
+      profesionales: profesionales ?? this.profesionales,
+      horariosLibres: limpiarHorarios
+          ? null
+          : (horariosLibres ?? this.horariosLibres),
+      isCargandoHorarios: isCargandoHorarios ?? this.isCargandoHorarios,
     );
   }
 }
@@ -81,6 +101,10 @@ class BookingController extends Notifier<BookingState> {
   /// Cada cotización lleva un número: si el cliente cambia de hora antes de
   /// que llegue la respuesta anterior, esa respuesta se descarta.
   int _cotizacion = 0;
+
+  /// Igual para profesionales y horarios libres: gana la última consulta.
+  int _consultaProfesionales = 0;
+  int _consultaHorarios = 0;
 
   @override
   BookingState build() {
@@ -120,6 +144,7 @@ class BookingController extends Notifier<BookingState> {
     required String servicioId,
     required DateTime fechaHoraInicio,
     String? vehiculoId,
+    String? empleadoId,
   }) async {
     state = state.copyWith(isSubmitting: true, clearError: true);
     try {
@@ -133,11 +158,66 @@ class BookingController extends Notifier<BookingState> {
                 ? vehiculoId
                 : null,
             codigoCupon: state.cupon,
+            empleadoId: empleadoId,
           );
       state = state.copyWith(isSubmitting: false, reservaCreada: reserva);
     } on ApiException catch (e) {
       state = state.copyWith(isSubmitting: false, errorMessage: e.message);
     }
+  }
+
+  /// Empleados de la sucursal. Si no se pueden cargar, el paso no aparece:
+  /// reservar sin elegir empleado sigue funcionando.
+  Future<void> cargarProfesionales(String sucursalId) async {
+    final consulta = ++_consultaProfesionales;
+    // Nunca se muestran (ni se pueden elegir) los de la sucursal anterior.
+    state = state.copyWith(profesionales: const []);
+    try {
+      final profesionales = await ref
+          .read(schedulingRepositoryProvider)
+          .listarProfesionales(sucursalId);
+      if (consulta != _consultaProfesionales) return;
+      state = state.copyWith(profesionales: profesionales);
+    } on ApiException {
+      if (consulta != _consultaProfesionales) return;
+      state = state.copyWith(profesionales: const []);
+    }
+  }
+
+  /// Horarios libres del día (con el empleado si eligió uno). Si falla, se
+  /// vuelve a la grilla fija de la pantalla para no bloquear la reserva.
+  Future<void> cargarHorarios({
+    required String sucursalId,
+    required String servicioId,
+    required DateTime fecha,
+    String? empleadoId,
+  }) async {
+    final consulta = ++_consultaHorarios;
+    state = state.copyWith(limpiarHorarios: true, isCargandoHorarios: true);
+    try {
+      final horarios = await ref
+          .read(schedulingRepositoryProvider)
+          .horariosLibres(
+            sucursalId: sucursalId,
+            servicioId: servicioId,
+            fecha: fecha,
+            empleadoId: empleadoId,
+          );
+      if (consulta != _consultaHorarios) return;
+      state = state.copyWith(
+        horariosLibres: horarios,
+        isCargandoHorarios: false,
+      );
+    } on ApiException {
+      if (consulta != _consultaHorarios) return;
+      state = state.copyWith(isCargandoHorarios: false);
+    }
+  }
+
+  /// Sin servicio o sucursal no hay qué consultar: se descarta lo anterior.
+  void limpiarHorarios() {
+    _consultaHorarios++;
+    state = state.copyWith(limpiarHorarios: true, isCargandoHorarios: false);
   }
 
   /// Cotiza el precio del servicio a esa hora con el cupón aplicado (si hay).
@@ -212,6 +292,7 @@ class BookingController extends Notifier<BookingState> {
       servicios: state.servicios,
       sucursales: state.sucursales,
       vehiculos: state.vehiculos,
+      profesionales: state.profesionales,
     );
   }
 
@@ -228,6 +309,37 @@ class BookingController extends Notifier<BookingState> {
     }
   }
 }
+
+/// Profesional elegido desde el inicio (fila de barberos) antes de abrir
+/// "Reservar"; `null` = "Cualquiera". La pantalla de reserva lo mantiene al día
+/// con su propia elección.
+final profesionalElegidoProvider =
+    NotifierProvider<ProfesionalElegidoController, String?>(
+      ProfesionalElegidoController.new,
+    );
+
+class ProfesionalElegidoController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void elegir(String? id) => state = id;
+}
+
+/// Profesionales para la fila del inicio: solo si el negocio tiene una única
+/// sucursal (con varias no se sabe de cuál mostrarlos). Si falla, la fila no
+/// aparece: reservar no depende de ella.
+final profesionalesDelInicioProvider = FutureProvider<List<Profesional>>((
+  ref,
+) async {
+  final repo = ref.read(schedulingRepositoryProvider);
+  try {
+    final sucursales = await repo.listarSucursales();
+    if (sucursales.length != 1) return const [];
+    return await repo.listarProfesionales(sucursales.single.id);
+  } on ApiException {
+    return const [];
+  }
+});
 
 /// Servicio elegido para reservar. Vive fuera de la pantalla porque se puede
 /// elegir desde el inicio (tarjeta de servicio) antes de abrir "Reservar".

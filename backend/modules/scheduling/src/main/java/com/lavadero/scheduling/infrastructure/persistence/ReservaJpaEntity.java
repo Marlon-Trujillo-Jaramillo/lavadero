@@ -68,6 +68,12 @@ public class ReservaJpaEntity {
   @Column(name = "precio_lista")
   private BigDecimal precioLista;
 
+  @Column(name = "empleado_id")
+  private UUID empleadoId;
+
+  @Column(name = "comision_porcentaje")
+  private BigDecimal comisionPorcentaje;
+
   protected ReservaJpaEntity() {}
 
   public ReservaJpaEntity(
@@ -85,7 +91,9 @@ public class ReservaJpaEntity {
       UUID vehiculoId,
       String vehiculoPlaca,
       UUID promocionId,
-      BigDecimal precioLista) {
+      BigDecimal precioLista,
+      UUID empleadoId,
+      BigDecimal comisionPorcentaje) {
     this.id = id;
     this.tenantId = tenantId;
     this.sucursalId = sucursalId;
@@ -101,6 +109,8 @@ public class ReservaJpaEntity {
     this.vehiculoPlaca = vehiculoPlaca;
     this.promocionId = promocionId;
     this.precioLista = precioLista;
+    this.empleadoId = empleadoId;
+    this.comisionPorcentaje = comisionPorcentaje;
   }
 
   public UUID getId() {
@@ -161,5 +171,13 @@ public class ReservaJpaEntity {
 
   public BigDecimal getPrecioLista() {
     return precioLista;
+  }
+
+  public UUID getEmpleadoId() {
+    return empleadoId;
+  }
+
+  public BigDecimal getComisionPorcentaje() {
+    return comisionPorcentaje;
   }
 }

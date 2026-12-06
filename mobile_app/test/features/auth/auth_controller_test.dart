@@ -24,13 +24,10 @@ void main() {
 
   setUp(() async {
     authRepository = MockAuthRepository();
-    when(() => authRepository.restoreSession())
-        .thenAnswer((_) async => null);
+    when(() => authRepository.restoreSession()).thenAnswer((_) async => null);
 
     container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(authRepository),
-      ],
+      overrides: [authRepositoryProvider.overrideWithValue(authRepository)],
     );
     addTearDown(container.dispose);
 
@@ -44,26 +41,30 @@ void main() {
     expect(container.read(authControllerProvider), isA<AuthUnauthenticated>());
   });
 
-  test('login() moves state to AuthAuthenticated with the returned user',
-      () async {
-    when(
-      () => authRepository.login(
-        tenantSlug: any(named: 'tenantSlug'),
-        email: any(named: 'email'),
-        password: any(named: 'password'),
-      ),
-    ).thenAnswer((_) async => authResponse);
+  test(
+    'login() moves state to AuthAuthenticated with the returned user',
+    () async {
+      when(
+        () => authRepository.login(
+          tenantSlug: any(named: 'tenantSlug'),
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+        ),
+      ).thenAnswer((_) async => authResponse);
 
-    await container.read(authControllerProvider.notifier).login(
-          tenantSlug: 'lavadero-central',
-          email: 'cliente@example.com',
-          password: 'secret123',
-        );
+      await container
+          .read(authControllerProvider.notifier)
+          .login(
+            tenantSlug: 'lavadero-central',
+            email: 'cliente@example.com',
+            password: 'secret123',
+          );
 
-    final state = container.read(authControllerProvider);
-    expect(state, isA<AuthAuthenticated>());
-    expect((state as AuthAuthenticated).user.email, 'cliente@example.com');
-  });
+      final state = container.read(authControllerProvider);
+      expect(state, isA<AuthAuthenticated>());
+      expect((state as AuthAuthenticated).user.email, 'cliente@example.com');
+    },
+  );
 
   test('logout() moves state back to AuthUnauthenticated', () async {
     when(

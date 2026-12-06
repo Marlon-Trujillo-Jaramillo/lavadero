@@ -1,4 +1,5 @@
 export 'auth_layout.dart';
+export 'carrusel_iman.dart';
 export 'avatar_initials.dart';
 export 'cabecera_colapsable.dart';
 export 'coming_soon_placeholder.dart';
@@ -6,9 +7,12 @@ export 'confirm_dialog.dart';
 export 'conteo_animado.dart';
 export 'empty_state.dart';
 export 'error_banner.dart';
+export 'escena_scroll.dart';
 export 'fade_slide_in.dart';
 export 'glass_pill.dart';
+export 'heroe_foto.dart';
 export 'icon_badge.dart';
+export 'inclinacion_puntero.dart';
 export 'inline_spinner.dart';
 export 'lavadero_card.dart';
 export 'lavadero_form_dialog.dart';

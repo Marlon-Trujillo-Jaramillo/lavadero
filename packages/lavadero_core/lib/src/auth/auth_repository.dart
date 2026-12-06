@@ -14,8 +14,8 @@ import 'token_storage.dart';
 /// app (ver `main_*.dart` bootstrap) cuando ya hay una sesión guardada.
 class AuthRepository {
   AuthRepository({required Dio dio, required TokenStorage tokenStorage})
-      : _dio = dio,
-        _tokenStorage = tokenStorage;
+    : _dio = dio,
+      _tokenStorage = tokenStorage;
 
   final Dio _dio;
   final TokenStorage _tokenStorage;

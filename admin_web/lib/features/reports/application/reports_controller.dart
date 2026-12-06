@@ -10,6 +10,7 @@ class ReportsState {
     this.resumen,
     this.finanzas,
     this.gastos = const [],
+    this.comisiones,
     this.isLoading = false,
     this.errorMessage,
     DateTime? desde,
@@ -20,6 +21,9 @@ class ReportsState {
   final ResumenVentas? resumen;
   final ResumenFinanciero? finanzas;
   final List<Gasto> gastos;
+
+  /// `null` si no se pudo cargar: el resto del reporte se muestra igual.
+  final ResumenComisiones? comisiones;
   final bool isLoading;
   final String? errorMessage;
   final DateTime desde;
@@ -29,6 +33,8 @@ class ReportsState {
     ResumenVentas? resumen,
     ResumenFinanciero? finanzas,
     List<Gasto>? gastos,
+    ResumenComisiones? comisiones,
+    bool limpiarComisiones = false,
     bool? isLoading,
     String? errorMessage,
     bool clearError = false,
@@ -39,6 +45,7 @@ class ReportsState {
       resumen: resumen ?? this.resumen,
       finanzas: finanzas ?? this.finanzas,
       gastos: gastos ?? this.gastos,
+      comisiones: limpiarComisiones ? null : (comisiones ?? this.comisiones),
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       desde: desde ?? this.desde,
@@ -61,19 +68,31 @@ class ReportsController extends Notifier<ReportsState> {
     state = state.copyWith(isLoading: true, clearError: true);
     final repo = ref.read(schedulingRepositoryProvider);
     try {
-      final (resumen, finanzas, gastos) = await (
+      final (resumen, finanzas, gastos, comisiones) = await (
         repo.resumenVentas(desde: state.desde, hasta: state.hasta),
         repo.resumenFinanciero(desde: state.desde, hasta: state.hasta),
         repo.listarGastos(desde: state.desde, hasta: state.hasta),
+        _comisiones(repo),
       ).wait;
       state = state.copyWith(
         resumen: resumen,
         finanzas: finanzas,
         gastos: gastos,
+        comisiones: comisiones,
+        // Si fallaron, no quedan las del periodo anterior bajo el nuevo rango.
+        limpiarComisiones: comisiones == null,
         isLoading: false,
       );
     } on ApiException catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.message);
+    }
+  }
+
+  Future<ResumenComisiones?> _comisiones(SchedulingRepository repo) async {
+    try {
+      return await repo.comisiones(desde: state.desde, hasta: state.hasta);
+    } on ApiException {
+      return null;
     }
   }
 

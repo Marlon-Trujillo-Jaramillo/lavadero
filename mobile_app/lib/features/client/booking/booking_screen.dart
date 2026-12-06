@@ -11,13 +11,14 @@ import '../vehicles/vehicles_screen.dart';
 import 'application/booking_controller.dart';
 
 /// Reserva de un servicio del catálogo, en una sucursal, para un horario, en
-/// pasos: servicio → día → hora → sucursal → confirmar. Consume
+/// pasos: servicio → día → sucursal → empleado → hora → confirmar. Consume
 /// `/api/v1/agenda/reservas` (vía `SchedulingRepository`) y el catálogo de
 /// servicios activos.
 ///
-/// Los horarios se ofrecen en una grilla fija ([_apertura]–[_cierre] cada
+/// Los horarios salen de `horarios-libres` (con el empleado si eligió uno). Si
+/// esa consulta falla se ofrece una grilla fija ([_apertura]–[_cierre] cada
 /// [_intervaloMinutos]); el backend sigue siendo quien valida capacidad y
-/// solapes (no hay endpoint de disponibilidad todavía).
+/// solapes.
 class BookingScreen extends ConsumerStatefulWidget {
   const BookingScreen({super.key});
 
@@ -49,6 +50,9 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   DateTime? _horario;
   Sucursal? _sucursal;
 
+  /// Empleado elegido; `null` = "Cualquiera".
+  String? _empleadoId;
+
   /// Vehículo elegido. Mientras el cliente no elija, se propone el más
   /// reciente; "Sin vehículo" es una elección válida (null).
   String? _vehiculoId;
@@ -58,10 +62,72 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   void initState() {
     super.initState();
     final ahora = DateTime.now();
+    _empleadoId = ref.read(profesionalElegidoProvider);
     // Si ya no quedan horarios hoy, se arranca en mañana.
     _dia = _horariosDe(_soloFecha(ahora), ahora).isEmpty
         ? _soloFecha(ahora).add(const Duration(days: 1))
         : _soloFecha(ahora);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _sincronizar();
+    });
+  }
+
+  /// Carga empleados y horarios de la sucursal efectiva (al abrir y cuando
+  /// llegan las sucursales).
+  void _sincronizar() {
+    final sucursal = _sucursalEfectiva(
+      ref.read(bookingControllerProvider).sucursales,
+    );
+    if (sucursal != null) {
+      ref
+          .read(bookingControllerProvider.notifier)
+          .cargarProfesionales(sucursal.id);
+    }
+    _cargarHorarios(ref.read(servicioElegidoProvider), sucursal);
+  }
+
+  void _cargarHorarios(ServiceItem? servicio, Sucursal? sucursal) {
+    final controller = ref.read(bookingControllerProvider.notifier);
+    if (servicio == null || sucursal == null) {
+      controller.limpiarHorarios();
+      return;
+    }
+    controller.cargarHorarios(
+      sucursalId: sucursal.id,
+      servicioId: servicio.id,
+      fecha: _dia,
+      empleadoId: _empleadoId,
+    );
+  }
+
+  void _elegirSucursal(Sucursal sucursal, ServiceItem? servicio) {
+    setState(() {
+      _sucursal = sucursal;
+      _empleadoId = null;
+      _horario = null;
+    });
+    _recordarEmpleado(null);
+    ref
+        .read(bookingControllerProvider.notifier)
+        .cargarProfesionales(sucursal.id);
+    _cargarHorarios(servicio, sucursal);
+    _cotizar(servicio, null);
+  }
+
+  void _elegirEmpleado(String? id, ServiceItem? servicio, Sucursal? sucursal) {
+    setState(() {
+      _empleadoId = id;
+      _horario = null;
+    });
+    _recordarEmpleado(id);
+    _cargarHorarios(servicio, sucursal);
+    _cotizar(servicio, null);
+  }
+
+  /// Mantiene al día la elección compartida con el inicio (fila de barberos).
+  void _recordarEmpleado(String? id) {
+    final elegido = ref.read(profesionalElegidoProvider.notifier);
+    if (ref.read(profesionalElegidoProvider) != id) elegido.elegir(id);
   }
 
   String? _vehiculoEfectivo(List<Vehiculo> vehiculos) =>
@@ -101,16 +167,20 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
           servicioId: servicio.id,
           fechaHoraInicio: horario,
           vehiculoId: vehiculoId,
+          empleadoId: _empleadoId,
         );
   }
 
   void _reiniciar() {
     ref.read(bookingControllerProvider.notifier).reiniciar();
     ref.read(servicioElegidoProvider.notifier).elegir(null);
+    ref.read(profesionalElegidoProvider.notifier).elegir(null);
     setState(() {
       _horario = null;
+      _empleadoId = null;
       _vehiculoElegido = false;
     });
+    _sincronizar();
   }
 
   void _verMisReservas() {
@@ -127,7 +197,18 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
 
     // El precio depende del servicio y la hora (precios por horario, cupón).
     ref.listen(servicioElegidoProvider, (previous, next) {
-      if (previous?.id != next?.id) _cotizar(next, _horario);
+      if (previous?.id != next?.id) {
+        setState(() => _horario = null);
+        _cotizar(next, null);
+        _cargarHorarios(next, _sucursalEfectiva(state.sucursales));
+      }
+    });
+
+    // Elegido desde la fila de barberos del inicio.
+    ref.listen(profesionalElegidoProvider, (previous, next) {
+      if (next != _empleadoId) {
+        _elegirEmpleado(next, servicio, _sucursalEfectiva(state.sucursales));
+      }
     });
 
     // Al confirmar, "Mis reservas" (y el héroe del inicio) se refrescan.
@@ -135,6 +216,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
       if (previous?.reservaCreada == null && next.reservaCreada != null) {
         ref.read(myReservationsControllerProvider.notifier).cargar();
       }
+      if (previous?.sucursales != next.sucursales) _sincronizar();
     });
 
     final creada = state.reservaCreada;
@@ -164,7 +246,17 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
         ? _vehiculoEfectivo(state.vehiculos)
         : null;
     final ahora = DateTime.now();
-    final horarios = _horariosDe(_dia, ahora);
+    final libres = state.horariosLibres;
+    final horarios = libres != null
+        ? [for (final h in libres) h.toLocal()]
+        : _horariosDe(_dia, ahora);
+    var n = 2;
+    final nSucursal = state.sucursales.length > 1 ? ++n : 0;
+    final hayProfesionales = state.profesionales.isNotEmpty;
+    final nEmpleado = hayProfesionales ? ++n : 0;
+    final nHora = ++n;
+    final nVehiculo = t.usaVehiculos ? ++n : 0;
+    final nCupon = ++n;
     final puedeReservar = !state.isLoading && state.servicios.isNotEmpty;
 
     return Scaffold(
@@ -260,6 +352,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                               _horario = null;
                             });
                             _cotizar(servicio, null);
+                            _cargarHorarios(servicio, sucursal);
                           },
                         ),
                       ],
@@ -267,11 +360,58 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                   ),
                 ),
               ),
+              if (state.sucursales.length > 1)
+                _Paso(
+                  numero: nSucursal,
+                  titulo: 'Sucursal',
+                  completo: sucursal != null,
+                  child: Column(
+                    children: [
+                      for (final s in state.sucursales) ...[
+                        _SucursalOpcion(
+                          sucursal: s,
+                          seleccionada: s.id == sucursal?.id,
+                          onTap: () => _elegirSucursal(s, servicio),
+                        ),
+                        const SizedBox(height: LavaderoSpacing.sm),
+                      ],
+                    ],
+                  ),
+                )
+              else if (sucursal != null)
+                _SucursalUnica(sucursal: sucursal),
+              if (hayProfesionales)
+                _Paso(
+                  numero: nEmpleado,
+                  titulo: Terminos.capitalizar(t.empleado),
+                  completo: true,
+                  child: Column(
+                    children: [
+                      _EmpleadoOpcion(
+                        nombre: 'Cualquiera',
+                        seleccionado: _empleadoId == null,
+                        onTap: () => _elegirEmpleado(null, servicio, sucursal),
+                      ),
+                      for (final p in state.profesionales) ...[
+                        const SizedBox(height: LavaderoSpacing.sm),
+                        _EmpleadoOpcion(
+                          nombre: p.nombre,
+                          avatar: true,
+                          seleccionado: _empleadoId == p.id,
+                          onTap: () =>
+                              _elegirEmpleado(p.id, servicio, sucursal),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               _Paso(
-                numero: 3,
+                numero: nHora,
                 titulo: 'Hora',
                 completo: _horario != null,
-                child: horarios.isEmpty
+                child: state.isCargandoHorarios
+                    ? const SkeletonList.inline(itemCount: 2)
+                    : horarios.isEmpty
                     ? Text(
                         'Ya no quedan horarios este día. Prueba con otro.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -295,29 +435,9 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                         ],
                       ),
               ),
-              if (state.sucursales.length > 1)
-                _Paso(
-                  numero: 4,
-                  titulo: 'Sucursal',
-                  completo: sucursal != null,
-                  child: Column(
-                    children: [
-                      for (final s in state.sucursales) ...[
-                        _SucursalOpcion(
-                          sucursal: s,
-                          seleccionada: s.id == sucursal?.id,
-                          onTap: () => setState(() => _sucursal = s),
-                        ),
-                        const SizedBox(height: LavaderoSpacing.sm),
-                      ],
-                    ],
-                  ),
-                )
-              else if (sucursal != null)
-                _SucursalUnica(sucursal: sucursal),
               if (t.usaVehiculos)
                 _Paso(
-                  numero: state.sucursales.length > 1 ? 5 : 4,
+                  numero: nVehiculo,
                   titulo: 'Vehículo (opcional)',
                   completo: vehiculoId != null,
                   child: _VehiculoOpciones(
@@ -328,9 +448,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                   ),
                 ),
               _Paso(
-                numero:
-                    (state.sucursales.length > 1 ? 5 : 4) +
-                    (t.usaVehiculos ? 1 : 0),
+                numero: nCupon,
                 titulo: 'Cupón (opcional)',
                 completo: state.cupon != null,
                 child: _CuponPaso(
@@ -673,6 +791,53 @@ class _SucursalOpcion extends StatelessWidget {
   }
 }
 
+/// Opción del paso de empleado: "Cualquiera" o una persona con su avatar.
+class _EmpleadoOpcion extends StatelessWidget {
+  const _EmpleadoOpcion({
+    required this.nombre,
+    required this.seleccionado,
+    required this.onTap,
+    this.avatar = false,
+  });
+
+  final String nombre;
+  final bool seleccionado;
+  final bool avatar;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return LavaderoCard(
+      onTap: onTap,
+      color: seleccionado
+          ? scheme.primaryContainer.withValues(alpha: 0.5)
+          : null,
+      child: Row(
+        children: [
+          if (avatar)
+            AvatarInitials(name: nombre)
+          else
+            const IconBadge(icon: Icons.groups_rounded),
+          const SizedBox(width: LavaderoSpacing.md),
+          Expanded(child: Text(nombre, style: theme.textTheme.titleSmall)),
+          AnimatedSwitcher(
+            duration: LavaderoMotion.fast,
+            child: Icon(
+              seleccionado
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              key: ValueKey(seleccionado),
+              color: seleccionado ? scheme.primary : scheme.outline,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Con una sola sucursal no hay nada que elegir: solo se informa dónde.
 class _SucursalUnica extends StatelessWidget {
   const _SucursalUnica({required this.sucursal});
@@ -892,6 +1057,12 @@ class _ConfirmacionReserva extends StatelessWidget {
                         icon: Icons.storefront_rounded,
                         label: 'Sucursal',
                         valor: sucursal!.nombre,
+                      ),
+                    if (reserva.empleadoNombre != null)
+                      _Detalle(
+                        icon: Icons.person_rounded,
+                        label: Terminos.capitalizar(terminos.empleado),
+                        valor: reserva.empleadoNombre!,
                       ),
                     if (terminos.usaVehiculos && reserva.vehiculoPlaca != null)
                       _Detalle(

@@ -1,5 +1,6 @@
 package com.lavadero.bootstrap.demo;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -18,7 +19,13 @@ public record DemoDefinicion(
     long claveBloqueo,
     CatalogoDemo catalogo) {
 
-  public record Empleado(String email, String nombre) {}
+  /** {@code comision}: porcentaje de comisión del empleado en el demo (spec 022). */
+  public record Empleado(String email, String nombre, BigDecimal comision) {
+
+    Empleado(String email, String nombre, String comision) {
+      this(email, nombre, new BigDecimal(comision));
+    }
+  }
 
   public static DemoDefinicion lavadero(String slug, String adminEmail, String adminClave) {
     return new DemoDefinicion(
@@ -29,7 +36,7 @@ public record DemoDefinicion(
         adminEmail,
         adminClave,
         2,
-        List.of(new Empleado("empleado@lavadero.app", "Empleado Demo")),
+        List.of(new Empleado("empleado@lavadero.app", "Empleado Demo", "40")),
         724911L,
         CatalogoDemo.LAVADERO);
   }
@@ -45,9 +52,9 @@ public record DemoDefinicion(
         adminClave,
         3,
         List.of(
-            new Empleado("andres@barberia.app", "Andrés Felipe Cárdenas"),
-            new Empleado("camilo@barberia.app", "Camilo Restrepo"),
-            new Empleado("julian@barberia.app", "Julián Ospina")),
+            new Empleado("andres@barberia.app", "Andrés Felipe Cárdenas", "50"),
+            new Empleado("camilo@barberia.app", "Camilo Restrepo", "45"),
+            new Empleado("julian@barberia.app", "Julián Ospina", "40")),
         724912L,
         CatalogoDemo.BARBERIA);
   }

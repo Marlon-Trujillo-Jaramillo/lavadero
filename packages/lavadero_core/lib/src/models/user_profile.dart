@@ -14,14 +14,14 @@ class UserProfile {
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
-        id: json['id'] as String,
-        email: json['email'] as String,
-        roles: (json['roles'] as List<dynamic>)
-            .map((value) => UserRole.fromWireValue(value as String))
-            .toList(),
-        tenantId: json['tenantId'] as String?,
-        sucursalId: json['sucursalId'] as String?,
-      );
+    id: json['id'] as String,
+    email: json['email'] as String,
+    roles: (json['roles'] as List<dynamic>)
+        .map((value) => UserRole.fromWireValue(value as String))
+        .toList(),
+    tenantId: json['tenantId'] as String?,
+    sucursalId: json['sucursalId'] as String?,
+  );
 
   final String id;
   final String email;
@@ -30,12 +30,12 @@ class UserProfile {
   final String? sucursalId;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'email': email,
-        'roles': roles.map((role) => role.wireValue).toList(),
-        'tenantId': tenantId,
-        'sucursalId': sucursalId,
-      };
+    'id': id,
+    'email': email,
+    'roles': roles.map((role) => role.wireValue).toList(),
+    'tenantId': tenantId,
+    'sucursalId': sucursalId,
+  };
 
   bool hasRole(UserRole role) => roles.contains(role);
 

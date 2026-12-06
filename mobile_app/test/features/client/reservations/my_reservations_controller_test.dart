@@ -24,17 +24,17 @@ void main() {
   );
 
   Reserva reservaConEstado(ReservaEstado estado) => Reserva(
-        id: 'r1',
-        sucursalId: 'suc-1',
-        servicioId: 'srv-1',
-        clienteId: 'cli-1',
-        fechaHoraInicio: DateTime(2026, 8, 10, 10),
-        fechaHoraFin: DateTime(2026, 8, 10, 10, 20),
-        duracionEstimadaMinutos: 20,
-        precio: 15000,
-        moneda: 'COP',
-        estado: estado,
-      );
+    id: 'r1',
+    sucursalId: 'suc-1',
+    servicioId: 'srv-1',
+    clienteId: 'cli-1',
+    fechaHoraInicio: DateTime(2026, 8, 10, 10),
+    fechaHoraFin: DateTime(2026, 8, 10, 10, 20),
+    duracionEstimadaMinutos: 20,
+    precio: 15000,
+    moneda: 'COP',
+    estado: estado,
+  );
 
   setUp(() {
     schedulingRepository = MockSchedulingRepository();
@@ -49,9 +49,12 @@ void main() {
   });
 
   test('carga las reservas y el catálogo al construirse', () async {
-    when(() => schedulingRepository.misReservas())
-        .thenAnswer((_) async => [reservaConEstado(ReservaEstado.pendiente)]);
-    when(() => catalogRepository.listarActivos()).thenAnswer((_) async => [servicio]);
+    when(
+      () => schedulingRepository.misReservas(),
+    ).thenAnswer((_) async => [reservaConEstado(ReservaEstado.pendiente)]);
+    when(
+      () => catalogRepository.listarActivos(),
+    ).thenAnswer((_) async => [servicio]);
 
     container.read(myReservationsControllerProvider);
     await Future<void>.delayed(Duration.zero);
@@ -63,13 +66,19 @@ void main() {
   });
 
   test('cancelar recarga la lista tras cancelar en el repositorio', () async {
-    when(() => schedulingRepository.misReservas())
-        .thenAnswer((_) async => [reservaConEstado(ReservaEstado.pendiente)]);
-    when(() => catalogRepository.listarActivos()).thenAnswer((_) async => [servicio]);
-    when(() => schedulingRepository.cancelar('r1'))
-        .thenAnswer((_) async => reservaConEstado(ReservaEstado.cancelada));
+    when(
+      () => schedulingRepository.misReservas(),
+    ).thenAnswer((_) async => [reservaConEstado(ReservaEstado.pendiente)]);
+    when(
+      () => catalogRepository.listarActivos(),
+    ).thenAnswer((_) async => [servicio]);
+    when(
+      () => schedulingRepository.cancelar('r1'),
+    ).thenAnswer((_) async => reservaConEstado(ReservaEstado.cancelada));
 
-    final controller = container.read(myReservationsControllerProvider.notifier);
+    final controller = container.read(
+      myReservationsControllerProvider.notifier,
+    );
     await Future<void>.delayed(Duration.zero);
 
     await controller.cancelar('r1');
@@ -79,9 +88,12 @@ void main() {
   });
 
   test('errores del repositorio quedan en errorMessage', () async {
-    when(() => schedulingRepository.misReservas())
-        .thenThrow(const ApiException(message: 'Sin conexión'));
-    when(() => catalogRepository.listarActivos()).thenAnswer((_) async => [servicio]);
+    when(
+      () => schedulingRepository.misReservas(),
+    ).thenThrow(const ApiException(message: 'Sin conexión'));
+    when(
+      () => catalogRepository.listarActivos(),
+    ).thenAnswer((_) async => [servicio]);
 
     await container.read(myReservationsControllerProvider.notifier).cargar();
 

@@ -45,6 +45,20 @@ void main() {
         hasta: any(named: 'hasta'),
       ),
     ).thenAnswer((_) async => const <Gasto>[]);
+    when(
+      () => schedulingRepository.comisiones(
+        desde: any(named: 'desde'),
+        hasta: any(named: 'hasta'),
+      ),
+    ).thenAnswer(
+      (_) async => const ResumenComisiones(
+        moneda: 'COP',
+        empleados: [],
+        serviciosSinAsignar: 0,
+        ventasSinAsignar: 0,
+        totalComisiones: 0,
+      ),
+    );
 
     container = ProviderContainer(
       overrides: [

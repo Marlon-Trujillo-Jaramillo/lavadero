@@ -42,4 +42,16 @@ class EmpleadoRepository {
       throw ApiException.fromDioException(e);
     }
   }
+
+  Future<Empleado> cambiarComision(String empleadoId, double porcentaje) async {
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/empleados/$empleadoId/comision',
+        data: {'porcentaje': porcentaje},
+      );
+      return Empleado.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
 }

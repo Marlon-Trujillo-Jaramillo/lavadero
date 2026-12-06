@@ -8,13 +8,13 @@ class ChecklistItem {
   });
 
   factory ChecklistItem.fromJson(Map<String, dynamic> json) => ChecklistItem(
-        tipo: json['tipo'] as String,
-        label: json['label'] as String,
-        completado: json['completado'] as bool,
-        completadoEn: json['completadoEn'] == null
-            ? null
-            : DateTime.parse(json['completadoEn'] as String),
-      );
+    tipo: json['tipo'] as String,
+    label: json['label'] as String,
+    completado: json['completado'] as bool,
+    completadoEn: json['completadoEn'] == null
+        ? null
+        : DateTime.parse(json['completadoEn'] as String),
+  );
 
   final String tipo;
   final String label;

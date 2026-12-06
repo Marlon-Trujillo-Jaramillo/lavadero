@@ -76,46 +76,46 @@ abstract final class LavaderoColors {
   static const Color transparent = Color(0x00000000);
 }
 
-/// Identidad "Navaja" (barbería, spec 019): negro cálido con latón. Siempre
-/// oscura. Los semánticos y el texto secundario están derivados para pasar
+/// Identidad "Navaja" (barbería, spec 019 con la paleta Grafito de la 023):
+/// grises neutros, texto blanco y dorado solo de acento. Siempre oscura. Los semánticos y el texto secundario están derivados para pasar
 /// 4.5:1 sobre [superficie], [tarjeta] y sus contenedores.
 abstract final class NavajaColors {
-  static const Color canvas = Color(0xFF0E0D0B);
-  static const Color superficie = Color(0xFF17150F);
-  static const Color tarjeta = Color(0xFF211E17);
-  static const Color borde = Color(0xFF3A3222);
-  static const Color laton = Color(0xFFD4AF6A);
-  static const Color ctaInicio = Color(0xFFE2C285);
-  static const Color ctaFin = Color(0xFFB08A45);
-  static const Color ctaTexto = Color(0xFF14110B);
-  static const Color texto = Color(0xFFEDE6D8);
+  static const Color canvas = Color(0xFF0B0B0C);
+  static const Color superficie = Color(0xFF131315);
+  static const Color tarjeta = Color(0xFF1A1A1D);
+  static const Color borde = Color(0xFF2C2C31);
+  static const Color laton = Color(0xFFE3B95C);
+  static const Color ctaInicio = Color(0xFFF0CD7A);
+  static const Color ctaFin = Color(0xFFC99A3E);
+  static const Color ctaTexto = Color(0xFF111111);
+  static const Color texto = Color(0xFFFFFFFF);
 
   /// Derivado de [texto]: más apagado, ≥4.5:1 sobre superficie y tarjeta.
-  static const Color textoSecundario = Color(0xFFB5AC9B);
+  static const Color textoSecundario = Color(0xFFA8A8B0);
 
-  /// Héroes: degradado cálido oscuro (no el CTA dorado).
-  static const Color profundoInicio = Color(0xFF2A2418);
-  static const Color profundoMedio = Color(0xFF17150F);
-  static const Color profundoFin = Color(0xFF0E0D0B);
+  /// Héroes: degradado grafito (no el CTA dorado).
+  static const Color profundoInicio = Color(0xFF1F1F22);
+  static const Color profundoMedio = Color(0xFF131315);
+  static const Color profundoFin = Color(0xFF0B0B0C);
 
   /// Texto suave oscuro sobre los degradados dorados.
-  static const Color ctaTextoSuave = Color(0xFF2A2210);
+  static const Color ctaTextoSuave = Color(0xFF2B2416);
 
   /// Latón profundo decorativo (sin texto encima).
-  static const Color latonProfundo = Color(0xFF8F6E2F);
+  static const Color latonProfundo = Color(0xFF9A7530);
 
   // Semánticos oscuros derivados.
   static const Color exito = Color(0xFF4FC995);
   static const Color alerta = Color(0xFFE8A93D);
   static const Color info = Color(0xFF6DB8D8);
   static const Color error = Color(0xFFF0707A);
-  static const Color exitoContenedor = Color(0xFF12281F);
-  static const Color alertaContenedor = Color(0xFF30230E);
+  static const Color exitoContenedor = Color(0xFF10241B);
+  static const Color alertaContenedor = Color(0xFF2B2110);
 
   // Roles del ColorScheme derivados del latón y las superficies.
-  static const Color latonContenedor = Color(0xFF332B18);
-  static const Color bordeFuerte = Color(0xFF6B5D3F);
-  static const Color errorContenedor = Color(0xFF3A1519);
+  static const Color latonContenedor = Color(0xFF2A2414);
+  static const Color bordeFuerte = Color(0xFF4A4A52);
+  static const Color errorContenedor = Color(0xFF341417);
   static const Color onErrorContenedor = Color(0xFFFFB3B8);
 }
 
@@ -256,6 +256,17 @@ abstract final class LavaderoSizes {
   static const double skeletonKpiHeight = 150;
   static const double skeletonKpiWidth = 260;
   static const double skeletonPanelHeight = 240;
+
+  /// Inicio premium del cliente (spec 023): alto del héroe con foto (fracción
+  /// de la pantalla, acotada), de las tarjetas con foto y del carrusel.
+  static const double heroeInmersivoFraccion = 0.82;
+  static const double heroeInmersivoMin = 560;
+  static const double heroeInmersivoMax = 780;
+  static const double tarjetaFotoAlto = 236;
+  static const double carruselAlto = 380;
+  static const double carruselFraccion = 0.78;
+  static const double carruselFraccionAncha = 0.42;
+  static const double barraProgreso = 3;
 }
 
 /// Anchos a partir de los cuales cambia el layout.
@@ -293,6 +304,25 @@ abstract final class LavaderoMotion {
   static const Duration revealDuracion = Duration(milliseconds: 360);
   static const Duration conteoDuracion = Duration(milliseconds: 900);
   static const double parallaxFactor = 0.35;
+
+  /// Inicio premium del cliente (spec 023). Inclinación máxima de una tarjeta
+  /// que sigue al puntero (radianes) y profundidad de la perspectiva.
+  static const double inclinacionMax = 0.12;
+  static const double perspectiva = 0.0012;
+
+  /// Píxeles que se mueve la foto del héroe siguiendo al mouse y zoom que gana
+  /// al bajar.
+  static const double punteroDesplazamiento = 14.0;
+  static const double heroeZoom = 0.10;
+
+  /// Escena ligada al scroll: zoom de cada foto durante su tramo y cuántas
+  /// pantallas de recorrido toma pasar de una foto a la siguiente.
+  static const double escenaZoom = 0.14;
+  static const double escenaPantallasPorFoto = 0.85;
+
+  /// Carrusel: cuánto se encogen y atenúan las tarjetas que no están al centro.
+  static const double carruselEscalaLateral = 0.12;
+  static const double carruselOpacidadLateral = 0.45;
 }
 
 /// Jerarquía tipográfica sobre Plus Jakarta Sans (empaquetada en
@@ -306,6 +336,9 @@ abstract final class LavaderoTypography {
   static const String fuenteNavaja = 'packages/lavadero_core/BebasNeue';
 
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
+
+  /// Espaciado de una etiqueta corta en mayúsculas sobre una foto ("HOLA, ANA").
+  static const double trackingEtiqueta = 2;
 
   static TextTheme apply(TextTheme base, {String? fuenteTitulares}) {
     TextStyle? tight(TextStyle? s, FontWeight w, double tracking) =>

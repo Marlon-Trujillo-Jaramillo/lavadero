@@ -14,9 +14,7 @@ void main() {
   setUp(() {
     tenantRepository = MockTenantRepository();
     container = ProviderContainer(
-      overrides: [
-        tenantRepositoryProvider.overrideWithValue(tenantRepository),
-      ],
+      overrides: [tenantRepositoryProvider.overrideWithValue(tenantRepository)],
     );
     addTearDown(container.dispose);
   });
@@ -39,9 +37,9 @@ void main() {
   });
 
   test('search surfaces ApiException.message on failure', () async {
-    when(() => tenantRepository.search(any())).thenThrow(
-      const ApiException(message: 'Error inesperado.'),
-    );
+    when(
+      () => tenantRepository.search(any()),
+    ).thenThrow(const ApiException(message: 'Error inesperado.'));
 
     await container
         .read(tenantSelectionControllerProvider.notifier)
@@ -52,21 +50,19 @@ void main() {
     expect(state.isLoading, isFalse);
   });
 
-  test('empty query clears results without calling the repository',
-      () async {
+  test('empty query clears results without calling the repository', () async {
     await container
         .read(tenantSelectionControllerProvider.notifier)
         .search('   ');
 
     verifyNever(() => tenantRepository.search(any()));
-    expect(
-      container.read(tenantSelectionControllerProvider).results,
-      isEmpty,
-    );
+    expect(container.read(tenantSelectionControllerProvider).results, isEmpty);
   });
 
   test('select() stores the tenant slug in selectedTenantSlugProvider', () {
-    container.read(tenantSelectionControllerProvider.notifier).select(
+    container
+        .read(tenantSelectionControllerProvider.notifier)
+        .select(
           const TenantSummary(
             id: '1',
             slug: 'lavadero-central',

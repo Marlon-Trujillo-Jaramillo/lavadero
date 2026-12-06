@@ -27,6 +27,13 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     );
   }
 
+  void _cambiarComision(Empleado empleado) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => _ComisionDialog(empleado: empleado),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(employeesControllerProvider);
@@ -93,6 +100,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         _ => _TablaEmpleados(
           empleados: visibles,
           sucursalesPorId: sucursalesPorId,
+          onCambiarComision: _cambiarComision,
         ),
       },
     );
@@ -127,10 +135,12 @@ class _TablaEmpleados extends StatelessWidget {
   const _TablaEmpleados({
     required this.empleados,
     required this.sucursalesPorId,
+    required this.onCambiarComision,
   });
 
   final List<Empleado> empleados;
   final Map<String, Sucursal> sucursalesPorId;
+  final ValueChanged<Empleado> onCambiarComision;
 
   static const double _anchoTabla = 760;
 
@@ -155,6 +165,8 @@ class _TablaEmpleados extends StatelessWidget {
                         empleado: empleados[i],
                         sucursal: sucursalesPorId[empleados[i].sucursalId],
                         ancho: ancho,
+                        onCambiarComision: () =>
+                            onCambiarComision(empleados[i]),
                       ),
                     ],
                   ],
@@ -188,6 +200,7 @@ class _EncabezadoTabla extends StatelessWidget {
           Expanded(flex: 5, child: Text('EMPLEADO', style: estilo)),
           Expanded(flex: 3, child: Text('SUCURSAL', style: estilo)),
           Expanded(flex: 2, child: Text('ROL', style: estilo)),
+          Expanded(flex: 2, child: Text('COMISIÓN', style: estilo)),
           Expanded(
             flex: 2,
             child: Text('ESTADO', style: estilo, textAlign: TextAlign.end),
@@ -203,11 +216,18 @@ class _EmpleadoFila extends StatelessWidget {
     required this.empleado,
     required this.sucursal,
     required this.ancho,
+    required this.onCambiarComision,
   });
 
   final Empleado empleado;
   final Sucursal? sucursal;
   final bool ancho;
+  final VoidCallback onCambiarComision;
+
+  String get _porcentaje {
+    final p = empleado.comisionPorcentaje;
+    return '${p == p.roundToDouble() ? p.toInt() : p} %';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -221,6 +241,17 @@ class _EmpleadoFila extends StatelessWidget {
     final sucursalPill = MetaPill(
       icon: Icons.storefront_outlined,
       label: sucursal?.nombre ?? 'Sin sucursal',
+    );
+    final comision = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(_porcentaje, style: theme.textTheme.bodyMedium),
+        IconButton(
+          tooltip: 'Cambiar comisión',
+          icon: const Icon(Icons.percent_rounded),
+          onPressed: onCambiarComision,
+        ),
+      ],
     );
     final identidad = Row(
       children: [
@@ -275,6 +306,13 @@ class _EmpleadoFila extends StatelessWidget {
                 ),
                 Expanded(
                   flex: 2,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: comision,
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
                   child: Align(alignment: Alignment.centerRight, child: estado),
                 ),
               ],
@@ -289,6 +327,7 @@ class _EmpleadoFila extends StatelessWidget {
                     estado,
                     const SizedBox(height: LavaderoSpacing.xs),
                     sucursalPill,
+                    comision,
                   ],
                 ),
               ],
@@ -442,6 +481,92 @@ class _EmpleadoFormDialogState extends ConsumerState<_EmpleadoFormDialog> {
                 ? null
                 : (id) => setState(() => _sucursalId = id),
           ),
+      ],
+    );
+  }
+}
+
+class _ComisionDialog extends ConsumerStatefulWidget {
+  const _ComisionDialog({required this.empleado});
+
+  final Empleado empleado;
+
+  @override
+  ConsumerState<_ComisionDialog> createState() => _ComisionDialogState();
+}
+
+class _ComisionDialogState extends ConsumerState<_ComisionDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller;
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.empleado.comisionPorcentaje;
+    _controller = TextEditingController(
+      text: '${p == p.roundToDouble() ? p.toInt() : p}',
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  double? _valor(String? texto) =>
+      double.tryParse((texto ?? '').trim().replaceAll(',', '.'));
+
+  Future<void> _guardar() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    try {
+      await ref
+          .read(employeesControllerProvider.notifier)
+          .cambiarComision(widget.empleado.id, _valor(_controller.text)!);
+      if (mounted) Navigator.of(context).pop();
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _errorMessage = e.message);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LavaderoFormDialog(
+      title: 'Cambiar comisión',
+      subtitle:
+          'Porcentaje de ${widget.empleado.nombre} sobre cada servicio '
+          'completado. No cambia las comisiones ya cerradas.',
+      icon: Icons.percent_rounded,
+      formKey: _formKey,
+      isLoading: _isLoading,
+      onSubmit: _guardar,
+      submitLabel: 'Guardar',
+      errorMessage: _errorMessage,
+      onDismissError: () => setState(() => _errorMessage = null),
+      fields: [
+        TextFormField(
+          controller: _controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            labelText: 'Comisión (%)',
+            prefixIcon: Icon(Icons.percent_rounded),
+          ),
+          validator: (value) {
+            final p = _valor(value);
+            return p == null || p < 0 || p > 100
+                ? 'Ingresa un número entre 0 y 100'
+                : null;
+          },
+        ),
       ],
     );
   }

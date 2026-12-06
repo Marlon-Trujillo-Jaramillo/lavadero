@@ -41,6 +41,8 @@ class _ClienteShellState extends ConsumerState<ClienteShell> {
       ..invalidate(catalogControllerProvider)
       ..invalidate(bookingControllerProvider)
       ..invalidate(servicioElegidoProvider)
+      ..invalidate(profesionalElegidoProvider)
+      ..invalidate(profesionalesDelInicioProvider)
       ..invalidate(myReservationsControllerProvider);
   }
 

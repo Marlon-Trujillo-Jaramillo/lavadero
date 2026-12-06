@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
@@ -16,6 +18,7 @@ class AgendaState {
     this.errorMessage,
     this.cambiandoEstadoId,
     this.servicios = const {},
+    this.profesionales = const [],
   });
 
   final List<Sucursal> sucursales;
@@ -29,6 +32,10 @@ class AgendaState {
   /// Catálogo del tenant indexado por id, para mostrar el NOMBRE del servicio de cada reserva
   /// (la reserva solo trae `servicioId`). Si no se pudo cargar, la agenda funciona igual.
   final Map<String, ServiceItem> servicios;
+
+  /// Empleados de la sucursal elegida, para reasignar reservas. Si no se pudieron cargar, la
+  /// agenda funciona igual (solo se oculta el menú de reasignar).
+  final List<Profesional> profesionales;
 
   int contar(ReservaEstado estado) =>
       reservas.where((r) => r.estado == estado).length;
@@ -44,6 +51,7 @@ class AgendaState {
     String? cambiandoEstadoId,
     bool clearCambiandoEstadoId = false,
     Map<String, ServiceItem>? servicios,
+    List<Profesional>? profesionales,
   }) {
     return AgendaState(
       sucursales: sucursales ?? this.sucursales,
@@ -57,6 +65,7 @@ class AgendaState {
           ? null
           : (cambiandoEstadoId ?? this.cambiandoEstadoId),
       servicios: servicios ?? this.servicios,
+      profesionales: profesionales ?? this.profesionales,
     );
   }
 }
@@ -93,6 +102,7 @@ class AgendaController extends Notifier<AgendaState> {
         sucursalSeleccionadaId: sucursalId,
       );
       if (sucursalId != null) {
+        unawaited(_cargarProfesionales());
         await _cargarAgenda();
       } else {
         state = state.copyWith(isLoading: false);
@@ -108,6 +118,20 @@ class AgendaController extends Notifier<AgendaState> {
       state = state.copyWith(servicios: {for (final s in servicios) s.id: s});
     } on ApiException {
       // No bloquea la agenda: sin catálogo, la fila muestra "Servicio" genérico.
+    }
+  }
+
+  Future<void> _cargarProfesionales() async {
+    final sucursalId = state.sucursalSeleccionadaId;
+    if (sucursalId == null) return;
+    try {
+      final profesionales = await ref
+          .read(schedulingRepositoryProvider)
+          .listarProfesionales(sucursalId);
+      if (sucursalId != state.sucursalSeleccionadaId) return;
+      state = state.copyWith(profesionales: profesionales);
+    } on ApiException {
+      // No bloquea la agenda.
     }
   }
 
@@ -137,7 +161,9 @@ class AgendaController extends Notifier<AgendaState> {
     state = state.copyWith(
       sucursalSeleccionadaId: sucursalId,
       reservas: const [],
+      profesionales: const [],
     );
+    unawaited(_cargarProfesionales());
     await _cargarAgenda();
   }
 
@@ -170,6 +196,13 @@ class AgendaController extends Notifier<AgendaState> {
 
   Future<void> cancelar(String reservaId) =>
       _cambiarEstado(reservaId, (repo, id) => repo.cancelar(id));
+
+  /// Reasigna la reserva a [empleadoId] (`null` = sin asignar).
+  Future<void> asignarEmpleado(String reservaId, String? empleadoId) =>
+      _cambiarEstado(
+        reservaId,
+        (repo, id) => repo.asignarEmpleado(id, empleadoId),
+      );
 
   Future<void> _cambiarEstado(
     String reservaId,

@@ -1,0 +1,16 @@
+{
+  "slug": "demo",
+  "nombre": "Lavadero Brillo Express",
+  "vertical": "LAVADERO",
+  "apertura": "08:00",
+  "cierre": "18:00",
+  "servicios": [
+    {"id": "7a2d2e63-1b22-4d2f-8b21-000000000001", "nombre": "Lavado exterior", "descripcion": "Espuma activa, enjuague y secado a mano.", "duracionMinutos": 30, "precio": 25000, "moneda": "COP"},
+    {"id": "7a2d2e63-1b22-4d2f-8b21-000000000002", "nombre": "Lavado completo", "descripcion": "Exterior e interior: aspirado, tablero y vidrios.", "duracionMinutos": 60, "precio": 50000, "moneda": "COP"},
+    {"id": "7a2d2e63-1b22-4d2f-8b21-000000000003", "nombre": "Lavado de motor", "descripcion": "Desengrase y protección de plásticos y mangueras.", "duracionMinutos": 45, "precio": 70000, "moneda": "COP"},
+    {"id": "7a2d2e63-1b22-4d2f-8b21-000000000004", "nombre": "Detallado premium", "descripcion": "Pulido, cera y tratamiento de interiores.", "duracionMinutos": 180, "precio": 150000, "moneda": "COP"}
+  ],
+  "sucursales": [
+    {"nombre": "Sede Norte", "direccion": "Carrera 15 # 100-20, Bogotá"}
+  ]
+}

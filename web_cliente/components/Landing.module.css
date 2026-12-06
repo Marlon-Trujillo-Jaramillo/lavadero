@@ -1,0 +1,344 @@
+.pagina {
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--texto);
+}
+
+.secundario {
+  color: var(--texto-2);
+}
+
+.seccion {
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+  padding: var(--esp-8) var(--esp-5);
+}
+
+.seccion h2,
+.heroe h1 {
+  font-family: var(--fuente-titular);
+  font-weight: var(--titular-peso);
+  letter-spacing: var(--titular-tracking);
+}
+
+.seccion h2 {
+  margin: 0 0 var(--esp-6);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  line-height: 1.05;
+}
+
+/* Héroe */
+.heroe {
+  position: relative;
+  min-height: 90vh;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  color: #ffffff;
+  background: #0b0b0c;
+}
+
+.heroeFoto,
+.heroeVelo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.heroeFoto {
+  object-fit: cover;
+}
+
+.heroeVelo {
+  background: linear-gradient(to top, var(--velo), rgb(0 0 0 / 0.35));
+}
+
+.heroeTexto {
+  position: relative;
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+  padding: var(--esp-8) var(--esp-5);
+}
+
+.etiqueta {
+  margin: 0 0 var(--esp-3);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.heroe h1 {
+  margin: 0 0 var(--esp-6);
+  font-size: clamp(3.5rem, 11vw, 8rem);
+  line-height: 0.95;
+}
+
+.cta {
+  display: inline-block;
+  padding: var(--esp-3) var(--esp-6);
+  border-radius: var(--radio-md);
+  background: var(--cta-fondo);
+  color: var(--cta-texto);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Servicios */
+.grilla {
+  display: grid;
+  gap: var(--esp-5);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .grilla {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 980px) {
+  .grilla {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-lg);
+  background: var(--tarjeta);
+}
+
+.tarjetaFoto {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.tarjetaCuerpo {
+  display: grid;
+  gap: var(--esp-2);
+  align-content: start;
+  padding: var(--esp-5);
+}
+
+.tarjetaCuerpo h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.tarjetaCuerpo p {
+  margin: 0;
+}
+
+.tarjetaPie {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-top: var(--esp-2) !important;
+}
+
+.precio {
+  color: var(--acento);
+  font-size: 1.25rem;
+}
+
+/* El ritual: lista quieta por defecto; escena con scroll solo si hay soporte y movimiento. */
+.ritual {
+  background: var(--superficie);
+}
+
+.ritualMarco {
+  display: grid;
+  gap: var(--esp-5);
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+  padding: 0 var(--esp-5) var(--esp-8);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .ritualMarco {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.cuadro {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radio-lg);
+  background: var(--foto-fondo);
+  color: var(--sobre-foto);
+}
+
+.cuadro img {
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+}
+
+.cuadro figcaption {
+  display: grid;
+  gap: var(--esp-1);
+  padding: var(--esp-4) var(--esp-5);
+  background: var(--foto-fondo);
+}
+
+.cuadroNumero {
+  color: var(--acento-sobre-foto);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.cuadroTitulo {
+  font-family: var(--fuente-titular);
+  font-weight: var(--titular-peso);
+  letter-spacing: var(--titular-tracking);
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  line-height: 1.05;
+}
+
+.cuadroTexto {
+  color: var(--sobre-foto-2);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ritualEscena {
+      height: 400vh;
+      view-timeline: --ritual block;
+    }
+
+    .ritualMarco {
+      position: sticky;
+      top: 0;
+      display: block;
+      height: 100vh;
+      padding-block: var(--esp-5);
+    }
+
+    /* La zona fija ocupa del 20% al 80% del recorrido; cada cuadro, 15%. */
+    .cuadro {
+      position: absolute;
+      inset: var(--esp-5);
+      opacity: 0;
+      animation: ritual-medio linear both;
+      animation-timeline: --ritual;
+      animation-range: cover calc(16% + var(--i) * 15%) cover calc(39% + var(--i) * 15%);
+    }
+
+    .cuadro:first-child {
+      opacity: 1;
+      animation-name: ritual-primero;
+      animation-range: cover 0% cover 39%;
+    }
+
+    .cuadro:last-child {
+      animation-name: ritual-ultimo;
+      animation-range: cover 61% cover 100%;
+    }
+
+    .cuadro img {
+      height: 100%;
+    }
+
+    /* El texto va sobre la foto, con un velo que lo deja legible. Entra después
+       y sale antes que su foto: dos textos nunca se ven encimados. */
+    .cuadro figcaption {
+      position: absolute;
+      inset: auto 0 0;
+      padding: var(--esp-8) var(--esp-6) var(--esp-6);
+      background: linear-gradient(to top, var(--foto-fondo), transparent);
+      animation: ritual-texto linear both;
+      animation-timeline: --ritual;
+      animation-range: cover calc(16% + var(--i) * 15%) cover calc(39% + var(--i) * 15%);
+    }
+
+    .cuadro:first-child figcaption {
+      animation-name: ritual-texto-primero;
+      animation-range: cover 0% cover 39%;
+    }
+
+    .cuadro:last-child figcaption {
+      animation-name: ritual-texto-ultimo;
+      animation-range: cover 61% cover 100%;
+    }
+  }
+}
+
+@keyframes ritual-medio {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes ritual-primero {
+  0% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes ritual-texto {
+  0%, 18% { opacity: 0; }
+  35%, 65% { opacity: 1; }
+  82%, 100% { opacity: 0; }
+}
+
+@keyframes ritual-texto-primero {
+  0%, 65% { opacity: 1; }
+  82%, 100% { opacity: 0; }
+}
+
+@keyframes ritual-texto-ultimo {
+  0%, 18% { opacity: 0; }
+  35%, 100% { opacity: 1; }
+}
+
+@keyframes ritual-ultimo {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* Visita */
+.visita {
+  display: grid;
+  gap: var(--esp-5);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .visita {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.visita > div {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-lg);
+  background: var(--tarjeta);
+}
+
+.enlace {
+  color: var(--acento);
+  font-weight: 700;
+}
+
+.pie {
+  padding: var(--esp-6) var(--esp-5);
+  border-top: 1px solid var(--borde);
+  text-align: center;
+  color: var(--texto-2);
+}
+
+.pie p {
+  margin: 0;
+}

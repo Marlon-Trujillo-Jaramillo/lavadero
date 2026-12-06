@@ -1,11 +1,13 @@
 package com.lavadero.bootstrap.demo;
 
 import com.lavadero.bootstrap.demo.DatosDemo.ContextoDemo;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -258,11 +260,25 @@ public class RefrescoDatosDemo implements ApplicationRunner {
         demo, tenantId, demo.adminEmail(), "Administrador Demo", "ADMIN_TENANT", null, true);
     // Cada empleado de la definicion se crea si falta; el primero (por correo) firma las
     // incidencias.
+    // Spec 022: el porcentaje del demo se fija solo si sigue en 0, para no pisar el que el
+    // visitante cambie desde el panel.
+    List<DatosDemo.EmpleadoContexto> empleados = new ArrayList<>();
     for (DemoDefinicion.Empleado e : demo.empleados()) {
-      asegurarUsuario(demo, tenantId, e.email(), e.nombre(), "EMPLEADO", sucursalId, false);
+      UUID id =
+          asegurarUsuario(demo, tenantId, e.email(), e.nombre(), "EMPLEADO", sucursalId, false);
+      jdbc.update(
+          "update usuario set comision_porcentaje = ? where id = ? and comision_porcentaje = 0",
+          e.comision(),
+          id);
+      empleados.add(
+          new DatosDemo.EmpleadoContexto(
+              id,
+              jdbc.queryForObject(
+                  "select comision_porcentaje from usuario where id = ?", BigDecimal.class, id)));
     }
     UUID empleadoId = primerEmpleado(tenantId);
-    return new ContextoDemo(tenantId, sucursalId, Math.max(1, capacidad), empleadoId, MONEDA);
+    return new ContextoDemo(
+        tenantId, sucursalId, Math.max(1, capacidad), empleadoId, MONEDA, empleados);
   }
 
   private UUID primerEmpleado(UUID tenantId) {

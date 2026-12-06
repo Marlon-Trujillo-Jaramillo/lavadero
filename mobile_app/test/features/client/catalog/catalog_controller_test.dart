@@ -23,14 +23,17 @@ void main() {
   setUp(() {
     catalogRepository = MockCatalogRepository();
     container = ProviderContainer(
-      overrides: [catalogRepositoryProvider.overrideWithValue(catalogRepository)],
+      overrides: [
+        catalogRepositoryProvider.overrideWithValue(catalogRepository),
+      ],
     );
     addTearDown(container.dispose);
   });
 
   test('carga solo servicios activos al construirse', () async {
-    when(() => catalogRepository.listarActivos())
-        .thenAnswer((_) async => [servicioActivo]);
+    when(
+      () => catalogRepository.listarActivos(),
+    ).thenAnswer((_) async => [servicioActivo]);
 
     container.read(catalogControllerProvider);
     await Future<void>.delayed(Duration.zero);
@@ -41,8 +44,9 @@ void main() {
   });
 
   test('errores del repositorio quedan en errorMessage', () async {
-    when(() => catalogRepository.listarActivos())
-        .thenThrow(const ApiException(message: 'Sin conexión'));
+    when(
+      () => catalogRepository.listarActivos(),
+    ).thenThrow(const ApiException(message: 'Sin conexión'));
 
     await container.read(catalogControllerProvider.notifier).cargar();
 

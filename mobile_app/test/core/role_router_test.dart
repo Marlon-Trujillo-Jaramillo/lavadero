@@ -12,11 +12,8 @@ class MockSchedulingRepository extends Mock implements SchedulingRepository {}
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
-UserProfile _userWith(List<UserRole> roles) => UserProfile(
-      id: 'u1',
-      email: 'user@example.com',
-      roles: roles,
-    );
+UserProfile _userWith(List<UserRole> roles) =>
+    UserProfile(id: 'u1', email: 'user@example.com', roles: roles);
 
 /// `ClienteShell` renderiza `CatalogScreen` (usa `catalogRepositoryProvider`) y
 /// `EmpleadoShell` renderiza `ShiftsScreen` (usa `schedulingRepositoryProvider` +
@@ -29,12 +26,17 @@ Widget _appConNavegacion(Widget home) {
   when(() => catalogRepository.listar()).thenAnswer((_) async => []);
 
   final schedulingRepository = MockSchedulingRepository();
-  when(() => schedulingRepository.agendaDelDia(
-        sucursalId: any(named: 'sucursalId'),
-        fecha: any(named: 'fecha'),
-      )).thenAnswer((_) async => []);
+  when(
+    () => schedulingRepository.agendaDelDia(
+      sucursalId: any(named: 'sucursalId'),
+      fecha: any(named: 'fecha'),
+    ),
+  ).thenAnswer((_) async => []);
   // El inicio del cliente muestra la próxima reserva (de "Mis reservas").
   when(() => schedulingRepository.misReservas()).thenAnswer((_) async => []);
+  when(
+    () => schedulingRepository.listarSucursales(),
+  ).thenAnswer((_) async => []);
 
   final authRepository = MockAuthRepository();
   when(() => authRepository.restoreSession()).thenAnswer((_) async => null);
@@ -50,8 +52,9 @@ Widget _appConNavegacion(Widget home) {
 }
 
 void main() {
-  testWidgets('shows ClienteShell (bottom nav Inicio) for CLIENTE-only',
-      (tester) async {
+  testWidgets('shows ClienteShell (bottom nav Inicio) for CLIENTE-only', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _appConNavegacion(RoleRouter(user: _userWith([UserRole.cliente]))),
     );
@@ -59,8 +62,9 @@ void main() {
     expect(find.text('Turnos'), findsNothing);
   });
 
-  testWidgets('shows EmpleadoShell (bottom nav Turnos) for EMPLEADO-only',
-      (tester) async {
+  testWidgets('shows EmpleadoShell (bottom nav Turnos) for EMPLEADO-only', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _appConNavegacion(RoleRouter(user: _userWith([UserRole.empleado]))),
     );
@@ -69,21 +73,23 @@ void main() {
   });
 
   testWidgets(
-      'shows a role selector when the user has both CLIENTE and EMPLEADO, '
-      'then routes to the picked shell', (tester) async {
-    await tester.pumpWidget(
-      _appConNavegacion(
-        RoleRouter(user: _userWith([UserRole.cliente, UserRole.empleado])),
-      ),
-    );
+    'shows a role selector when the user has both CLIENTE and EMPLEADO, '
+    'then routes to the picked shell',
+    (tester) async {
+      await tester.pumpWidget(
+        _appConNavegacion(
+          RoleRouter(user: _userWith([UserRole.cliente, UserRole.empleado])),
+        ),
+      );
 
-    expect(find.text('¿Cómo quieres continuar?'), findsOneWidget);
-    expect(find.text('Inicio'), findsNothing);
-    expect(find.text('Turnos'), findsNothing);
+      expect(find.text('¿Cómo quieres continuar?'), findsOneWidget);
+      expect(find.text('Inicio'), findsNothing);
+      expect(find.text('Turnos'), findsNothing);
 
-    await tester.tap(find.text('Como empleado'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Como empleado'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Turnos'), findsWidgets);
-  });
+      expect(find.text('Turnos'), findsWidgets);
+    },
+  );
 }

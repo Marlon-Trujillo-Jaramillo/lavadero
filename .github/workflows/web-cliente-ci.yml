@@ -1,0 +1,28 @@
+name: web-cliente-ci
+
+on:
+  push:
+    paths: ['web_cliente/**', '.github/workflows/web-cliente-ci.yml']
+  pull_request:
+    paths: ['web_cliente/**', '.github/workflows/web-cliente-ci.yml']
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web_cliente
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web_cliente/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: NEGOCIO_FIXTURES=1 npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e

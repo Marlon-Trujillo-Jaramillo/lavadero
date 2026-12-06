@@ -85,6 +85,38 @@ interface ReservaJpaRepository extends JpaRepository<ReservaJpaEntity, UUID> {
   List<ServicioPopularProjection> obtenerServiciosMasPedidos(
       @Param("desde") Instant desde, @Param("hasta") Instant hasta);
 
+  /**
+   * Comisiones por empleado (spec 022). La comisión se redondea al peso por reserva, igual que
+   * {@code PorcentajeComision.aplicarA}; sin empleado, la comisión es 0. {@code sucursalId} nulo =
+   * todo el tenant.
+   */
+  @Query(
+      nativeQuery = true,
+      value =
+          "select empleado_id as empleadoId, count(*) as servicios, sum(precio) as ventas, "
+              + "coalesce(sum(round(precio * coalesce(comision_porcentaje, 0) / 100, 0)), 0) as comision, "
+              + "min(moneda) as moneda "
+              + "from reserva "
+              + "where estado = 'COMPLETADA' and fecha_hora_inicio >= :desde and fecha_hora_inicio < :hasta "
+              + "and (cast(:sucursalId as uuid) is null or sucursal_id = cast(:sucursalId as uuid)) "
+              + "group by empleado_id")
+  List<ComisionProjection> obtenerComisiones(
+      @Param("desde") Instant desde,
+      @Param("hasta") Instant hasta,
+      @Param("sucursalId") UUID sucursalId);
+
+  interface ComisionProjection {
+    UUID getEmpleadoId();
+
+    Long getServicios();
+
+    BigDecimal getVentas();
+
+    BigDecimal getComision();
+
+    String getMoneda();
+  }
+
   interface TotalesProjection {
     BigDecimal getIngresos();
 

@@ -54,6 +54,22 @@ void main() {
       }
     });
 
+    test('todos incluye el empleado en singular y plural', () {
+      expect(
+        Terminos.lavadero.todos,
+        containsAll(<String>['lavador', 'lavadores']),
+      );
+      expect(
+        Terminos.barberia.todos,
+        containsAll(<String>['barbero', 'barberos']),
+      );
+    });
+
+    test('empleado expone el singular de cada vertical', () {
+      expect(Terminos.lavadero.empleado, 'lavador');
+      expect(Terminos.barberia.empleado, 'barbero');
+    });
+
     test('capitalizar pone la primera letra en mayúscula', () {
       expect(Terminos.capitalizar('barbería'), 'Barbería');
       expect(Terminos.capitalizar(''), '');

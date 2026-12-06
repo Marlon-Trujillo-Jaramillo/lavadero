@@ -1,0 +1,24 @@
+.pagina {
+  min-height: 100vh;
+  padding: var(--esp-8) var(--esp-5);
+  background: var(--canvas);
+  color: var(--texto);
+}
+
+.pagina > * {
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+}
+
+.lista {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--esp-3);
+}
+
+.lista a {
+  color: var(--acento);
+  font-weight: 700;
+  font-size: 1.25rem;
+}

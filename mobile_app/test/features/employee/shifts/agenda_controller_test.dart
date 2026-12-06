@@ -48,11 +48,20 @@ void main() {
         password: any(named: 'password'),
       ),
     ).thenAnswer(
-      (_) async => AuthResponse(accessToken: 'a', refreshToken: 'r', expiresIn: 900, user: empleado),
+      (_) async => AuthResponse(
+        accessToken: 'a',
+        refreshToken: 'r',
+        expiresIn: 900,
+        user: empleado,
+      ),
     );
     await container
         .read(authControllerProvider.notifier)
-        .login(tenantSlug: 'lavadero-central', email: empleado.email, password: 'secret123');
+        .login(
+          tenantSlug: 'lavadero-central',
+          email: empleado.email,
+          password: 'secret123',
+        );
   }
 
   test('carga la agenda de la sucursal del empleado autenticado', () async {
@@ -84,40 +93,55 @@ void main() {
 
     final state = container.read(agendaControllerProvider);
     expect(state.reservas, [reserva]);
-    verify(() => schedulingRepository.agendaDelDia(sucursalId: 'suc1', fecha: any(named: 'fecha')))
-        .called(1);
-  });
-
-  test('sin sucursal asignada, muestra un error en vez de llamar al repositorio', () async {
-    when(
-      () => authRepository.login(
-        tenantSlug: any(named: 'tenantSlug'),
-        email: any(named: 'email'),
-        password: any(named: 'password'),
-      ),
-    ).thenAnswer(
-      (_) async => AuthResponse(
-        accessToken: 'a',
-        refreshToken: 'r',
-        expiresIn: 900,
-        user: const UserProfile(id: 'u2', email: 'sinsucursal@example.com', roles: [UserRole.empleado]),
-      ),
-    );
-    await container
-        .read(authControllerProvider.notifier)
-        .login(tenantSlug: 'lavadero-central', email: 'sinsucursal@example.com', password: 'secret123');
-
-    await container.read(agendaControllerProvider.notifier).cargar();
-
-    final state = container.read(agendaControllerProvider);
-    expect(state.errorMessage, isNotNull);
-    verifyNever(
+    verify(
       () => schedulingRepository.agendaDelDia(
-        sucursalId: any(named: 'sucursalId'),
+        sucursalId: 'suc1',
         fecha: any(named: 'fecha'),
       ),
-    );
+    ).called(1);
   });
+
+  test(
+    'sin sucursal asignada, muestra un error en vez de llamar al repositorio',
+    () async {
+      when(
+        () => authRepository.login(
+          tenantSlug: any(named: 'tenantSlug'),
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+        ),
+      ).thenAnswer(
+        (_) async => AuthResponse(
+          accessToken: 'a',
+          refreshToken: 'r',
+          expiresIn: 900,
+          user: const UserProfile(
+            id: 'u2',
+            email: 'sinsucursal@example.com',
+            roles: [UserRole.empleado],
+          ),
+        ),
+      );
+      await container
+          .read(authControllerProvider.notifier)
+          .login(
+            tenantSlug: 'lavadero-central',
+            email: 'sinsucursal@example.com',
+            password: 'secret123',
+          );
+
+      await container.read(agendaControllerProvider.notifier).cargar();
+
+      final state = container.read(agendaControllerProvider);
+      expect(state.errorMessage, isNotNull);
+      verifyNever(
+        () => schedulingRepository.agendaDelDia(
+          sucursalId: any(named: 'sucursalId'),
+          fecha: any(named: 'fecha'),
+        ),
+      );
+    },
+  );
 
   test('iniciar() llama al repositorio y recarga', () async {
     await autenticarComoEmpleado();
@@ -146,7 +170,10 @@ void main() {
 
     verify(() => schedulingRepository.iniciar('r1')).called(1);
     verify(
-      () => schedulingRepository.agendaDelDia(sucursalId: any(named: 'sucursalId'), fecha: any(named: 'fecha')),
+      () => schedulingRepository.agendaDelDia(
+        sucursalId: any(named: 'sucursalId'),
+        fecha: any(named: 'fecha'),
+      ),
     ).called(greaterThan(1));
   });
 }

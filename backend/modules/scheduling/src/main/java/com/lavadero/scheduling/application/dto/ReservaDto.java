@@ -20,7 +20,9 @@ public record ReservaDto(
     UUID promocionId,
     BigDecimal precioLista,
     String clienteNombre,
-    String clienteTelefono) {
+    String clienteTelefono,
+    UUID empleadoId,
+    String empleadoNombre) {
 
   /**
    * Copia con el contacto del cliente para los avisos por WhatsApp (solo la agenda del staff lo
@@ -43,6 +45,31 @@ public record ReservaDto(
         promocionId,
         precioLista,
         nombre,
-        telefono);
+        telefono,
+        empleadoId,
+        empleadoNombre);
+  }
+
+  /** Copia con el nombre del empleado asignado (spec 022). */
+  public ReservaDto conEmpleadoNombre(String nombre) {
+    return new ReservaDto(
+        id,
+        sucursalId,
+        servicioId,
+        clienteId,
+        fechaHoraInicio,
+        fechaHoraFin,
+        duracionEstimadaMinutos,
+        precio,
+        moneda,
+        estado,
+        vehiculoId,
+        vehiculoPlaca,
+        promocionId,
+        precioLista,
+        clienteNombre,
+        clienteTelefono,
+        empleadoId,
+        nombre);
   }
 }
