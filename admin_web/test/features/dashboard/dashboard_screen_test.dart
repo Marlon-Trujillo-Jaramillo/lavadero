@@ -57,5 +57,11 @@ void main() {
     expect(find.text('Servicio estrella'), findsOneWidget);
     expect(find.text('Servicios más pedidos'), findsOneWidget);
     expect(find.text('Lavado básico'), findsWidgets);
+    // La barra del ranking pinta su parte llena (antes medía 0 de alto).
+    final llenas = tester
+        .widgetList<FractionallySizedBox>(find.byType(FractionallySizedBox))
+        .map((w) => tester.getSize(find.byWidget(w)).height);
+    expect(llenas, isNotEmpty);
+    expect(llenas.every((alto) => alto > 0), isTrue);
   });
 }
