@@ -13,18 +13,24 @@ class MockSchedulingRepository extends Mock implements SchedulingRepository {}
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
+class MockVehiculoRepository extends Mock implements VehiculoRepository {}
+
 void main() {
   late MockCatalogRepository catalog;
   late MockSchedulingRepository scheduling;
   late MockAuthRepository auth;
+  late MockVehiculoRepository vehiculos;
 
   setUp(() {
     catalog = MockCatalogRepository();
     scheduling = MockSchedulingRepository();
     auth = MockAuthRepository();
+    vehiculos = MockVehiculoRepository();
+    when(() => vehiculos.misVehiculos()).thenAnswer((_) async => []);
     when(() => catalog.listarActivos()).thenAnswer((_) async => []);
     when(() => catalog.listar()).thenAnswer((_) async => []);
     when(() => scheduling.misReservas()).thenAnswer((_) async => []);
+    when(() => scheduling.listarSucursales()).thenAnswer((_) async => []);
     when(() => auth.restoreSession()).thenAnswer((_) async => null);
   });
 
@@ -35,6 +41,7 @@ void main() {
           catalogRepositoryProvider.overrideWithValue(catalog),
           schedulingRepositoryProvider.overrideWithValue(scheduling),
           authRepositoryProvider.overrideWithValue(auth),
+          vehiculoRepositoryProvider.overrideWithValue(vehiculos),
           terminosProvider.overrideWithValue(terminos),
         ],
         child: MaterialApp(

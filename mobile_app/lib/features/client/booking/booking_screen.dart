@@ -62,6 +62,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   void initState() {
     super.initState();
     final ahora = DateTime.now();
+    _empleadoId = ref.read(profesionalElegidoProvider);
     // Si ya no quedan horarios hoy, se arranca en mañana.
     _dia = _horariosDe(_soloFecha(ahora), ahora).isEmpty
         ? _soloFecha(ahora).add(const Duration(days: 1))
@@ -105,6 +106,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
       _empleadoId = null;
       _horario = null;
     });
+    _recordarEmpleado(null);
     ref
         .read(bookingControllerProvider.notifier)
         .cargarProfesionales(sucursal.id);
@@ -117,8 +119,15 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
       _empleadoId = id;
       _horario = null;
     });
+    _recordarEmpleado(id);
     _cargarHorarios(servicio, sucursal);
     _cotizar(servicio, null);
+  }
+
+  /// Mantiene al día la elección compartida con el inicio (fila de barberos).
+  void _recordarEmpleado(String? id) {
+    final elegido = ref.read(profesionalElegidoProvider.notifier);
+    if (ref.read(profesionalElegidoProvider) != id) elegido.elegir(id);
   }
 
   String? _vehiculoEfectivo(List<Vehiculo> vehiculos) =>
@@ -165,6 +174,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   void _reiniciar() {
     ref.read(bookingControllerProvider.notifier).reiniciar();
     ref.read(servicioElegidoProvider.notifier).elegir(null);
+    ref.read(profesionalElegidoProvider.notifier).elegir(null);
     setState(() {
       _horario = null;
       _empleadoId = null;
@@ -191,6 +201,13 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
         setState(() => _horario = null);
         _cotizar(next, null);
         _cargarHorarios(next, _sucursalEfectiva(state.sucursales));
+      }
+    });
+
+    // Elegido desde la fila de barberos del inicio.
+    ref.listen(profesionalElegidoProvider, (previous, next) {
+      if (next != _empleadoId) {
+        _elegirEmpleado(next, servicio, _sucursalEfectiva(state.sucursales));
       }
     });
 

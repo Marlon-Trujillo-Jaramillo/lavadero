@@ -78,27 +78,29 @@ class _InclinacionPunteroState extends State<InclinacionPuntero> {
                 child: Stack(
                   children: [
                     child!,
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: ClipRRect(
-                          borderRadius: widget.borderRadius,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: RadialGradient(
-                                center: Alignment(p.dx, p.dy),
-                                radius: 0.9,
-                                colors: [
-                                  brillo.withValues(
-                                    alpha: 0.16 * p.distance.clamp(0.0, 1.0),
-                                  ),
-                                  brillo.withValues(alpha: 0),
-                                ],
+                    // En reposo no hay brillo: no se pinta nada encima.
+                    if (p != Offset.zero)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: ClipRRect(
+                            borderRadius: widget.borderRadius,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  center: Alignment(p.dx, p.dy),
+                                  radius: 0.9,
+                                  colors: [
+                                    brillo.withValues(
+                                      alpha: 0.16 * p.distance.clamp(0.0, 1.0),
+                                    ),
+                                    brillo.withValues(alpha: 0),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),

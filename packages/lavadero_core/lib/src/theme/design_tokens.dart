@@ -260,7 +260,7 @@ abstract final class LavaderoSizes {
   /// Inicio premium del cliente (spec 023): alto del héroe con foto (fracción
   /// de la pantalla, acotada), de las tarjetas con foto y del carrusel.
   static const double heroeInmersivoFraccion = 0.82;
-  static const double heroeInmersivoMin = 460;
+  static const double heroeInmersivoMin = 560;
   static const double heroeInmersivoMax = 780;
   static const double tarjetaFotoAlto = 236;
   static const double carruselAlto = 380;
@@ -336,6 +336,9 @@ abstract final class LavaderoTypography {
   static const String fuenteNavaja = 'packages/lavadero_core/BebasNeue';
 
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
+
+  /// Espaciado de una etiqueta corta en mayúsculas sobre una foto ("HOLA, ANA").
+  static const double trackingEtiqueta = 2;
 
   static TextTheme apply(TextTheme base, {String? fuenteTitulares}) {
     TextStyle? tight(TextStyle? s, FontWeight w, double tracking) =>

@@ -51,7 +51,9 @@ class VehiclesController extends Notifier<VehiclesState> {
   Future<void> cargar() async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final vehiculos = await ref.read(vehiculoRepositoryProvider).misVehiculos();
+      final vehiculos = await ref
+          .read(vehiculoRepositoryProvider)
+          .misVehiculos();
       state = state.copyWith(vehiculos: vehiculos, isLoading: false);
     } on ApiException catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.message);

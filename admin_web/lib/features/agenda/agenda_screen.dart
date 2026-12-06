@@ -643,19 +643,24 @@ class _ReservaFila extends ConsumerWidget {
           reserva.estado == ReservaEstado.enProgreso);
 
   /// Menú para reasignar: "Sin asignar" más los empleados de la sucursal.
-  Widget _menuReasignar() => PopupMenuButton<String?>(
+  /// "Sin asignar" usa un valor vacío: con `null` el menú lo toma como
+  /// cerrado sin elegir y nunca llamaría a `onSelected`.
+  static const _sinAsignar = '';
+
+  Widget _menuReasignar() => PopupMenuButton<String>(
     tooltip: 'Reasignar',
     enabled: accionesHabilitadas,
     icon: const Icon(Icons.swap_horiz_rounded),
-    onSelected: (id) => controller.asignarEmpleado(reserva.id, id),
+    onSelected: (id) =>
+        controller.asignarEmpleado(reserva.id, id == _sinAsignar ? null : id),
     itemBuilder: (context) => [
-      CheckedPopupMenuItem<String?>(
-        value: null,
+      CheckedPopupMenuItem<String>(
+        value: _sinAsignar,
         checked: reserva.empleadoId == null,
         child: const Text('Sin asignar'),
       ),
       for (final p in profesionales)
-        CheckedPopupMenuItem<String?>(
+        CheckedPopupMenuItem<String>(
           value: p.id,
           checked: reserva.empleadoId == p.id,
           child: Text(p.nombre),

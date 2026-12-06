@@ -34,6 +34,7 @@ class ReportsState {
     ResumenFinanciero? finanzas,
     List<Gasto>? gastos,
     ResumenComisiones? comisiones,
+    bool limpiarComisiones = false,
     bool? isLoading,
     String? errorMessage,
     bool clearError = false,
@@ -44,7 +45,7 @@ class ReportsState {
       resumen: resumen ?? this.resumen,
       finanzas: finanzas ?? this.finanzas,
       gastos: gastos ?? this.gastos,
-      comisiones: comisiones ?? this.comisiones,
+      comisiones: limpiarComisiones ? null : (comisiones ?? this.comisiones),
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       desde: desde ?? this.desde,
@@ -78,6 +79,8 @@ class ReportsController extends Notifier<ReportsState> {
         finanzas: finanzas,
         gastos: gastos,
         comisiones: comisiones,
+        // Si fallaron, no quedan las del periodo anterior bajo el nuevo rango.
+        limpiarComisiones: comisiones == null,
         isLoading: false,
       );
     } on ApiException catch (e) {

@@ -39,7 +39,12 @@ class _CarruselImanState extends State<CarruselIman> {
       final pagina = _controller?.hasClients == true
           ? _controller!.page?.round() ?? 0
           : 0;
-      _controller?.dispose();
+      // El PageView todavía está pegado al anterior en este cuadro: se suelta
+      // después, nunca mientras alguien lo escucha.
+      final anterior = _controller;
+      if (anterior != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => anterior.dispose());
+      }
       _controller = PageController(
         viewportFraction: fraccion,
         initialPage: pagina,

@@ -13,13 +13,13 @@ class Incidencia {
   });
 
   factory Incidencia.fromJson(Map<String, dynamic> json) => Incidencia(
-        id: json['id'] as String,
-        sucursalId: json['sucursalId'] as String,
-        reservaId: json['reservaId'] as String?,
-        categoria: IncidenciaCategoria.fromWireValue(json['categoria'] as String),
-        descripcion: json['descripcion'] as String,
-        creadoEn: DateTime.parse(json['creadoEn'] as String),
-      );
+    id: json['id'] as String,
+    sucursalId: json['sucursalId'] as String,
+    reservaId: json['reservaId'] as String?,
+    categoria: IncidenciaCategoria.fromWireValue(json['categoria'] as String),
+    descripcion: json['descripcion'] as String,
+    creadoEn: DateTime.parse(json['creadoEn'] as String),
+  );
 
   final String id;
   final String sucursalId;

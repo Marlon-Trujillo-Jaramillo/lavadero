@@ -170,6 +170,8 @@ class BookingController extends Notifier<BookingState> {
   /// reservar sin elegir empleado sigue funcionando.
   Future<void> cargarProfesionales(String sucursalId) async {
     final consulta = ++_consultaProfesionales;
+    // Nunca se muestran (ni se pueden elegir) los de la sucursal anterior.
+    state = state.copyWith(profesionales: const []);
     try {
       final profesionales = await ref
           .read(schedulingRepositoryProvider)
@@ -307,6 +309,37 @@ class BookingController extends Notifier<BookingState> {
     }
   }
 }
+
+/// Profesional elegido desde el inicio (fila de barberos) antes de abrir
+/// "Reservar"; `null` = "Cualquiera". La pantalla de reserva lo mantiene al día
+/// con su propia elección.
+final profesionalElegidoProvider =
+    NotifierProvider<ProfesionalElegidoController, String?>(
+      ProfesionalElegidoController.new,
+    );
+
+class ProfesionalElegidoController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void elegir(String? id) => state = id;
+}
+
+/// Profesionales para la fila del inicio: solo si el negocio tiene una única
+/// sucursal (con varias no se sabe de cuál mostrarlos). Si falla, la fila no
+/// aparece: reservar no depende de ella.
+final profesionalesDelInicioProvider = FutureProvider<List<Profesional>>((
+  ref,
+) async {
+  final repo = ref.read(schedulingRepositoryProvider);
+  try {
+    final sucursales = await repo.listarSucursales();
+    if (sucursales.length != 1) return const [];
+    return await repo.listarProfesionales(sucursales.single.id);
+  } on ApiException {
+    return const [];
+  }
+});
 
 /// Servicio elegido para reservar. Vive fuera de la pantalla porque se puede
 /// elegir desde el inicio (tarjeta de servicio) antes de abrir "Reservar".

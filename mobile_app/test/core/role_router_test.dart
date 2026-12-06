@@ -34,6 +34,9 @@ Widget _appConNavegacion(Widget home) {
   ).thenAnswer((_) async => []);
   // El inicio del cliente muestra la próxima reserva (de "Mis reservas").
   when(() => schedulingRepository.misReservas()).thenAnswer((_) async => []);
+  when(
+    () => schedulingRepository.listarSucursales(),
+  ).thenAnswer((_) async => []);
 
   final authRepository = MockAuthRepository();
   when(() => authRepository.restoreSession()).thenAnswer((_) async => null);

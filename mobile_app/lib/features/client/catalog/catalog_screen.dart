@@ -34,10 +34,16 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   Future<void> _refrescar() => Future.wait([
     ref.read(catalogControllerProvider.notifier).cargar(),
     ref.read(myReservationsControllerProvider.notifier).cargar(),
+    ref.refresh(profesionalesDelInicioProvider.future),
   ]);
 
   void _reservar(ServiceItem? servicio) {
     ref.read(servicioElegidoProvider.notifier).elegir(servicio);
+    ref.read(clienteTabProvider.notifier).ir(ClienteTab.reservar);
+  }
+
+  void _reservarCon(String profesionalId) {
+    ref.read(profesionalElegidoProvider.notifier).elegir(profesionalId);
     ref.read(clienteTabProvider.notifier).ir(ClienteTab.reservar);
   }
 
@@ -61,6 +67,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     final reservas = ref.watch(myReservationsControllerProvider);
     final authState = ref.watch(authControllerProvider);
     final tenantName = ref.watch(selectedTenantNameProvider);
+    final profesionales =
+        ref.watch(profesionalesDelInicioProvider).value ?? const [];
     final nombre = authState is AuthAuthenticated
         ? authState.user.nombreCorto
         : null;
@@ -150,6 +158,27 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                   onTap: _reservar,
                 ),
               ),
+            if (profesionales.isNotEmpty) ...[
+              const SliverToBoxAdapter(
+                child: SizedBox(height: LavaderoSpacing.xxl),
+              ),
+              _SliverContenido(
+                sliver: SliverToBoxAdapter(
+                  child: SectionHeader(
+                    title: 'Nuestros ${t.empleados}',
+                    subtitle: 'Toca uno para reservar con él',
+                  ),
+                ),
+              ),
+              _SliverContenido(
+                sliver: SliverToBoxAdapter(
+                  child: _FilaProfesionales(
+                    profesionales: profesionales,
+                    onTap: _reservarCon,
+                  ),
+                ),
+              ),
+            ],
             const SliverToBoxAdapter(
               child: SizedBox(height: LavaderoSpacing.xxxl),
             ),
@@ -204,6 +233,51 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
 
 /// Centra el contenido en [LavaderoSizes.contentMaxWidth] en pantallas anchas
 /// (el héroe, la escena y el carrusel van a sangre).
+/// Fila horizontal de profesionales (spec 023, punto 5): avatar con iniciales
+/// y nombre. Tocar uno abre "Reservar" con esa persona ya elegida.
+class _FilaProfesionales extends StatelessWidget {
+  const _FilaProfesionales({required this.profesionales, required this.onTap});
+
+  final List<Profesional> profesionales;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Wrap(
+      spacing: LavaderoSpacing.md,
+      runSpacing: LavaderoSpacing.md,
+      children: [
+        for (final p in profesionales)
+          Pressable(
+            onTap: () => onTap(p.id),
+            borderRadius: BorderRadius.circular(LavaderoRadii.lg),
+            semanticLabel: 'Reservar con ${p.nombre}',
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: LavaderoSpacing.md,
+                vertical: LavaderoSpacing.smd,
+              ),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(LavaderoRadii.lg),
+                border: Border.all(color: theme.colorScheme.outlineVariant),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AvatarInitials(name: p.nombre),
+                  const SizedBox(width: LavaderoSpacing.smd),
+                  Text(p.nombre, style: theme.textTheme.titleSmall),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _SliverContenido extends StatelessWidget {
   const _SliverContenido({required this.sliver});
 
@@ -292,15 +366,20 @@ class _HeroeContenido extends StatelessWidget {
                         saludo.toUpperCase(),
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: IdentidadVisual.of(context).acento,
-                          letterSpacing: 2,
+                          letterSpacing: LavaderoTypography.trackingEtiqueta,
                         ),
                       ),
                       const SizedBox(height: LavaderoSpacing.sm),
                       Text(
                         titular,
-                        style: theme.textTheme.displayLarge?.copyWith(
-                          color: blanco,
-                        ),
+                        // En el celular, un punto menos: el titular cabe en
+                        // dos líneas aun con el texto agrandado.
+                        style:
+                            (MediaQuery.sizeOf(context).width <
+                                        LavaderoBreakpoints.compact
+                                    ? theme.textTheme.displayMedium
+                                    : theme.textTheme.displayLarge)
+                                ?.copyWith(color: blanco),
                       ),
                       const SizedBox(height: LavaderoSpacing.sm),
                       Text(
