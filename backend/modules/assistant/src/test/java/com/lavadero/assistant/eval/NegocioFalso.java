@@ -30,13 +30,18 @@ final class NegocioFalso extends HerramientasLavadero {
   private EfectoNegocio efecto = EfectoNegocio.ninguno();
 
   NegocioFalso(String negocio) {
-    super(null, null, null, null, null, null, RELOJ);
+    super(null, null, null, null, null, null, null, RELOJ);
     if (!negocio.equals("lavadero") && !negocio.equals("barberia")) {
       throw new IllegalArgumentException("Negocio de evaluación desconocido: " + negocio);
     }
     this.negocio = negocio;
     this.catalogo = catalogo(negocio);
     this.sucursal = new SucursalDto(id("sucursal"), "Sucursal principal", "Calle 1 # 1-1", 1);
+  }
+
+  @Override
+  public String vertical() {
+    return negocio.equals("barberia") ? "BARBERIA" : "LAVADERO";
   }
 
   @Override
@@ -169,6 +174,8 @@ final class NegocioFalso extends HerramientasLavadero {
         null,
         null,
         servicio.precio(),
+        null,
+        null,
         null,
         null);
   }
