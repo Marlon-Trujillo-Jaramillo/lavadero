@@ -46,14 +46,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('sin vehículos muestra el estado vacío con la acción de agregar',
-      (tester) async {
-    when(() => repo.misVehiculos()).thenAnswer((_) async => []);
-    await pintar(tester);
+  testWidgets(
+    'sin vehículos muestra el estado vacío con la acción de agregar',
+    (tester) async {
+      when(() => repo.misVehiculos()).thenAnswer((_) async => []);
+      await pintar(tester);
 
-    expect(find.text('Tu garaje está vacío'), findsOneWidget);
-    expect(find.text('Agregar vehículo'), findsOneWidget);
-  });
+      expect(find.text('Tu garaje está vacío'), findsOneWidget);
+      expect(find.text('Agregar vehículo'), findsOneWidget);
+    },
+  );
 
   testWidgets('lista los vehículos con su placa y descripción', (tester) async {
     when(() => repo.misVehiculos()).thenAnswer((_) async => [_mazda]);
@@ -64,8 +66,9 @@ void main() {
     expect(find.text('1 vehículo guardado'), findsOneWidget);
   });
 
-  testWidgets('el formulario valida la placa antes de llamar al backend',
-      (tester) async {
+  testWidgets('el formulario valida la placa antes de llamar al backend', (
+    tester,
+  ) async {
     when(() => repo.misVehiculos()).thenAnswer((_) async => []);
     await pintar(tester);
 
@@ -76,22 +79,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('De 5 a 8 letras o números (ej. ABC123)'), findsOneWidget);
-    verifyNever(() => repo.registrar(
-          placa: any(named: 'placa'),
-          tipo: any(named: 'tipo'),
-          marca: any(named: 'marca'),
-          color: any(named: 'color'),
-        ));
+    verifyNever(
+      () => repo.registrar(
+        placa: any(named: 'placa'),
+        tipo: any(named: 'tipo'),
+        marca: any(named: 'marca'),
+        color: any(named: 'color'),
+      ),
+    );
   });
 
   testWidgets('guardar agrega el vehículo a la lista', (tester) async {
     when(() => repo.misVehiculos()).thenAnswer((_) async => []);
-    when(() => repo.registrar(
-          placa: any(named: 'placa'),
-          tipo: any(named: 'tipo'),
-          marca: any(named: 'marca'),
-          color: any(named: 'color'),
-        )).thenAnswer((_) async => _mazda);
+    when(
+      () => repo.registrar(
+        placa: any(named: 'placa'),
+        tipo: any(named: 'tipo'),
+        marca: any(named: 'marca'),
+        color: any(named: 'color'),
+      ),
+    ).thenAnswer((_) async => _mazda);
     await pintar(tester);
 
     await tester.tap(find.text('Agregar vehículo'));
@@ -102,12 +109,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ABC123'), findsOneWidget);
-    verify(() => repo.registrar(
-          placa: 'abc-123',
-          tipo: TipoVehiculo.camioneta,
-          marca: '',
-          color: '',
-        )).called(1);
+    verify(
+      () => repo.registrar(
+        placa: 'abc-123',
+        tipo: TipoVehiculo.camioneta,
+        marca: '',
+        color: '',
+      ),
+    ).called(1);
   });
 
   testWidgets('quitar pide confirmación y archiva', (tester) async {
