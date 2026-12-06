@@ -19,6 +19,16 @@ final class FormatoAsistente {
 
   private FormatoAsistente() {}
 
+  /** "una barbería" o "un lavadero de carros": el negocio en el prompt del modelo. */
+  static String negocio(String vertical) {
+    return "BARBERIA".equals(vertical) ? "una barbería" : "un lavadero de carros";
+  }
+
+  /** "de la barbería" o "del lavadero": el negocio en el saludo del motor de reglas. */
+  static String delNegocio(String vertical) {
+    return "BARBERIA".equals(vertical) ? "de la barbería" : "del lavadero";
+  }
+
   static String precio(BigDecimal valor) {
     NumberFormat formato = NumberFormat.getIntegerInstance(ES_CO);
     return "$" + formato.format(valor);

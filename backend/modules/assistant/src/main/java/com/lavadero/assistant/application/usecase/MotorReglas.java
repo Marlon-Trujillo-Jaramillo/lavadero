@@ -223,9 +223,11 @@ public class MotorReglas {
   }
 
   private String saludo(List<ServicioDto> servicios) {
-    return "¡Hola! 👋 Soy el asistente del lavadero. Puedo darte precios, buscarte un horario y"
-        + " agendarte. Por ejemplo: \"quiero un %s mañana a las 3\"."
-            .formatted(servicios.getFirst().nombre().toLowerCase());
+    return ("¡Hola! 👋 Soy el asistente %s. Puedo darte precios, buscarte un horario y"
+            + " agendarte. Por ejemplo: \"quiero un %s mañana a las 3\".")
+        .formatted(
+            FormatoAsistente.delNegocio(herramientas.vertical()),
+            servicios.getFirst().nombre().toLowerCase());
   }
 
   private static String textoServicios(List<ServicioDto> servicios) {
