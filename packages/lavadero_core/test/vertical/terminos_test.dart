@@ -86,4 +86,14 @@ void main() {
       Icons.content_cut_rounded,
     );
   });
+
+  test('los ejemplos del asistente hablan del negocio de cada vertical', () {
+    final barberia = Terminos.de(Vertical.barberia).ejemplosAsistente.join(' ');
+    expect(barberia, isNot(contains('lav')));
+    expect(barberia, contains('fade'));
+    expect(
+      Terminos.de(Vertical.lavadero).ejemplosAsistente,
+      contains('¿Cuánto vale el lavado?'),
+    );
+  });
 }
