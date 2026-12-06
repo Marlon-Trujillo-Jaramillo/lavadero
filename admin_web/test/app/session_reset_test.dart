@@ -18,7 +18,9 @@ ResumenVentas _resumen(double ingresos) => ResumenVentas(
 );
 
 void main() {
-  testWidgets('un nuevo login no muestra los datos de la sesión anterior', (tester) async {
+  testWidgets('un nuevo login no muestra los datos de la sesión anterior', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -27,7 +29,10 @@ void main() {
     final scheduling = MockSchedulingRepository();
     var ingresos = 111000.0;
     when(
-      () => scheduling.resumenVentas(desde: any(named: 'desde'), hasta: any(named: 'hasta')),
+      () => scheduling.resumenVentas(
+        desde: any(named: 'desde'),
+        hasta: any(named: 'hasta'),
+      ),
     ).thenAnswer((_) async => _resumen(ingresos));
     final container = ProviderContainer(
       overrides: [
@@ -44,7 +49,11 @@ void main() {
           child: MaterialApp(
             home: AdminShell(
               key: ValueKey(userId),
-              user: UserProfile(id: userId, email: '$userId@x.co', roles: const [UserRole.adminTenant]),
+              user: UserProfile(
+                id: userId,
+                email: '$userId@x.co',
+                roles: const [UserRole.adminTenant],
+              ),
             ),
           ),
         ),
@@ -54,7 +63,10 @@ void main() {
     // Sesión del tenant A.
     await montarShell('a');
     await tester.pump(const Duration(seconds: 1));
-    expect(container.read(dashboardControllerProvider).resumen?.ingresosTotales, 111000);
+    expect(
+      container.read(dashboardControllerProvider).resumen?.ingresosTotales,
+      111000,
+    );
 
     // Logout (el router saca el shell) y entra el admin del tenant B.
     await tester.pumpWidget(const SizedBox.shrink());
@@ -62,8 +74,14 @@ void main() {
     await montarShell('b');
 
     // Desde el primer frame no queda rastro del resumen de A.
-    expect(container.read(dashboardControllerProvider).resumen?.ingresosTotales, isNot(111000));
+    expect(
+      container.read(dashboardControllerProvider).resumen?.ingresosTotales,
+      isNot(111000),
+    );
     await tester.pump(const Duration(seconds: 1));
-    expect(container.read(dashboardControllerProvider).resumen?.ingresosTotales, 222000);
+    expect(
+      container.read(dashboardControllerProvider).resumen?.ingresosTotales,
+      222000,
+    );
   });
 }

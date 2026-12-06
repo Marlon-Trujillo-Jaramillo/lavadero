@@ -25,7 +25,9 @@ void main() {
     when(() => catalogRepository.listar()).thenAnswer((_) async => [servicio]);
 
     container = ProviderContainer(
-      overrides: [catalogRepositoryProvider.overrideWithValue(catalogRepository)],
+      overrides: [
+        catalogRepositoryProvider.overrideWithValue(catalogRepository),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -49,35 +51,46 @@ void main() {
       ),
     ).thenAnswer((_) async => servicio);
 
-    await container.read(catalogPricingControllerProvider.notifier).crear(
+    await container
+        .read(catalogPricingControllerProvider.notifier)
+        .crear(
           nombre: 'Lavado básico',
           duracionEstimadaMinutos: 20,
           precio: 15000,
         );
 
-    verify(() => catalogRepository.crear(
-          nombre: 'Lavado básico',
-          descripcion: null,
-          duracionEstimadaMinutos: 20,
-          precio: 15000,
-        )).called(1);
+    verify(
+      () => catalogRepository.crear(
+        nombre: 'Lavado básico',
+        descripcion: null,
+        duracionEstimadaMinutos: 20,
+        precio: 15000,
+      ),
+    ).called(1);
     verify(() => catalogRepository.listar()).called(greaterThan(1));
   });
 
   test('cambiarEstado() desactiva un servicio y recarga', () async {
-    when(() => catalogRepository.cambiarEstado(id: any(named: 'id'), activo: any(named: 'activo')))
-        .thenAnswer((_) async => servicio);
+    when(
+      () => catalogRepository.cambiarEstado(
+        id: any(named: 'id'),
+        activo: any(named: 'activo'),
+      ),
+    ).thenAnswer((_) async => servicio);
 
     await container
         .read(catalogPricingControllerProvider.notifier)
         .cambiarEstado(id: 's1', activo: false);
 
-    verify(() => catalogRepository.cambiarEstado(id: 's1', activo: false)).called(1);
+    verify(
+      () => catalogRepository.cambiarEstado(id: 's1', activo: false),
+    ).called(1);
   });
 
   test('errores del repositorio quedan en errorMessage', () async {
-    when(() => catalogRepository.listar())
-        .thenThrow(const ApiException(message: 'Sin conexión'));
+    when(
+      () => catalogRepository.listar(),
+    ).thenThrow(const ApiException(message: 'Sin conexión'));
 
     await container.read(catalogPricingControllerProvider.notifier).cargar();
 
@@ -86,16 +99,23 @@ void main() {
     expect(state.isLoading, isFalse);
   });
 
-  test('cambiarEstado() deja el error en el estado en vez de lanzarlo', () async {
-    when(() => catalogRepository.cambiarEstado(id: any(named: 'id'), activo: any(named: 'activo')))
-        .thenThrow(const ApiException(message: 'No permitido'));
+  test(
+    'cambiarEstado() deja el error en el estado en vez de lanzarlo',
+    () async {
+      when(
+        () => catalogRepository.cambiarEstado(
+          id: any(named: 'id'),
+          activo: any(named: 'activo'),
+        ),
+      ).thenThrow(const ApiException(message: 'No permitido'));
 
-    await container
-        .read(catalogPricingControllerProvider.notifier)
-        .cambiarEstado(id: 's1', activo: false);
+      await container
+          .read(catalogPricingControllerProvider.notifier)
+          .cambiarEstado(id: 's1', activo: false);
 
-    final state = container.read(catalogPricingControllerProvider);
-    expect(state.errorMessage, 'No permitido');
-    expect(state.cambiandoEstadoId, isNull);
-  });
+      final state = container.read(catalogPricingControllerProvider);
+      expect(state.errorMessage, 'No permitido');
+      expect(state.cambiandoEstadoId, isNull);
+    },
+  );
 }

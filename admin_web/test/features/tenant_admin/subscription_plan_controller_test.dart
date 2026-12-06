@@ -51,7 +51,9 @@ void main() {
       ),
     ).thenAnswer((_) async => plan);
 
-    await container.read(subscriptionPlanControllerProvider.notifier).crear(
+    await container
+        .read(subscriptionPlanControllerProvider.notifier)
+        .crear(
           nombre: 'Starter',
           precio: 99000,
           maxSucursales: 1,
@@ -59,19 +61,22 @@ void main() {
           features: const ['Catálogo', 'Agenda'],
         );
 
-    verify(() => tenantRepository.crearPlan(
-          nombre: 'Starter',
-          precio: 99000,
-          maxSucursales: 1,
-          maxEmpleados: 3,
-          features: const ['Catálogo', 'Agenda'],
-        )).called(1);
+    verify(
+      () => tenantRepository.crearPlan(
+        nombre: 'Starter',
+        precio: 99000,
+        maxSucursales: 1,
+        maxEmpleados: 3,
+        features: const ['Catálogo', 'Agenda'],
+      ),
+    ).called(1);
     verify(() => tenantRepository.listarPlanes()).called(greaterThan(1));
   });
 
   test('errores del repositorio quedan en errorMessage', () async {
-    when(() => tenantRepository.listarPlanes())
-        .thenThrow(const ApiException(message: 'Sin conexión'));
+    when(
+      () => tenantRepository.listarPlanes(),
+    ).thenThrow(const ApiException(message: 'Sin conexión'));
 
     await container.read(subscriptionPlanControllerProvider.notifier).cargar();
 
