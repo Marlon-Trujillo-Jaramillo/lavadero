@@ -51,7 +51,7 @@ void main() {
   test('carga las reservas y el catálogo al construirse', () async {
     when(() => schedulingRepository.misReservas())
         .thenAnswer((_) async => [reservaConEstado(ReservaEstado.pendiente)]);
-    when(() => catalogRepository.listar()).thenAnswer((_) async => [servicio]);
+    when(() => catalogRepository.listarActivos()).thenAnswer((_) async => [servicio]);
 
     container.read(myReservationsControllerProvider);
     await Future<void>.delayed(Duration.zero);
@@ -65,7 +65,7 @@ void main() {
   test('cancelar recarga la lista tras cancelar en el repositorio', () async {
     when(() => schedulingRepository.misReservas())
         .thenAnswer((_) async => [reservaConEstado(ReservaEstado.pendiente)]);
-    when(() => catalogRepository.listar()).thenAnswer((_) async => [servicio]);
+    when(() => catalogRepository.listarActivos()).thenAnswer((_) async => [servicio]);
     when(() => schedulingRepository.cancelar('r1'))
         .thenAnswer((_) async => reservaConEstado(ReservaEstado.cancelada));
 
@@ -81,7 +81,7 @@ void main() {
   test('errores del repositorio quedan en errorMessage', () async {
     when(() => schedulingRepository.misReservas())
         .thenThrow(const ApiException(message: 'Sin conexión'));
-    when(() => catalogRepository.listar()).thenAnswer((_) async => [servicio]);
+    when(() => catalogRepository.listarActivos()).thenAnswer((_) async => [servicio]);
 
     await container.read(myReservationsControllerProvider.notifier).cargar();
 
