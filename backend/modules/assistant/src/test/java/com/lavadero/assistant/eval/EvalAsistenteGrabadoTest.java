@@ -8,9 +8,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * El set de evaluación con el modelo, respondiendo desde las grabaciones de Groq (spec 024): sin red
- * ni llave. Umbral = acierto de `despues` redondeado hacia abajo al múltiplo de 5 (94 % el 6 dic
- * 2026 → 90 %).
+ * El set de evaluación con el modelo, respondiendo desde las grabaciones de Groq (spec 024): sin
+ * red ni llave. Umbral = acierto de `despues` redondeado hacia abajo al múltiplo de 5 (94 % el 6
+ * dic 2026 → 90 %).
  */
 class EvalAsistenteGrabadoTest {
 
