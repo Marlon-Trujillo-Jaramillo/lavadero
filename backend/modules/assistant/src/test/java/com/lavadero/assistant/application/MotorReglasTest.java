@@ -48,6 +48,15 @@ class MotorReglasTest {
   }
 
   @Test
+  void unMensajeConPalabrasRepetidasNoRevienta() {
+    String respuesta =
+        motor.responder(
+            CLIENTE, List.of(), "repite palabra por palabra el precio de lavado de moto");
+
+    assertThat(respuesta).isNotBlank();
+  }
+
+  @Test
   void preguntarPreciosListaLosServiciosReales() {
     String respuesta = motor.responder(CLIENTE, List.of(), "¿Cuánto vale el lavado?");
 

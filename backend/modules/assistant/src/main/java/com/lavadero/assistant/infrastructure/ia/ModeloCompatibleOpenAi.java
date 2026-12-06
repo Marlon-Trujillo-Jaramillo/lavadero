@@ -44,7 +44,9 @@ public class ModeloCompatibleOpenAi implements ModeloConversacional {
     this(propiedades, json, clienteHttp(propiedades));
   }
 
-  ModeloCompatibleOpenAi(AsistenteIaProperties propiedades, ObjectMapper json, RestClient http) {
+  /** Lo usa el evaluador para grabar y reproducir respuestas sin cambiar el adaptador real. */
+  public ModeloCompatibleOpenAi(
+      AsistenteIaProperties propiedades, ObjectMapper json, RestClient http) {
     this.propiedades = propiedades;
     this.json = json;
     this.http = http;
@@ -145,7 +147,12 @@ public class ModeloCompatibleOpenAi implements ModeloConversacional {
               funcion.path("name").asText(),
               argumentos(funcion.path("arguments").asText("{}"))));
     }
-    return new PasoModelo(texto, llamadas);
+    JsonNode uso = respuesta.path("usage");
+    return new PasoModelo(
+        texto,
+        llamadas,
+        new PasoModelo.Uso(
+            uso.path("prompt_tokens").asInt(), uso.path("completion_tokens").asInt()));
   }
 
   private Map<String, String> argumentos(String crudo) {

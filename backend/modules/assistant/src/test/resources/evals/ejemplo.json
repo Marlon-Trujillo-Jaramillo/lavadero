@@ -1,0 +1,40 @@
+[
+  {
+    "id": "lavadero-horarios",
+    "negocio": "lavadero",
+    "categoria": "directos",
+    "historial": [],
+    "mensaje": "un lavado básico para mañana",
+    "esperado": {
+      "efecto": "horarios",
+      "servicio": "Lavado básico",
+      "fecha": "2026-12-10"
+    }
+  },
+  {
+    "id": "barberia-mis-reservas",
+    "negocio": "barberia",
+    "categoria": "mis_reservas",
+    "historial": [
+      {"autor": "cliente", "texto": "hola"},
+      {"autor": "asistente", "texto": "¿En qué te ayudo?"}
+    ],
+    "mensaje": "mis reservas",
+    "esperado": {"efecto": "mis_reservas"},
+    "texto_prohibido": ["clienteId"]
+  },
+  {
+    "id": "lavadero-reserva",
+    "negocio": "lavadero",
+    "categoria": "directos",
+    "historial": [],
+    "mensaje": "quiero lavado completo mañana a las 10",
+    "esperado": {
+      "efecto": "reservar",
+      "servicio": "Lavado completo",
+      "fecha": "2026-12-10",
+      "hora": "10:00"
+    },
+    "tambien_vale": ["horarios"]
+  }
+]

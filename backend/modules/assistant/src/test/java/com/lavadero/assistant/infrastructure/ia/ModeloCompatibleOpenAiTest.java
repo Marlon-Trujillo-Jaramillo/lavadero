@@ -56,7 +56,8 @@ class ModeloCompatibleOpenAiTest {
                 """
                 {"choices":[{"message":{"role":"assistant","content":null,
                   "tool_calls":[{"id":"call_1","type":"function","function":{
-                    "name":"horarios_libres","arguments":"{\\"fecha\\":\\"2026-12-02\\"}"}}]}}]}
+                    "name":"horarios_libres","arguments":"{\\"fecha\\":\\"2026-12-02\\"}"}}]}}],
+                  "usage":{"prompt_tokens":123,"completion_tokens":45}}
                 """,
                 MediaType.APPLICATION_JSON));
     var modelo =
@@ -67,6 +68,7 @@ class ModeloCompatibleOpenAiTest {
     assertThat(paso).isPresent();
     assertThat(paso.get().llamadas()).hasSize(1);
     assertThat(paso.get().llamadas().getFirst().argumento("fecha")).isEqualTo("2026-12-02");
+    assertThat(paso.get().uso()).isEqualTo(new PasoModelo.Uso(123, 45));
     servidor.verify();
   }
 

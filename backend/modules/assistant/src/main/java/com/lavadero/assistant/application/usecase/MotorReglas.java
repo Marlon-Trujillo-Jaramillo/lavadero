@@ -14,7 +14,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -271,7 +273,7 @@ public class MotorReglas {
 
   /** El servicio cuyas palabras distintivas aparecen en el texto (la mayor coincidencia gana). */
   static Optional<ServicioDto> servicioMencionado(String texto, List<ServicioDto> servicios) {
-    Set<String> palabras = Set.of(texto.split("\\W+"));
+    Set<String> palabras = new HashSet<>(Arrays.asList(texto.split("\\W+")));
     ServicioDto mejor = null;
     int mejorPuntaje = 0;
     for (ServicioDto s : servicios) {
