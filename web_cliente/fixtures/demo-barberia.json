@@ -1,0 +1,18 @@
+{
+  "slug": "demo-barberia",
+  "nombre": "Navaja Barber Studio",
+  "vertical": "BARBERIA",
+  "apertura": "09:00",
+  "cierre": "20:00",
+  "servicios": [
+    {"id": "6f1c1d52-0a11-4c1e-9a10-000000000001", "nombre": "Corte clásico", "descripcion": "Tijera y máquina, acabado con navaja en el contorno.", "duracionMinutos": 30, "precio": 25000, "moneda": "COP"},
+    {"id": "6f1c1d52-0a11-4c1e-9a10-000000000002", "nombre": "Fade", "descripcion": "Degradado limpio, bajo, medio o alto, a tu medida.", "duracionMinutos": 40, "precio": 30000, "moneda": "COP"},
+    {"id": "6f1c1d52-0a11-4c1e-9a10-000000000003", "nombre": "Corte + barba", "descripcion": "Corte a elección y barba perfilada con toalla caliente.", "duracionMinutos": 50, "precio": 40000, "moneda": "COP"},
+    {"id": "6f1c1d52-0a11-4c1e-9a10-000000000004", "nombre": "Perfilado de barba", "descripcion": "Línea definida a navaja y cuidado de la piel.", "duracionMinutos": 20, "precio": 18000, "moneda": "COP"},
+    {"id": "6f1c1d52-0a11-4c1e-9a10-000000000005", "nombre": "Diseño y líneas", "descripcion": "Líneas y detalles dibujados en el corte.", "duracionMinutos": 20, "precio": 15000, "moneda": "COP"},
+    {"id": "6f1c1d52-0a11-4c1e-9a10-000000000006", "nombre": "Cejas", "descripcion": "Perfilado rápido con navaja.", "duracionMinutos": 10, "precio": 8000, "moneda": "COP"}
+  ],
+  "sucursales": [
+    {"nombre": "Sede Principal", "direccion": "Calle 45 # 23-10, Bogotá"}
+  ]
+}

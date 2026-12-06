@@ -1,0 +1,52 @@
+:root {
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+  --esp-8: 5rem;
+  --radio-sm: 8px;
+  --radio-md: 14px;
+  --radio-lg: 22px;
+  --ancho-max: 1200px;
+  /* Sobre fotos: siempre oscuro con texto claro, en las dos verticales. */
+  --foto-fondo: #0b0b0c;
+  --sobre-foto: #ffffff;
+  --sobre-foto-2: rgb(255 255 255 / 0.82);
+}
+
+[data-vertical='BARBERIA'] {
+  --canvas: #0b0b0c;
+  --superficie: #131315;
+  --tarjeta: #1a1a1d;
+  --borde: #2c2c31;
+  --texto: #ffffff;
+  --texto-2: #a8a8b0;
+  --acento: #e3b95c;
+  --cta-fondo: linear-gradient(135deg, #f0cd7a, #c99a3e);
+  --cta-texto: #111111;
+  --velo: rgb(11 11 12 / 0.62);
+  --acento-sobre-foto: #e3b95c;
+  --fuente-titular: var(--fuente-bebas), 'Arial Narrow', sans-serif;
+  --titular-peso: 400;
+  --titular-tracking: 0.04em;
+}
+
+[data-vertical='LAVADERO'] {
+  --canvas: #f5f6f1;
+  --superficie: #ffffff;
+  --tarjeta: #ffffff;
+  --borde: #e3e7e0;
+  --texto: #122530;
+  --texto-2: #495b63;
+  --acento: #0c6e82;
+  --cta-fondo: #0c6e82;
+  --cta-texto: #ffffff;
+  --velo: rgb(8 28 38 / 0.6);
+  --acento-sobre-foto: #5fe3ee;
+  --fuente-titular: var(--fuente-jakarta), system-ui, sans-serif;
+  --titular-peso: 800;
+  --titular-tracking: -0.01em;
+}
