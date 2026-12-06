@@ -43,6 +43,7 @@ class MotorReglasTest {
   @BeforeEach
   void setUp() {
     when(herramientas.servicios()).thenReturn(List.of(moto, basico));
+    when(herramientas.vertical()).thenReturn("LAVADERO");
     when(herramientas.nombreServicio(moto.id())).thenReturn(moto.nombre());
   }
 
@@ -151,6 +152,15 @@ class MotorReglasTest {
   @Test
   void unSaludoExplicaQuePuedeHacer() {
     assertThat(motor.responder(CLIENTE, List.of(), "hola")).contains("asistente del lavadero");
+  }
+
+  @Test
+  void enUnaBarberiaElSaludoNoHablaDeLavadero() {
+    when(herramientas.vertical()).thenReturn("BARBERIA");
+
+    String saludo = motor.responder(CLIENTE, List.of(), "hola");
+
+    assertThat(saludo).contains("asistente de la barbería").doesNotContain("lavadero");
   }
 
   private static ServicioDto servicio(String nombre, String precio, int minutos) {

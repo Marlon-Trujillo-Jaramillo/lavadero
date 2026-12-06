@@ -76,6 +76,35 @@ class ResponderMensajeUseCaseTest {
     TenantContext.set(UUID.randomUUID());
     when(cuota.consumir(any(), any())).thenReturn(true);
     when(motor.responder(any(), anyList(), any())).thenReturn("respuesta de reglas");
+    when(herramientas.vertical()).thenReturn("LAVADERO");
+  }
+
+  @Test
+  void elPromptDeUnLavaderoNoCambia() {
+    assertThat(promptDelSistema())
+        .contains("asistente por WhatsApp de un lavadero de carros en Colombia");
+  }
+
+  @Test
+  void elPromptDeUnaBarberiaNoHablaDeLavaderoNiDeCarros() {
+    when(herramientas.vertical()).thenReturn("BARBERIA");
+
+    assertThat(promptDelSistema())
+        .contains("asistente por WhatsApp de una barbería en Colombia")
+        .doesNotContain("lavadero")
+        .doesNotContain("carro");
+  }
+
+  private String promptDelSistema() {
+    List<List<TurnoModelo>> vistas = new ArrayList<>();
+    when(modelo.siguientePaso(anyList(), anyList()))
+        .thenAnswer(
+            inv -> {
+              vistas.add(List.copyOf(inv.getArgument(0)));
+              return Optional.of(new PasoModelo("hola", List.of()));
+            });
+    useCase.execute(comando("hola", false));
+    return ((TurnoModelo.Sistema) vistas.getFirst().getFirst()).texto();
   }
 
   @AfterEach

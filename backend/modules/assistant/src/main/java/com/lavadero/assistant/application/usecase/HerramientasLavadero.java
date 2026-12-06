@@ -18,6 +18,7 @@ import com.lavadero.shared.application.exception.ValidationException;
 import com.lavadero.shared.security.AlcanceSucursal;
 import com.lavadero.tenant.application.dto.SucursalDto;
 import com.lavadero.tenant.application.usecase.ListarSucursalesUseCase;
+import com.lavadero.tenant.application.usecase.ObtenerNegocioActualUseCase;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -57,6 +58,7 @@ public class HerramientasLavadero {
   private final CrearReservaUseCase crearReserva;
   private final ListarMisReservasUseCase listarMisReservas;
   private final CancelarReservaUseCase cancelarReserva;
+  private final ObtenerNegocioActualUseCase obtenerNegocioActual;
   private final Clock reloj;
 
   public HerramientasLavadero(
@@ -66,6 +68,7 @@ public class HerramientasLavadero {
       CrearReservaUseCase crearReserva,
       ListarMisReservasUseCase listarMisReservas,
       CancelarReservaUseCase cancelarReserva,
+      ObtenerNegocioActualUseCase obtenerNegocioActual,
       Clock reloj) {
     this.buscarServicios = buscarServicios;
     this.listarSucursales = listarSucursales;
@@ -73,10 +76,16 @@ public class HerramientasLavadero {
     this.crearReserva = crearReserva;
     this.listarMisReservas = listarMisReservas;
     this.cancelarReserva = cancelarReserva;
+    this.obtenerNegocioActual = obtenerNegocioActual;
     this.reloj = reloj;
   }
 
   // ---- Operaciones tipadas (las usa también el motor de reglas) ----
+
+  /** Vertical del negocio actual ("LAVADERO", "BARBERIA"): decide cómo se presenta el asistente. */
+  public String vertical() {
+    return obtenerNegocioActual.execute(null).vertical();
+  }
 
   public List<ServicioDto> servicios() {
     return buscarServicios.execute(null).stream()

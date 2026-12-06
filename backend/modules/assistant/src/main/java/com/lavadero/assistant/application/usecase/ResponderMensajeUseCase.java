@@ -144,7 +144,7 @@ public class ResponderMensajeUseCase
   private String instrucciones() {
     LocalDateTime ahora = LocalDateTime.now(reloj.withZone(FormatoAsistente.ZONA));
     return """
-        Eres el asistente por WhatsApp de un lavadero de carros en Colombia.
+        Eres el asistente por WhatsApp de %s en Colombia.
         Hablas español de Colombia: cálido, breve (máximo 4 líneas) y sin tecnicismos.
         Hoy es %s y son las %s (hora de Colombia).
         Reglas:
@@ -158,6 +158,7 @@ public class ResponderMensajeUseCase
         - No pidas datos personales.
         """
         .formatted(
+            FormatoAsistente.negocio(herramientas.vertical()),
             FormatoAsistente.dia(ahora.toLocalDate()),
             FormatoAsistente.hora(ahora.atZone(FormatoAsistente.ZONA).toInstant()));
   }
