@@ -3,7 +3,7 @@ package com.lavadero.assistant.eval;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.lavadero.assistant.application.port.PasoModelo;
+import com.lavadero.assistant.application.port.RespuestaIntencion;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -57,11 +57,12 @@ class EvaluadorTest {
   void acumulaElUsoDeTodosLosPasosDelModelo() {
     Evaluador.ModeloMedido modelo =
         new Evaluador.ModeloMedido(
-            (conversacion, herramientas) ->
-                Optional.of(new PasoModelo("texto", List.of(), new PasoModelo.Uso(12, 7))));
+            (conversacion, servicios) ->
+                Optional.of(
+                    RespuestaIntencion.ilegible("texto", "x", new RespuestaIntencion.Uso(12, 7))));
 
-    modelo.siguientePaso(List.of(), List.of());
-    modelo.siguientePaso(List.of(), List.of());
+    modelo.intencion(List.of(), List.of());
+    modelo.intencion(List.of(), List.of());
 
     assertThat(modelo.entrada()).isEqualTo(24);
     assertThat(modelo.salida()).isEqualTo(14);
@@ -74,7 +75,7 @@ class EvaluadorTest {
         new Evaluador(
             ModoEval.VIVO,
             directorio,
-            (conversacion, herramientas) -> {
+            (conversacion, servicios) -> {
               throw new IllegalStateException("modelo roto");
             });
 

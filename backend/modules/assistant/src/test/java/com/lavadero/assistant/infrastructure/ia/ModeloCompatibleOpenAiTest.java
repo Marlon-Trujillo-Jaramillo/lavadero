@@ -1,6 +1,7 @@
 package com.lavadero.assistant.infrastructure.ia;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -8,11 +9,13 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.lavadero.assistant.application.port.Herramienta;
-import com.lavadero.assistant.application.port.PasoModelo;
+import com.lavadero.assistant.application.port.Intencion;
+import com.lavadero.assistant.application.port.Intencion.Accion;
+import com.lavadero.assistant.application.port.RespuestaIntencion;
 import com.lavadero.assistant.application.port.TurnoModelo;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -22,13 +25,7 @@ import org.springframework.web.client.RestClient;
 
 class ModeloCompatibleOpenAiTest {
 
-  private static final List<Herramienta> HERRAMIENTAS =
-      List.of(
-          new Herramienta(
-              "horarios_libres",
-              "Horarios libres",
-              Map.of("fecha", "AAAA-MM-DD"),
-              List.of("fecha")));
+  private static final List<String> SERVICIOS = List.of("Lavado básico", "Lavado premium");
   private static final List<TurnoModelo> CONVERSACION =
       List.of(new TurnoModelo.Sistema("reglas"), new TurnoModelo.Usuario("hola"));
 
@@ -37,11 +34,11 @@ class ModeloCompatibleOpenAiTest {
     var modelo =
         new ModeloCompatibleOpenAi(propiedades(""), new ObjectMapper(), RestClient.create());
 
-    assertThat(modelo.siguientePaso(CONVERSACION, HERRAMIENTAS)).isEmpty();
+    assertThat(modelo.intencion(CONVERSACION, SERVICIOS)).isEmpty();
   }
 
   @Test
-  void enviaElFormatoDeOpenAiYLeeLasLlamadasAHerramientas() {
+  void pideElJsonConEsquemaEstrictoYLeeLaIntencionYLosTokens() {
     RestClient.Builder builder = RestClient.builder().baseUrl("https://ia.test/v1");
     MockRestServiceServer servidor = MockRestServiceServer.bindTo(builder).build();
     servidor
@@ -49,27 +46,64 @@ class ModeloCompatibleOpenAiTest {
         .andExpect(header("Authorization", "Bearer llave"))
         .andExpect(jsonPath("$.model").value("modelo-x"))
         .andExpect(jsonPath("$.messages[0].role").value("system"))
-        .andExpect(jsonPath("$.tools[0].function.name").value("horarios_libres"))
-        .andExpect(jsonPath("$.tools[0].function.parameters.required[0]").value("fecha"))
+        .andExpect(jsonPath("$.tools").doesNotExist())
+        .andExpect(jsonPath("$.response_format.type").value("json_schema"))
+        .andExpect(jsonPath("$.response_format.json_schema.strict").value(true))
+        .andExpect(
+            jsonPath("$.response_format.json_schema.schema.additionalProperties").value(false))
+        .andExpect(jsonPath("$.response_format.json_schema.schema.required.length()").value(5))
+        .andExpect(
+            jsonPath("$.response_format.json_schema.schema.properties.servicio.enum[0]")
+                .value("Lavado básico"))
+        .andExpect(
+            jsonPath("$.response_format.json_schema.schema.properties.servicio.enum[2]")
+                .value(nullValue()))
+        .andExpect(
+            jsonPath("$.response_format.json_schema.schema.properties.accion.enum.length()")
+                .value(7))
         .andRespond(
             withSuccess(
                 """
-                {"choices":[{"message":{"role":"assistant","content":null,
-                  "tool_calls":[{"id":"call_1","type":"function","function":{
-                    "name":"horarios_libres","arguments":"{\\"fecha\\":\\"2026-12-02\\"}"}}]}}],
+                {"choices":[{"message":{"role":"assistant","content":
+                  "{\\"accion\\":\\"reservar\\",\\"servicio\\":\\"Lavado básico\\",\\"fecha\\":\\"2026-12-10\\",\\"hora\\":\\"15:00\\",\\"numero_reserva\\":null}"}}],
                   "usage":{"prompt_tokens":123,"completion_tokens":45}}
                 """,
                 MediaType.APPLICATION_JSON));
     var modelo =
         new ModeloCompatibleOpenAi(propiedades("llave"), new ObjectMapper(), builder.build());
 
-    Optional<PasoModelo> paso = modelo.siguientePaso(CONVERSACION, HERRAMIENTAS);
+    Optional<RespuestaIntencion> respuesta = modelo.intencion(CONVERSACION, SERVICIOS);
 
-    assertThat(paso).isPresent();
-    assertThat(paso.get().llamadas()).hasSize(1);
-    assertThat(paso.get().llamadas().getFirst().argumento("fecha")).isEqualTo("2026-12-02");
-    assertThat(paso.get().uso()).isEqualTo(new PasoModelo.Uso(123, 45));
+    assertThat(respuesta).isPresent();
+    assertThat(respuesta.get().intencion())
+        .isEqualTo(
+            new Intencion(
+                Accion.RESERVAR,
+                "Lavado básico",
+                LocalDate.of(2026, 12, 10),
+                LocalTime.of(15, 0),
+                null));
+    assertThat(respuesta.get().uso()).isEqualTo(new RespuestaIntencion.Uso(123, 45));
     servidor.verify();
+  }
+
+  @Test
+  void unJsonIlegibleSeDevuelveConSuProblemaParaElReintento() {
+    var modelo = modeloQueResponde("{\"accion\":\"volar\",\"fecha\":\"ayer\"}");
+
+    RespuestaIntencion respuesta = modelo.intencion(CONVERSACION, SERVICIOS).orElseThrow();
+
+    assertThat(respuesta.intencion()).isNull();
+    assertThat(respuesta.problema()).contains("volar");
+    assertThat(respuesta.texto()).contains("volar");
+  }
+
+  @Test
+  void unaFechaMalFormadaEsIlegible() {
+    var modelo = modeloQueResponde("{\"accion\":\"horarios\",\"fecha\":\"mañana\"}");
+
+    assertThat(modelo.intencion(CONVERSACION, SERVICIOS).orElseThrow().problema())
+        .contains("no se pudo leer");
   }
 
   @Test
@@ -82,7 +116,29 @@ class ModeloCompatibleOpenAiTest {
     var modelo =
         new ModeloCompatibleOpenAi(propiedades("llave"), new ObjectMapper(), builder.build());
 
-    assertThat(modelo.siguientePaso(CONVERSACION, HERRAMIENTAS)).isEmpty();
+    assertThat(modelo.intencion(CONVERSACION, SERVICIOS)).isEmpty();
+  }
+
+  private static ModeloCompatibleOpenAi modeloQueResponde(String contenido) {
+    ObjectMapper json = new ObjectMapper();
+    RestClient.Builder builder = RestClient.builder().baseUrl("https://ia.test/v1");
+    MockRestServiceServer servidor = MockRestServiceServer.bindTo(builder).build();
+    servidor
+        .expect(requestTo("https://ia.test/v1/chat/completions"))
+        .andRespond(
+            withSuccess(
+                json.createObjectNode()
+                    .set(
+                        "choices",
+                        json.createArrayNode()
+                            .add(
+                                json.createObjectNode()
+                                    .set(
+                                        "message",
+                                        json.createObjectNode().put("content", contenido))))
+                    .toString(),
+                MediaType.APPLICATION_JSON));
+    return new ModeloCompatibleOpenAi(propiedades("llave"), json, builder.build());
   }
 
   private static AsistenteIaProperties propiedades(String llave) {

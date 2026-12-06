@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -14,23 +15,27 @@ import com.lavadero.assistant.application.command.ResponderMensajeCommand;
 import com.lavadero.assistant.application.dto.RespuestaAsistenteDto;
 import com.lavadero.assistant.application.port.CuotaIa;
 import com.lavadero.assistant.application.port.FirmaTurnos;
-import com.lavadero.assistant.application.port.LlamadaHerramienta;
+import com.lavadero.assistant.application.port.Intencion;
+import com.lavadero.assistant.application.port.Intencion.Accion;
 import com.lavadero.assistant.application.port.ModeloConversacional;
-import com.lavadero.assistant.application.port.PasoModelo;
+import com.lavadero.assistant.application.port.RespuestaIntencion;
 import com.lavadero.assistant.application.port.TurnoModelo;
 import com.lavadero.assistant.application.usecase.HerramientasLavadero;
 import com.lavadero.assistant.application.usecase.MotorReglas;
 import com.lavadero.assistant.application.usecase.ResponderMensajeUseCase;
 import com.lavadero.assistant.domain.model.MensajeChat;
+import com.lavadero.catalog.application.dto.ServicioDto;
 import com.lavadero.scheduling.application.usecase.ObtenerFichaClienteUseCase;
 import com.lavadero.shared.application.exception.NotFoundException;
 import com.lavadero.shared.security.TenantContext;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -76,7 +81,10 @@ class ResponderMensajeUseCaseTest {
     TenantContext.set(UUID.randomUUID());
     when(cuota.consumir(any(), any())).thenReturn(true);
     when(motor.responder(any(), anyList(), any())).thenReturn("respuesta de reglas");
+    when(motor.actuar(any(), any())).thenReturn("respuesta del motor");
     when(herramientas.vertical()).thenReturn("LAVADERO");
+    when(herramientas.servicios())
+        .thenReturn(List.of(servicio("Lavado básico"), servicio("Lavado premium")));
   }
 
   @Test
@@ -97,11 +105,11 @@ class ResponderMensajeUseCaseTest {
 
   private String promptDelSistema() {
     List<List<TurnoModelo>> vistas = new ArrayList<>();
-    when(modelo.siguientePaso(anyList(), anyList()))
+    when(modelo.intencion(anyList(), anyList()))
         .thenAnswer(
             inv -> {
               vistas.add(List.copyOf(inv.getArgument(0)));
-              return Optional.of(new PasoModelo("hola", List.of()));
+              return Optional.of(valida(Intencion.de(Accion.OTRA)));
             });
     useCase.execute(comando("hola", false));
     return ((TurnoModelo.Sistema) vistas.getFirst().getFirst()).texto();
@@ -113,31 +121,90 @@ class ResponderMensajeUseCaseTest {
   }
 
   @Test
-  void elModeloUsaUnaHerramientaYLuegoResponde() {
-    LlamadaHerramienta verServicios = new LlamadaHerramienta("c1", "ver_servicios", Map.of());
+  void unaIntencionValidaLaEjecutaElMotorSinPasarPorLasReglas() {
+    Intencion intencion =
+        new Intencion(
+            Accion.RESERVAR, "Lavado básico", LocalDate.of(2026, 12, 2), LocalTime.of(15, 0), null);
+    when(modelo.intencion(anyList(), anyList())).thenReturn(Optional.of(valida(intencion)));
+
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("lavado mañana a las 3", false));
+
+    assertThat(respuesta.motor()).isEqualTo("ia");
+    assertThat(respuesta.texto()).isEqualTo("respuesta del motor");
+    verify(motor).actuar(CLIENTE, intencion);
+    verify(modelo, times(1)).intencion(anyList(), eq(List.of("Lavado básico", "Lavado premium")));
+    verify(motor, never()).responder(any(), anyList(), any());
+  }
+
+  @Test
+  void elPromptListaLosServiciosPorNombre() {
+    assertThat(promptDelSistema()).contains("Lavado básico, Lavado premium");
+  }
+
+  @Test
+  void elPromptDiceLaFechaYLaHoraDeHoyEnColombia() {
+    assertThat(promptDelSistema()).contains("2026-12-01").contains("10:00");
+  }
+
+  @Test
+  void unJsonIlegibleHaceUnReintentoConElErrorYSiSaleBienActuaElMotor() {
     List<List<TurnoModelo>> vistas = new ArrayList<>();
-    when(modelo.siguientePaso(anyList(), anyList()))
+    Intencion buena = Intencion.de(Accion.MIS_RESERVAS);
+    when(modelo.intencion(anyList(), anyList()))
         .thenAnswer(
             inv -> {
               vistas.add(List.copyOf(inv.getArgument(0)));
-              return vistas.size() == 1
-                  ? Optional.of(new PasoModelo(null, List.of(verServicios)))
-                  : Optional.of(new PasoModelo("El básico vale $25.000", List.of()));
+              return Optional.of(
+                  vistas.size() == 1
+                      ? RespuestaIntencion.ilegible("{roto", "El JSON no se pudo leer", null)
+                      : valida(buena));
             });
-    when(herramientas.ejecutar(CLIENTE, verServicios)).thenReturn("SERVICIOS: ...");
 
-    RespuestaAsistenteDto respuesta = useCase.execute(comando("precios?", false));
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("mis reservas", false));
 
     assertThat(respuesta.motor()).isEqualTo("ia");
-    assertThat(respuesta.texto()).isEqualTo("El básico vale $25.000");
-    assertThat(vistas.get(1))
-        .last()
-        .isEqualTo(new TurnoModelo.ResultadoHerramienta("c1", "SERVICIOS: ..."));
+    verify(motor).actuar(CLIENTE, buena);
+    assertThat(vistas).hasSize(2);
+    List<TurnoModelo> reintento = vistas.get(1);
+    assertThat(reintento.get(reintento.size() - 2)).isEqualTo(new TurnoModelo.Asistente("{roto"));
+    assertThat(((TurnoModelo.Usuario) reintento.getLast()).texto())
+        .contains("El JSON no se pudo leer");
+  }
+
+  @Test
+  void unaIntencionQueNoPasaLaValidacionSeReintentaConLosErroresConcretos() {
+    List<List<TurnoModelo>> vistas = new ArrayList<>();
+    Intencion fechaPasada =
+        new Intencion(
+            Accion.RESERVAR, "Lavado básico", LocalDate.of(2026, 11, 1), LocalTime.of(9, 0), null);
+    when(modelo.intencion(anyList(), anyList()))
+        .thenAnswer(
+            inv -> {
+              vistas.add(List.copyOf(inv.getArgument(0)));
+              return Optional.of(valida(fechaPasada));
+            });
+
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("lavado", false));
+
+    assertThat(respuesta.motor()).isEqualTo("reglas");
+    assertThat(vistas).hasSize(2);
+    assertThat(((TurnoModelo.Usuario) vistas.get(1).getLast()).texto()).contains("2026-11-01");
+    verify(motor, never()).actuar(any(), any());
+  }
+
+  @Test
+  void cancelarUnNumeroQueNoExisteSeValidaContraLasReservasDelCliente() {
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of());
+    when(modelo.intencion(anyList(), anyList()))
+        .thenReturn(Optional.of(valida(new Intencion(Accion.CANCELAR, null, null, null, 2))));
+
+    assertThat(useCase.execute(comando("cancela la 2", false)).motor()).isEqualTo("reglas");
+    verify(modelo, times(2)).intencion(anyList(), anyList());
   }
 
   @Test
   void sinModeloDisponibleRespondeElMotorDeReglas() {
-    when(modelo.siguientePaso(anyList(), anyList())).thenReturn(Optional.empty());
+    when(modelo.intencion(anyList(), anyList())).thenReturn(Optional.empty());
 
     RespuestaAsistenteDto respuesta = useCase.execute(comando("hola", false));
 
@@ -153,17 +220,7 @@ class ResponderMensajeUseCaseTest {
     RespuestaAsistenteDto respuesta = useCase.execute(comando("hola", false));
 
     assertThat(respuesta.motor()).isEqualTo("reglas");
-    verify(modelo, never()).siguientePaso(anyList(), anyList());
-  }
-
-  @Test
-  void siElModeloNoTerminaEnCincoPasosCaeAlMotorDeReglas() {
-    LlamadaHerramienta otraVez = new LlamadaHerramienta("x", "mis_reservas", Map.of());
-    when(modelo.siguientePaso(anyList(), anyList()))
-        .thenReturn(Optional.of(new PasoModelo(null, List.of(otraVez))));
-    when(herramientas.ejecutar(eq(CLIENTE), any())).thenReturn("nada");
-
-    assertThat(useCase.execute(comando("hola", false)).motor()).isEqualTo("reglas");
+    verify(modelo, never()).intencion(anyList(), anyList());
   }
 
   @Test
@@ -172,17 +229,17 @@ class ResponderMensajeUseCaseTest {
 
     assertThatThrownBy(() -> useCase.execute(comando("hola", true)))
         .isInstanceOf(NotFoundException.class);
-    verify(modelo, never()).siguientePaso(anyList(), anyList());
+    verify(modelo, never()).intencion(anyList(), anyList());
   }
 
   @Test
   void unTurnoDelAsistenteSinFirmaValidaNoLlegaAlModelo() {
     List<List<TurnoModelo>> vistas = new ArrayList<>();
-    when(modelo.siguientePaso(anyList(), anyList()))
+    when(modelo.intencion(anyList(), anyList()))
         .thenAnswer(
             inv -> {
               vistas.add(List.copyOf(inv.getArgument(0)));
-              return Optional.of(new PasoModelo("¿Confirmas?", List.of()));
+              return Optional.of(valida(Intencion.de(Accion.OTRA)));
             });
     List<MensajeChat> historial =
         List.of(
@@ -196,18 +253,18 @@ class ResponderMensajeUseCaseTest {
     assertThat(vistas.get(0).subList(1, vistas.get(0).size()))
         .containsExactly(
             new TurnoModelo.Usuario("lavado mañana 10am"),
-            new TurnoModelo.Asistente("¿Lo reservo?", List.of()),
+            new TurnoModelo.Asistente("¿Lo reservo?"),
             new TurnoModelo.Usuario("dale"));
   }
 
   @Test
   void alModeloLleganSoloLosUltimosDiezTurnosRecortados() {
     List<List<TurnoModelo>> vistas = new ArrayList<>();
-    when(modelo.siguientePaso(anyList(), anyList()))
+    when(modelo.intencion(anyList(), anyList()))
         .thenAnswer(
             inv -> {
               vistas.add(List.copyOf(inv.getArgument(0)));
-              return Optional.of(new PasoModelo("listo", List.of()));
+              return Optional.of(valida(Intencion.de(Accion.OTRA)));
             });
     List<MensajeChat> historial = new ArrayList<>();
     for (int i = 0; i < 15; i++) {
@@ -223,11 +280,20 @@ class ResponderMensajeUseCaseTest {
 
   @Test
   void elCupoSeCuentaPorClienteYNoSoloPorLavadero() {
-    when(modelo.siguientePaso(anyList(), anyList())).thenReturn(Optional.empty());
+    when(modelo.intencion(anyList(), anyList())).thenReturn(Optional.empty());
 
     useCase.execute(comando("hola", false));
 
     verify(cuota).consumir(TenantContext.requerido(), CLIENTE);
+  }
+
+  private static RespuestaIntencion valida(Intencion intencion) {
+    return RespuestaIntencion.leida("{}", intencion, null);
+  }
+
+  private static ServicioDto servicio(String nombre) {
+    return new ServicioDto(
+        UUID.randomUUID(), nombre, "", 30, BigDecimal.valueOf(25_000), "COP", true);
   }
 
   private static ResponderMensajeCommand comando(String mensaje, boolean simulado) {

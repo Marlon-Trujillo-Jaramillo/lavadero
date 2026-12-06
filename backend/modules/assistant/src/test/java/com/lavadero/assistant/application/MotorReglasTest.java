@@ -8,6 +8,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.lavadero.assistant.application.port.Intencion;
+import com.lavadero.assistant.application.port.Intencion.Accion;
 import com.lavadero.assistant.application.usecase.HerramientasLavadero;
 import com.lavadero.assistant.application.usecase.MotorReglas;
 import com.lavadero.assistant.domain.model.MensajeChat;
@@ -19,6 +21,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -197,5 +200,34 @@ class MotorReglasTest {
         null,
         null,
         null);
+  }
+
+  @Test
+  void interpretarEntiendeServicioDiaYHoraSinTocarElNegocio() {
+    Intencion intencion = motor.interpretar("lavado de moto mañana a las 3", List.of());
+
+    assertThat(intencion)
+        .isEqualTo(
+            new Intencion(Accion.RESERVAR, "Lavado de moto", MANANA, LocalTime.of(15, 0), null));
+    verify(herramientas, never()).reservar(any(), any(), any(), any());
+  }
+
+  @Test
+  void interpretarSinDiaPideAclarar() {
+    assertThat(motor.interpretar("lavado de moto", List.of()))
+        .isEqualTo(new Intencion(Accion.ACLARAR, "Lavado de moto", null, null, null));
+  }
+
+  @Test
+  void actuarConOtraAvisaQueUnEmpleadoEscribiraYListaLosServicios() {
+    String respuesta = motor.actuar(CLIENTE, Intencion.de(Accion.OTRA));
+
+    assertThat(respuesta).contains("empleado").contains("Lavado de moto").contains("Lavado básico");
+  }
+
+  @Test
+  void actuarAclararSinServicioPreguntaCualQuiere() {
+    assertThat(motor.actuar(CLIENTE, Intencion.de(Accion.ACLARAR)))
+        .contains("¿Qué servicio quieres?");
   }
 }

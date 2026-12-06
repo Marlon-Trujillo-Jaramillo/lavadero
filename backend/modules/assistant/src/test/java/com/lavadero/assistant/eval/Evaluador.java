@@ -7,9 +7,8 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.lavadero.assistant.application.command.ResponderMensajeCommand;
 import com.lavadero.assistant.application.dto.RespuestaAsistenteDto;
 import com.lavadero.assistant.application.port.FirmaTurnos;
-import com.lavadero.assistant.application.port.Herramienta;
 import com.lavadero.assistant.application.port.ModeloConversacional;
-import com.lavadero.assistant.application.port.PasoModelo;
+import com.lavadero.assistant.application.port.RespuestaIntencion;
 import com.lavadero.assistant.application.port.TurnoModelo;
 import com.lavadero.assistant.application.usecase.MotorReglas;
 import com.lavadero.assistant.application.usecase.ResponderMensajeUseCase;
@@ -136,7 +135,7 @@ final class Evaluador {
 
   private ModeloConversacional modelo(GrabacionInterceptor interceptor) {
     if (modo == ModoEval.REGLAS) {
-      return (conversacion, herramientas) -> Optional.empty();
+      return (conversacion, servicios) -> Optional.empty();
     }
     String llave =
         modo == ModoEval.REPRODUCIR ? "grabado" : System.getenv("LAVADERO_ASISTENTE_IA_API_KEY");
@@ -231,9 +230,9 @@ final class Evaluador {
     }
 
     @Override
-    public Optional<PasoModelo> siguientePaso(
-        List<TurnoModelo> conversacion, List<Herramienta> herramientas) {
-      Optional<PasoModelo> paso = delegado.siguientePaso(conversacion, herramientas);
+    public Optional<RespuestaIntencion> intencion(
+        List<TurnoModelo> conversacion, List<String> nombresServicios) {
+      Optional<RespuestaIntencion> paso = delegado.intencion(conversacion, nombresServicios);
       paso.ifPresent(
           actual -> {
             entrada += actual.uso().entrada();

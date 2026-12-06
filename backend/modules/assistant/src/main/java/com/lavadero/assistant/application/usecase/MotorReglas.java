@@ -1,5 +1,7 @@
 package com.lavadero.assistant.application.usecase;
 
+import com.lavadero.assistant.application.port.Intencion;
+import com.lavadero.assistant.application.port.Intencion.Accion;
 import com.lavadero.assistant.domain.model.MensajeChat;
 import com.lavadero.catalog.application.dto.ServicioDto;
 import com.lavadero.scheduling.application.dto.ReservaDto;
@@ -68,36 +70,34 @@ public class MotorReglas {
 
   public String responder(UUID clienteId, List<MensajeChat> historial, String mensaje) {
     try {
-      return responderSinErrores(clienteId, historial, mensaje);
+      return actuar(clienteId, interpretar(mensaje, historial));
     } catch (ApplicationException e) {
-      return "No pude completar eso: " + e.getMessage() + ". ¿Probamos con otro horario?";
+      return sinCompletar(e);
     }
   }
 
-  private String responderSinErrores(UUID clienteId, List<MensajeChat> historial, String mensaje) {
+  /** Lo que hoy entienden las reglas de un mensaje, completando con lo que dijo antes. */
+  public Intencion interpretar(String mensaje, List<MensajeChat> historial) {
     String actual = normalizar(mensaje);
     List<String> anteriores = mensajesAnterioresDelCliente(historial);
 
     Matcher cancelarNumero = CANCELAR_NUMERO.matcher(actual);
     if (cancelarNumero.find()) {
-      return cancelarPorNumero(clienteId, Integer.parseInt(cancelarNumero.group(1)));
+      return new Intencion(
+          Accion.CANCELAR, null, null, null, Integer.parseInt(cancelarNumero.group(1)));
     }
     if (actual.contains("cancel")) {
-      return listarParaCancelar(clienteId);
+      return Intencion.de(Accion.CANCELAR);
     }
     if (actual.contains("mis reservas")
         || actual.contains("mi reserva")
         || actual.contains("mi cita")
         || actual.contains("tengo reserva")
         || actual.contains("tengo cita")) {
-      return textoMisReservas(clienteId);
+      return Intencion.de(Accion.MIS_RESERVAS);
     }
 
     List<ServicioDto> servicios = herramientas.servicios();
-    if (servicios.isEmpty()) {
-      return "En este momento no tenemos servicios disponibles para reservar. Un empleado te"
-          + " escribirá pronto.";
-    }
     Optional<ServicioDto> servicio =
         buscarEnOrden(actual, anteriores, texto -> servicioMencionado(texto, servicios));
     Optional<LocalDate> fecha = buscarEnOrden(actual, anteriores, this::fechaMencionada);
@@ -130,23 +130,88 @@ public class MotorReglas {
             "ofrecen",
             "lista");
 
-    if (!quiereReservar && preguntaPrecios) {
-      return textoServicios(servicios) + "\n\n¿Cuál te gustaría y para qué día?";
-    }
     if (!quiereReservar) {
-      return saludo(servicios);
+      return Intencion.de(preguntaPrecios ? Accion.SERVICIOS : Accion.SALUDO);
     }
+    String nombre = servicio.map(ServicioDto::nombre).orElse(null);
+    LocalDate dia = fecha.orElse(null);
+    if (nombre == null || dia == null) {
+      return new Intencion(Accion.ACLARAR, nombre, dia, hora.orElse(null), null);
+    }
+    return hora.isEmpty()
+        ? new Intencion(Accion.HORARIOS, nombre, dia, null, null)
+        : new Intencion(Accion.RESERVAR, nombre, dia, hora.get(), null);
+  }
+
+  /**
+   * Hace lo que pide la intención sobre el negocio y redacta la respuesta con las plantillas. La
+   * comparten el modelo y las reglas: mismas validaciones, mismos textos.
+   */
+  public String actuar(UUID clienteId, Intencion intencion) {
+    try {
+      return actuarSinErrores(clienteId, intencion);
+    } catch (ApplicationException e) {
+      return sinCompletar(e);
+    }
+  }
+
+  private static String sinCompletar(ApplicationException e) {
+    return "No pude completar eso: " + e.getMessage() + ". ¿Probamos con otro horario?";
+  }
+
+  private String actuarSinErrores(UUID clienteId, Intencion intencion) {
+    switch (intencion.accion()) {
+      case CANCELAR -> {
+        return intencion.numeroReserva() == null
+            ? listarParaCancelar(clienteId)
+            : cancelarPorNumero(clienteId, intencion.numeroReserva());
+      }
+      case MIS_RESERVAS -> {
+        return textoMisReservas(clienteId);
+      }
+      default -> {
+        // Las demás acciones usan el catálogo.
+      }
+    }
+    List<ServicioDto> servicios = herramientas.servicios();
+    if (servicios.isEmpty()) {
+      return "En este momento no tenemos servicios disponibles para reservar. Un empleado te"
+          + " escribirá pronto.";
+    }
+    Optional<ServicioDto> servicio = servicioPorNombre(servicios, intencion.servicio());
+    return switch (intencion.accion()) {
+      case SERVICIOS -> textoServicios(servicios) + "\n\n¿Cuál te gustaría y para qué día?";
+      case SALUDO -> saludo(servicios);
+      case OTRA ->
+          "Eso lo ve un empleado: te escribirá pronto. Mientras tanto, estos son nuestros"
+              + " servicios:\n"
+              + textoServicios(servicios);
+      case RESERVAR ->
+          servicio.isPresent() && intencion.fecha() != null && intencion.hora() != null
+              ? reservar(clienteId, servicio.get(), intencion.fecha(), intencion.hora())
+              : pedirLoQueFalta(servicios, servicio, intencion);
+      default -> pedirLoQueFalta(servicios, servicio, intencion);
+    };
+  }
+
+  /** ACLARAR y HORARIOS: pregunta el dato que falta o, si ya están servicio y día, la hora. */
+  private String pedirLoQueFalta(
+      List<ServicioDto> servicios, Optional<ServicioDto> servicio, Intencion intencion) {
     if (servicio.isEmpty()) {
       return "¡Con gusto te agendo! ¿Qué servicio quieres?\n\n" + textoServicios(servicios);
     }
-    if (fecha.isEmpty()) {
+    if (intencion.fecha() == null) {
       return "Perfecto, %s (%s). ¿Para qué día? Puedes decirme \"hoy\", \"mañana\" o un día de la semana."
           .formatted(servicio.get().nombre(), FormatoAsistente.precio(servicio.get().precio()));
     }
-    if (hora.isEmpty()) {
-      return textoHorarios(servicio.get(), fecha.get());
-    }
-    return reservar(clienteId, servicio.get(), fecha.get(), hora.get());
+    return textoHorarios(servicio.get(), intencion.fecha());
+  }
+
+  private static Optional<ServicioDto> servicioPorNombre(
+      List<ServicioDto> servicios, String nombre) {
+    return nombre == null
+        ? Optional.empty()
+        : servicios.stream().filter(s -> s.nombre().equalsIgnoreCase(nombre)).findFirst();
   }
 
   private String reservar(UUID clienteId, ServicioDto servicio, LocalDate fecha, LocalTime hora) {
