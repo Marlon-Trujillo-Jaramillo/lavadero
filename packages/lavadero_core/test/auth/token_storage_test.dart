@@ -10,17 +10,47 @@ void main() {
 
   setUp(() {
     backingStore = {};
-    FlutterSecureStoragePlatform.instance =
-        TestFlutterSecureStoragePlatform(backingStore);
+    FlutterSecureStoragePlatform.instance = TestFlutterSecureStoragePlatform(
+      backingStore,
+    );
     tokenStorage = TokenStorage(storage: const FlutterSecureStorage());
   });
+
+  test(
+    'dos apps de distinta vertical en el mismo origen no comparten sesión',
+    () async {
+      // Los demos del lavadero y de la barbería viven en el mismo dominio
+      // de GitHub Pages: con las mismas claves, uno abría con el token del
+      // otro y todo daba 401.
+      final barberia = TokenStorage(
+        storage: const FlutterSecureStorage(),
+        vertical: Vertical.barberia,
+      );
+      await tokenStorage.saveTokens(
+        accessToken: 'del-lavadero',
+        refreshToken: 'r',
+      );
+
+      expect(await barberia.hasSession(), isFalse);
+      await barberia.saveTokens(
+        accessToken: 'de-la-barberia',
+        refreshToken: 'r',
+      );
+      expect(await tokenStorage.readAccessToken(), 'del-lavadero');
+      expect(await barberia.readAccessToken(), 'de-la-barberia');
+      expect(
+        backingStore.keys,
+        contains('lavadero.access_token'),
+        reason: 'el lavadero conserva sus claves: las sesiones abiertas siguen',
+      );
+    },
+  );
 
   test('hasSession is false when nothing stored', () async {
     expect(await tokenStorage.hasSession(), isFalse);
   });
 
-  test('saveTokens persists both tokens and hasSession becomes true',
-      () async {
+  test('saveTokens persists both tokens and hasSession becomes true', () async {
     await tokenStorage.saveTokens(
       accessToken: 'access-1',
       refreshToken: 'refresh-1',
@@ -43,27 +73,30 @@ void main() {
     expect(await tokenStorage.hasSession(), isFalse);
   });
 
-  test('saveTokens never writes concurrently (web key-generation race)',
-      () async {
-    final storage = _ConcurrencyProbeStorage();
-    await TokenStorage(storage: storage).saveTokens(
-      accessToken: 'a',
-      refreshToken: 'r',
-    );
+  test(
+    'saveTokens never writes concurrently (web key-generation race)',
+    () async {
+      final storage = _ConcurrencyProbeStorage();
+      await TokenStorage(
+        storage: storage,
+      ).saveTokens(accessToken: 'a', refreshToken: 'r');
 
-    expect(storage.maxInFlightWrites, 1);
-    expect(storage.values.length, 2);
-  });
+      expect(storage.maxInFlightWrites, 1);
+      expect(storage.values.length, 2);
+    },
+  );
 
-  test('an unreadable token is treated as no session and storage is cleared',
-      () async {
-    final storage = _ConcurrencyProbeStorage()..failReads = true;
-    final tokens = TokenStorage(storage: storage);
+  test(
+    'an unreadable token is treated as no session and storage is cleared',
+    () async {
+      final storage = _ConcurrencyProbeStorage()..failReads = true;
+      final tokens = TokenStorage(storage: storage);
 
-    expect(await tokens.readAccessToken(), isNull);
-    expect(await tokens.hasSession(), isFalse);
-    expect(storage.deletedKeys, isNotEmpty);
-  });
+      expect(await tokens.readAccessToken(), isNull);
+      expect(await tokens.hasSession(), isFalse);
+      expect(storage.deletedKeys, isNotEmpty);
+    },
+  );
 }
 
 /// Simula el almacenamiento web: cada escritura es asíncrona, y registra

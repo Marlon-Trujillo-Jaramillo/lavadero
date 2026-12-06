@@ -29,11 +29,10 @@ Map<String, dynamic> errorBody({
   required String error,
   required String message,
   required String path,
-}) =>
-    {
-      'timestamp': DateTime.utc(2026, 1, 1).toIso8601String(),
-      'status': status,
-      'error': error,
-      'message': message,
-      'path': path,
-    };
+}) => {
+  'timestamp': DateTime.utc(2026, 1, 1).toIso8601String(),
+  'status': status,
+  'error': error,
+  'message': message,
+  'path': path,
+};

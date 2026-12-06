@@ -22,8 +22,9 @@ void main() {
     adapter = MockHttpClientAdapter();
     dio = Dio(BaseOptions(baseUrl: 'https://api.test.lavadero.app/api/v1'))
       ..httpClientAdapter = adapter;
-    FlutterSecureStoragePlatform.instance =
-        TestFlutterSecureStoragePlatform({});
+    FlutterSecureStoragePlatform.instance = TestFlutterSecureStoragePlatform(
+      {},
+    );
     tokenStorage = TokenStorage(storage: const FlutterSecureStorage());
     authRepository = AuthRepository(dio: dio, tokenStorage: tokenStorage);
   });
@@ -43,9 +44,9 @@ void main() {
 
   group('login', () {
     test('stores tokens and returns AuthResponse on 200', () async {
-      when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-        (_) async => jsonResponseBody(loginResponseJson, 200),
-      );
+      when(
+        () => adapter.fetch(any(), any(), any()),
+      ).thenAnswer((_) async => jsonResponseBody(loginResponseJson, 200));
 
       final auth = await authRepository.login(
         tenantSlug: 'lavadero-central',
@@ -58,9 +59,11 @@ void main() {
       expect(await tokenStorage.readAccessToken(), 'jwt-access');
       expect(await tokenStorage.readRefreshToken(), 'refresh-token-1');
 
-      final captured = verify(() => adapter.fetch(captureAny(), any(), any()))
-          .captured
-          .single as RequestOptions;
+      final captured =
+          verify(
+                () => adapter.fetch(captureAny(), any(), any()),
+              ).captured.single
+              as RequestOptions;
       expect(captured.path, '/auth/login');
       expect(captured.headers['X-Tenant-Slug'], 'lavadero-central');
     });
@@ -97,9 +100,9 @@ void main() {
 
   group('register', () {
     test('auto-login: stores tokens on success', () async {
-      when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-        (_) async => jsonResponseBody(loginResponseJson, 200),
-      );
+      when(
+        () => adapter.fetch(any(), any(), any()),
+      ).thenAnswer((_) async => jsonResponseBody(loginResponseJson, 200));
 
       final auth = await authRepository.register(
         tenantSlug: 'lavadero-central',
@@ -111,74 +114,82 @@ void main() {
       expect(auth.user.email, 'cliente@example.com');
       expect(await tokenStorage.hasSession(), isTrue);
 
-      final captured = verify(() => adapter.fetch(captureAny(), any(), any()))
-          .captured
-          .single as RequestOptions;
+      final captured =
+          verify(
+                () => adapter.fetch(captureAny(), any(), any()),
+              ).captured.single
+              as RequestOptions;
       expect(captured.path, '/auth/register');
     });
   });
 
   group('registrarLavadero', () {
-    test('crea el lavadero sin X-Tenant-Slug y deja la sesión iniciada',
-        () async {
-      when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-        (_) async => jsonResponseBody(loginResponseJson, 200),
-      );
+    test(
+      'crea el lavadero sin X-Tenant-Slug y deja la sesión iniciada',
+      () async {
+        when(
+          () => adapter.fetch(any(), any(), any()),
+        ).thenAnswer((_) async => jsonResponseBody(loginResponseJson, 200));
 
-      await authRepository.registrarLavadero(
-        tenantNombre: 'Lavadero Centro',
-        tenantNit: '900123456-7',
-        tenantSlug: 'lavadero-centro',
-        adminNombre: 'Dueña',
-        email: 'duena@lavadero.com',
-        password: 'clave-segura',
-      );
-
-      expect(await tokenStorage.hasSession(), isTrue);
-      final captured = verify(() => adapter.fetch(captureAny(), any(), any()))
-          .captured
-          .single as RequestOptions;
-      expect(captured.path, '/onboarding/tenants');
-      expect(captured.headers.containsKey('X-Tenant-Slug'), isFalse);
-      expect(captured.data, {
-        'tenantNombre': 'Lavadero Centro',
-        'tenantNit': '900123456-7',
-        'tenantSlug': 'lavadero-centro',
-        'adminNombre': 'Dueña',
-        'adminEmail': 'duena@lavadero.com',
-        'adminPassword': 'clave-segura',
-      });
-    });
-
-    test('un slug ocupado llega como ApiException y no guarda sesión',
-        () async {
-      when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-        (_) async => jsonResponseBody(
-          errorBody(
-            status: 400,
-            error: 'Bad Request',
-            message: "Ya existe un tenant con el slug 'lavadero-centro'",
-            path: '/api/v1/onboarding/tenants',
-          ),
-          400,
-        ),
-      );
-
-      await expectLater(
-        authRepository.registrarLavadero(
+        await authRepository.registrarLavadero(
           tenantNombre: 'Lavadero Centro',
           tenantNit: '900123456-7',
           tenantSlug: 'lavadero-centro',
           adminNombre: 'Dueña',
           email: 'duena@lavadero.com',
           password: 'clave-segura',
-        ),
-        throwsA(
-          isA<ApiException>().having((e) => e.statusCode, 'statusCode', 400),
-        ),
-      );
-      expect(await tokenStorage.hasSession(), isFalse);
-    });
+        );
+
+        expect(await tokenStorage.hasSession(), isTrue);
+        final captured =
+            verify(
+                  () => adapter.fetch(captureAny(), any(), any()),
+                ).captured.single
+                as RequestOptions;
+        expect(captured.path, '/onboarding/tenants');
+        expect(captured.headers.containsKey('X-Tenant-Slug'), isFalse);
+        expect(captured.data, {
+          'tenantNombre': 'Lavadero Centro',
+          'tenantNit': '900123456-7',
+          'tenantSlug': 'lavadero-centro',
+          'adminNombre': 'Dueña',
+          'adminEmail': 'duena@lavadero.com',
+          'adminPassword': 'clave-segura',
+        });
+      },
+    );
+
+    test(
+      'un slug ocupado llega como ApiException y no guarda sesión',
+      () async {
+        when(() => adapter.fetch(any(), any(), any())).thenAnswer(
+          (_) async => jsonResponseBody(
+            errorBody(
+              status: 400,
+              error: 'Bad Request',
+              message: "Ya existe un tenant con el slug 'lavadero-centro'",
+              path: '/api/v1/onboarding/tenants',
+            ),
+            400,
+          ),
+        );
+
+        await expectLater(
+          authRepository.registrarLavadero(
+            tenantNombre: 'Lavadero Centro',
+            tenantNit: '900123456-7',
+            tenantSlug: 'lavadero-centro',
+            adminNombre: 'Dueña',
+            email: 'duena@lavadero.com',
+            password: 'clave-segura',
+          ),
+          throwsA(
+            isA<ApiException>().having((e) => e.statusCode, 'statusCode', 400),
+          ),
+        );
+        expect(await tokenStorage.hasSession(), isFalse);
+      },
+    );
   });
 
   group('refresh', () {
@@ -188,14 +199,11 @@ void main() {
         refreshToken: 'old-refresh',
       );
       when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-        (_) async => jsonResponseBody(
-          {
-            'accessToken': 'new-access',
-            'refreshToken': 'new-refresh',
-            'expiresIn': 900,
-          },
-          200,
-        ),
+        (_) async => jsonResponseBody({
+          'accessToken': 'new-access',
+          'refreshToken': 'new-refresh',
+          'expiresIn': 900,
+        }, 200),
       );
 
       final tokens = await authRepository.refresh();
@@ -205,8 +213,7 @@ void main() {
       expect(await tokenStorage.readRefreshToken(), 'new-refresh');
     });
 
-    test('clears session and throws when refresh token is rejected',
-        () async {
+    test('clears session and throws when refresh token is rejected', () async {
       await tokenStorage.saveTokens(
         accessToken: 'old-access',
         refreshToken: 'expired-refresh',
@@ -223,22 +230,21 @@ void main() {
         ),
       );
 
-      await expectLater(
-        authRepository.refresh(),
-        throwsA(isA<ApiException>()),
-      );
+      await expectLater(authRepository.refresh(), throwsA(isA<ApiException>()));
       expect(await tokenStorage.readAccessToken(), isNull);
       expect(await tokenStorage.readRefreshToken(), isNull);
     });
 
-    test('throws without calling backend when there is no stored session',
-        () async {
-      await expectLater(
-        authRepository.refresh(),
-        throwsA(isA<ApiException>()),
-      );
-      verifyNever(() => adapter.fetch(any(), any(), any()));
-    });
+    test(
+      'throws without calling backend when there is no stored session',
+      () async {
+        await expectLater(
+          authRepository.refresh(),
+          throwsA(isA<ApiException>()),
+        );
+        verifyNever(() => adapter.fetch(any(), any(), any()));
+      },
+    );
   });
 
   group('restoreSession', () {
@@ -247,9 +253,9 @@ void main() {
     });
 
     test('returns the cached user profile after a login', () async {
-      when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-        (_) async => jsonResponseBody(loginResponseJson, 200),
-      );
+      when(
+        () => adapter.fetch(any(), any(), any()),
+      ).thenAnswer((_) async => jsonResponseBody(loginResponseJson, 200));
       await authRepository.login(
         tenantSlug: 'lavadero-central',
         email: 'cliente@example.com',
@@ -267,9 +273,9 @@ void main() {
   group('logout', () {
     test('clears local tokens on success (204)', () async {
       await tokenStorage.saveTokens(accessToken: 'a', refreshToken: 'r');
-      when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-        (_) async => ResponseBody.fromString('', 204),
-      );
+      when(
+        () => adapter.fetch(any(), any(), any()),
+      ).thenAnswer((_) async => ResponseBody.fromString('', 204));
 
       await authRepository.logout();
 

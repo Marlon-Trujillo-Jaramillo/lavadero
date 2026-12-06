@@ -22,8 +22,9 @@ void main() {
 
   setUp(() {
     adapter = MockHttpClientAdapter();
-    final dio = Dio(BaseOptions(baseUrl: 'https://api.test.lavadero.app/api/v1'))
-      ..httpClientAdapter = adapter;
+    final dio = Dio(
+      BaseOptions(baseUrl: 'https://api.test.lavadero.app/api/v1'),
+    )..httpClientAdapter = adapter;
     repository = VehiculoRepository(dio: dio);
   });
 
@@ -32,8 +33,9 @@ void main() {
           as RequestOptions;
 
   test('misVehiculos lee la lista y arma la descripción', () async {
-    when(() => adapter.fetch(any(), any(), any()))
-        .thenAnswer((_) async => jsonResponseBody([vehiculoJson], 200));
+    when(
+      () => adapter.fetch(any(), any(), any()),
+    ).thenAnswer((_) async => jsonResponseBody([vehiculoJson], 200));
 
     final vehiculos = await repository.misVehiculos();
 
@@ -44,8 +46,9 @@ void main() {
   });
 
   test('registrar no envía marca ni color vacíos', () async {
-    when(() => adapter.fetch(any(), any(), any()))
-        .thenAnswer((_) async => jsonResponseBody(vehiculoJson, 201));
+    when(
+      () => adapter.fetch(any(), any(), any()),
+    ).thenAnswer((_) async => jsonResponseBody(vehiculoJson, 201));
 
     await repository.registrar(
       placa: 'abc-123',
@@ -57,8 +60,9 @@ void main() {
   });
 
   test('archivar llama a DELETE con el id', () async {
-    when(() => adapter.fetch(any(), any(), any()))
-        .thenAnswer((_) async => jsonResponseBody(null, 204));
+    when(
+      () => adapter.fetch(any(), any(), any()),
+    ).thenAnswer((_) async => jsonResponseBody(null, 204));
 
     await repository.archivar('v-1');
 
@@ -67,26 +71,33 @@ void main() {
     expect(peticion.path, '/vehiculos/v-1');
   });
 
-  test('una placa repetida llega como ApiException con el mensaje del backend',
-      () async {
-    when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-      (_) async => jsonResponseBody(
-        errorBody(
-          status: 400,
-          error: 'Bad Request',
-          message: 'Ya tienes un vehículo con la placa ABC123',
-          path: '/api/v1/vehiculos',
+  test(
+    'una placa repetida llega como ApiException con el mensaje del backend',
+    () async {
+      when(() => adapter.fetch(any(), any(), any())).thenAnswer(
+        (_) async => jsonResponseBody(
+          errorBody(
+            status: 400,
+            error: 'Bad Request',
+            message: 'Ya tienes un vehículo con la placa ABC123',
+            path: '/api/v1/vehiculos',
+          ),
+          400,
         ),
-        400,
-      ),
-    );
+      );
 
-    await expectLater(
-      repository.registrar(placa: 'ABC123', tipo: TipoVehiculo.automovil),
-      throwsA(isA<ApiException>().having(
-          (e) => e.message, 'message', contains('ABC123'))),
-    );
-  });
+      await expectLater(
+        repository.registrar(placa: 'ABC123', tipo: TipoVehiculo.automovil),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            contains('ABC123'),
+          ),
+        ),
+      );
+    },
+  );
 
   test('una reserva trae la placa del vehículo elegido', () {
     final reserva = Reserva.fromJson({

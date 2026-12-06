@@ -61,9 +61,6 @@ void main() {
       ),
     );
 
-    expect(
-      ApiException.fromDioException(dioException).isUnauthorized,
-      isTrue,
-    );
+    expect(ApiException.fromDioException(dioException).isUnauthorized, isTrue);
   });
 }

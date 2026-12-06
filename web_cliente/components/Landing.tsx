@@ -70,10 +70,14 @@ export function Landing({ negocio }: { negocio: Negocio }) {
             {negocio.sucursales.map((s) => (
               <div key={s.nombre} className={estilos.tarjetaCuerpo}>
                 <h3>{s.nombre}</h3>
-                <p className={estilos.secundario}>{s.direccion}</p>
-                <a className={estilos.enlace} href={urlMapa(s.direccion)} target="_blank" rel="noopener noreferrer">
-                  Cómo llegar
-                </a>
+                {s.direccion && (
+                  <>
+                    <p className={estilos.secundario}>{s.direccion}</p>
+                    <a className={estilos.enlace} href={urlMapa(s.direccion)} target="_blank" rel="noopener noreferrer">
+                      Cómo llegar
+                    </a>
+                  </>
+                )}
               </div>
             ))}
           </div>

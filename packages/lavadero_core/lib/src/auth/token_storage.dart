@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../models/user_profile.dart';
+import '../vertical/vertical.dart';
 
 /// Guarda/lee/borra el par de tokens (access + refresh) en almacenamiento
 /// seguro del dispositivo (Keychain en iOS/macOS, EncryptedSharedPreferences
@@ -14,14 +15,21 @@ import '../models/user_profile.dart';
 /// correcto según roles) al reabrir la app sin forzar un login nuevo; ver
 /// `AuthRepository.restoreSession()`.
 class TokenStorage {
-  TokenStorage({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+  ///
+  /// Las claves llevan el nombre de la [vertical] de compilación: los demos
+  /// del lavadero y de la barbería comparten origen en GitHub Pages y, con
+  /// las mismas claves, uno abría con la sesión del otro. El lavadero
+  /// conserva `lavadero.*`, así que sus sesiones abiertas no se pierden.
+  TokenStorage({FlutterSecureStorage? storage, Vertical? vertical})
+    : _storage = storage ?? const FlutterSecureStorage(),
+      _prefijo = (vertical ?? Vertical.deCompilacion).name;
 
   final FlutterSecureStorage _storage;
+  final String _prefijo;
 
-  static const _accessTokenKey = 'lavadero.access_token';
-  static const _refreshTokenKey = 'lavadero.refresh_token';
-  static const _userProfileKey = 'lavadero.user_profile';
+  String get _accessTokenKey => '$_prefijo.access_token';
+  String get _refreshTokenKey => '$_prefijo.refresh_token';
+  String get _userProfileKey => '$_prefijo.user_profile';
 
   /// Escrituras en SERIE, nunca en paralelo: en web, `flutter_secure_storage`
   /// genera la clave de cifrado (WebCrypto) de forma perezosa en la primera

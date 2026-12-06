@@ -1,4 +1,4 @@
-# Spec 022 · Landing y guion de venta para barberías
+# Spec 025 · Landing y guion de venta para barberías
 
 5 de diciembre de 2026 · paso 6 del plan de barberías (`Desktop/Proyectos/Nuevas aplicaciones - análisis de nichos.md`).
 

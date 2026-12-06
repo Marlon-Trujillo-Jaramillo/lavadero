@@ -24,11 +24,12 @@ void main() {
     refreshAdapter = MockHttpClientAdapter();
     retryDio = Dio(BaseOptions(baseUrl: 'https://api.test.lavadero.app/api/v1'))
       ..httpClientAdapter = retryAdapter;
-    refreshDio =
-        Dio(BaseOptions(baseUrl: 'https://api.test.lavadero.app/api/v1'))
-          ..httpClientAdapter = refreshAdapter;
-    FlutterSecureStoragePlatform.instance =
-        TestFlutterSecureStoragePlatform({});
+    refreshDio = Dio(
+      BaseOptions(baseUrl: 'https://api.test.lavadero.app/api/v1'),
+    )..httpClientAdapter = refreshAdapter;
+    FlutterSecureStoragePlatform.instance = TestFlutterSecureStoragePlatform(
+      {},
+    );
     tokenStorage = TokenStorage(storage: const FlutterSecureStorage());
     await tokenStorage.saveTokens(
       accessToken: 'expired-access',
@@ -45,15 +46,105 @@ void main() {
     );
   }
 
-  test('retries the original request once after a successful refresh',
-      () async {
-    retryDio.interceptors.add(buildInterceptor());
+  test(
+    'retries the original request once after a successful refresh',
+    () async {
+      retryDio.interceptors.add(buildInterceptor());
 
-    var call = 0;
-    when(() => retryAdapter.fetch(any(), any(), any())).thenAnswer((_) async {
-      call++;
-      if (call == 1) {
-        return jsonResponseBody(
+      var call = 0;
+      when(() => retryAdapter.fetch(any(), any(), any())).thenAnswer((_) async {
+        call++;
+        if (call == 1) {
+          return jsonResponseBody(
+            errorBody(
+              status: 401,
+              error: 'Unauthorized',
+              message: 'Token expirado.',
+              path: '/api/v1/client/profile',
+            ),
+            401,
+          );
+        }
+        return jsonResponseBody({'ok': true}, 200);
+      });
+      when(() => refreshAdapter.fetch(any(), any(), any())).thenAnswer(
+        (_) async => jsonResponseBody({
+          'accessToken': 'new-access',
+          'refreshToken': 'new-refresh',
+          'expiresIn': 900,
+        }, 200),
+      );
+
+      final response = await retryDio.get<Map<String, dynamic>>(
+        '/client/profile',
+      );
+
+      expect(response.statusCode, 200);
+      expect(response.data, {'ok': true});
+      expect(await tokenStorage.readAccessToken(), 'new-access');
+      verify(() => refreshAdapter.fetch(any(), any(), any())).called(1);
+      verify(() => retryAdapter.fetch(any(), any(), any())).called(2);
+    },
+  );
+
+  test(
+    'dedupes concurrent refreshes: only one call to /auth/refresh',
+    () async {
+      retryDio.interceptors.add(buildInterceptor());
+
+      when(() => retryAdapter.fetch(any(), any(), any())).thenAnswer((
+        invocation,
+      ) async {
+        final options = invocation.positionalArguments[0] as RequestOptions;
+        final alreadyRetried = options.extra['lavadero_retried'] == true;
+        if (!alreadyRetried) {
+          return jsonResponseBody(
+            errorBody(
+              status: 401,
+              error: 'Unauthorized',
+              message: 'Token expirado.',
+              path: options.path,
+            ),
+            401,
+          );
+        }
+        return jsonResponseBody({'ok': true}, 200);
+      });
+
+      var refreshCalls = 0;
+      when(() => refreshAdapter.fetch(any(), any(), any())).thenAnswer((
+        _,
+      ) async {
+        refreshCalls++;
+        // Simula latencia de red para forzar solapamiento de los dos 401.
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        return jsonResponseBody({
+          'accessToken': 'new-access',
+          'refreshToken': 'new-refresh',
+          'expiresIn': 900,
+        }, 200);
+      });
+
+      final results = await Future.wait([
+        retryDio.get<Map<String, dynamic>>('/client/profile'),
+        retryDio.get<Map<String, dynamic>>('/client/vehicles'),
+      ]);
+
+      expect(results.every((r) => r.statusCode == 200), isTrue);
+      expect(refreshCalls, 1);
+    },
+  );
+
+  test(
+    'clears session and calls onSessionExpired when refresh fails',
+    () async {
+      var sessionExpiredCalled = false;
+      retryDio.interceptors.add(
+        buildInterceptor(onSessionExpired: () => sessionExpiredCalled = true),
+      );
+
+      when(() => retryAdapter.fetch(any(), any(), any())).thenAnswer(
+        (_) async => jsonResponseBody(
           errorBody(
             status: 401,
             error: 'Unauthorized',
@@ -61,115 +152,29 @@ void main() {
             path: '/api/v1/client/profile',
           ),
           401,
-        );
-      }
-      return jsonResponseBody({'ok': true}, 200);
-    });
-    when(() => refreshAdapter.fetch(any(), any(), any())).thenAnswer(
-      (_) async => jsonResponseBody(
-        {
-          'accessToken': 'new-access',
-          'refreshToken': 'new-refresh',
-          'expiresIn': 900,
-        },
-        200,
-      ),
-    );
-
-    final response = await retryDio.get<Map<String, dynamic>>(
-      '/client/profile',
-    );
-
-    expect(response.statusCode, 200);
-    expect(response.data, {'ok': true});
-    expect(await tokenStorage.readAccessToken(), 'new-access');
-    verify(() => refreshAdapter.fetch(any(), any(), any())).called(1);
-    verify(() => retryAdapter.fetch(any(), any(), any())).called(2);
-  });
-
-  test('dedupes concurrent refreshes: only one call to /auth/refresh',
-      () async {
-    retryDio.interceptors.add(buildInterceptor());
-
-    when(() => retryAdapter.fetch(any(), any(), any())).thenAnswer((invocation) async {
-      final options = invocation.positionalArguments[0] as RequestOptions;
-      final alreadyRetried = options.extra['lavadero_retried'] == true;
-      if (!alreadyRetried) {
-        return jsonResponseBody(
+        ),
+      );
+      when(() => refreshAdapter.fetch(any(), any(), any())).thenAnswer(
+        (_) async => jsonResponseBody(
           errorBody(
             status: 401,
             error: 'Unauthorized',
-            message: 'Token expirado.',
-            path: options.path,
+            message: 'Refresh token inválido.',
+            path: '/api/v1/auth/refresh',
           ),
           401,
-        );
-      }
-      return jsonResponseBody({'ok': true}, 200);
-    });
-
-    var refreshCalls = 0;
-    when(() => refreshAdapter.fetch(any(), any(), any())).thenAnswer((_) async {
-      refreshCalls++;
-      // Simula latencia de red para forzar solapamiento de los dos 401.
-      await Future<void>.delayed(const Duration(milliseconds: 30));
-      return jsonResponseBody(
-        {
-          'accessToken': 'new-access',
-          'refreshToken': 'new-refresh',
-          'expiresIn': 900,
-        },
-        200,
+        ),
       );
-    });
 
-    final results = await Future.wait([
-      retryDio.get<Map<String, dynamic>>('/client/profile'),
-      retryDio.get<Map<String, dynamic>>('/client/vehicles'),
-    ]);
+      await expectLater(
+        retryDio.get<Map<String, dynamic>>('/client/profile'),
+        throwsA(isA<DioException>()),
+      );
 
-    expect(results.every((r) => r.statusCode == 200), isTrue);
-    expect(refreshCalls, 1);
-  });
-
-  test('clears session and calls onSessionExpired when refresh fails',
-      () async {
-    var sessionExpiredCalled = false;
-    retryDio.interceptors.add(
-      buildInterceptor(onSessionExpired: () => sessionExpiredCalled = true),
-    );
-
-    when(() => retryAdapter.fetch(any(), any(), any())).thenAnswer(
-      (_) async => jsonResponseBody(
-        errorBody(
-          status: 401,
-          error: 'Unauthorized',
-          message: 'Token expirado.',
-          path: '/api/v1/client/profile',
-        ),
-        401,
-      ),
-    );
-    when(() => refreshAdapter.fetch(any(), any(), any())).thenAnswer(
-      (_) async => jsonResponseBody(
-        errorBody(
-          status: 401,
-          error: 'Unauthorized',
-          message: 'Refresh token inválido.',
-          path: '/api/v1/auth/refresh',
-        ),
-        401,
-      ),
-    );
-
-    await expectLater(
-      retryDio.get<Map<String, dynamic>>('/client/profile'),
-      throwsA(isA<DioException>()),
-    );
-
-    expect(sessionExpiredCalled, isTrue);
-    expect(await tokenStorage.hasSession(), isFalse);
-  });
+      expect(sessionExpiredCalled, isTrue);
+      expect(await tokenStorage.hasSession(), isFalse);
+    },
+  );
 
   test('does not attempt refresh for 401s coming from /auth/login', () async {
     retryDio.interceptors.add(buildInterceptor());

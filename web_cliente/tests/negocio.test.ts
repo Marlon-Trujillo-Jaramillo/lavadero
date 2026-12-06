@@ -22,6 +22,16 @@ describe('parsearNegocio', () => {
   });
 });
 
+describe('sucursal sin dirección', () => {
+  it('se acepta con dirección null (el negocio no la ha registrado)', () => {
+    const n = parsearNegocio({
+      ...(fixture('demo') as object),
+      sucursales: [{ nombre: 'Sede', direccion: null }],
+    });
+    expect(n.sucursales[0]).toEqual({ nombre: 'Sede', direccion: null });
+  });
+});
+
 describe('formatoCOP', () => {
   it('formatea pesos sin decimales', () => {
     const t = formatoCOP(30000).replace(/\s/g, ' ');

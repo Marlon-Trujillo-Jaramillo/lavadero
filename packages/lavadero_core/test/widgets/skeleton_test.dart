@@ -3,23 +3,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
 void main() {
-  testWidgets('con "reducir movimiento" el esqueleto es estático (pumpAndSettle termina)', (
+  testWidgets(
+    'con "reducir movimiento" el esqueleto es estático (pumpAndSettle termina)',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: LavaderoTheme.light(),
+          home: const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Scaffold(body: SkeletonList(itemCount: 3)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(Skeleton), findsWidgets);
+    },
+  );
+
+  testWidgets('dentro de un SkeletonScope los bloques comparten la animación', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: LavaderoTheme.light(),
-        home: const MediaQuery(
-          data: MediaQueryData(disableAnimations: true),
-          child: Scaffold(body: SkeletonList(itemCount: 3)),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(Skeleton), findsWidgets);
-  });
-
-  testWidgets('dentro de un SkeletonScope los bloques comparten la animación', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: LavaderoTheme.light(),
