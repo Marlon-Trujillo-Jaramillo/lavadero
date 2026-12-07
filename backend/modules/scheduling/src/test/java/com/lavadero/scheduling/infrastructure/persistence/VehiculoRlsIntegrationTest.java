@@ -21,6 +21,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
 
 /** Tabla `vehiculo` (V22): aislamiento por tenant y placa activa única por cliente. */
 @SpringBootTest(classes = SchedulingTestApplication.class)
@@ -29,7 +30,9 @@ class VehiculoRlsIntegrationTest {
 
   @Container
   static final PostgreSQLContainer<?> POSTGRES =
-      new PostgreSQLContainer<>("postgres:16-alpine").withDatabaseName("lavadero_test");
+      new PostgreSQLContainer<>(
+              DockerImageName.parse("pgvector/pgvector:pg16").asCompatibleSubstituteFor("postgres"))
+          .withDatabaseName("lavadero_test");
 
   @DynamicPropertySource
   static void datasourceProperties(DynamicPropertyRegistry registry) {
