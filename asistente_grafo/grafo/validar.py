@@ -4,7 +4,16 @@
 import json
 from datetime import date, datetime, time, timedelta
 
-ACCIONES = ("servicios", "horarios", "reservar", "mis_reservas", "cancelar", "aclarar", "otra")
+ACCIONES = (
+    "servicios",
+    "horarios",
+    "reservar",
+    "mis_reservas",
+    "cancelar",
+    "aclarar",
+    "otra",
+    "pregunta",
+)
 CAMPOS = ("accion", "servicio", "fecha", "hora", "numero_reserva")
 DIAS_MAX = 60
 HORA_MIN = time(5, 0)
