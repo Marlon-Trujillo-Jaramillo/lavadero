@@ -79,12 +79,13 @@ for (const t of tamanos) {
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce', viewport: { width: 1920, height: 1080 } });
 
-  test('sin video, un cuadro por capítulo y axe', async ({ page }) => {
+  test('corte terminado quieto, los 4 capítulos en lista y axe', async ({ page }) => {
     await page.goto(RUTA);
     await expect(page.locator('video')).toHaveCount(0);
-    await expect(page.locator('canvas')).toHaveCount(0);
-    await expect(page.locator('#el-fade img')).toHaveCount(4);
-    await expect(page.getByRole('heading', { name: 'Degradado a máquina' })).toBeVisible();
+    await expect(page.locator('#el-fade li')).toHaveCount(4);
+    for (const titulo of ['Marcamos la línea', 'Degradado a máquina', 'Detalle a navaja', 'Tu estilo, listo']) {
+      await expect(page.getByRole('heading', { name: titulo })).toBeVisible();
+    }
     const r = await new AxeBuilder({ page }).analyze();
     expect(r.violations).toEqual([]);
   });

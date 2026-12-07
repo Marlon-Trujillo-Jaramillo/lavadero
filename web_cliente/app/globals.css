@@ -45,3 +45,8 @@ html.lenis body {
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
+
+/* Barbería: el lienzo de fondo es oscuro, sin destellos blancos al rebotar el scroll. */
+html:has([data-tema='navaja']) {
+  background: #0e0d0b;
+}

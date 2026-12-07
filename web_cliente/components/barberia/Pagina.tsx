@@ -2,7 +2,7 @@ import type { Negocio } from '@/lib/negocio';
 import { ArmaTuCorte } from './ArmaTuCorte';
 import { Entrada } from './Entrada';
 import { Movimiento } from './Movimiento';
-import { SecuenciaFade } from './SecuenciaFade';
+import { ElOficio } from './ElOficio';
 import { Servicios } from './Servicios';
 import { Visitanos } from './Visitanos';
 import estilos from './Pagina.module.css';
@@ -27,7 +27,7 @@ export function Pagina({ negocio }: { negocio: Negocio }) {
           titular="El arte del corte, a navaja"
           bajada="Fade, barba y detalle con el pulso de un oficio que no se apura. Mira cómo se hace y arma el tuyo."
         />
-        <SecuenciaFade />
+        <ElOficio />
         <Servicios servicios={negocio.servicios} />
         <ArmaTuCorte negocio={negocio} />
         <Visitanos negocio={negocio} />
