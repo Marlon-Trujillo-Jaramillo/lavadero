@@ -1,0 +1,92 @@
+# Base de conocimiento del demo "Lavadero Demo" (spec 029). Cada párrafo es un fragmento: el
+# chunker no parte párrafos de 90 palabras o menos, y los casos de evals los citan como
+# "clave#número" (desde 1). Si cambias un párrafo, revisa docs/evals/conocimiento/casos.yaml.
+documentos:
+  - clave: politica-cancelacion
+    titulo: Política de cancelación y cambios
+    categoria: POLITICA
+    parrafos:
+      - >-
+        Puedes cancelar o cambiar tu reserva sin ningún costo hasta 2 horas antes de la hora
+        reservada, desde el chat o la app. No cobramos penalidad ni pedimos anticipo para
+        reservar.
+      - >-
+        Si no llegas y no avisas, la reserva se marca como no asistida. Después de tres
+        inasistencias seguidas sin aviso, para volver a reservar te pediremos confirmar por
+        WhatsApp el día anterior.
+  - clave: llegada-tarde
+    titulo: Si llegas tarde
+    categoria: POLITICA
+    parrafos:
+      - >-
+        Te esperamos hasta 15 minutos después de la hora reservada. Pasado ese tiempo
+        atendemos al siguiente cliente y te ubicamos en el primer espacio libre del día, o
+        movemos tu reserva a otro día sin costo.
+  - clave: tiempos-servicio
+    titulo: Cuánto se demora cada servicio
+    categoria: PREGUNTA_FRECUENTE
+    parrafos:
+      - >-
+        El lavado básico y el lavado de moto toman unos 30 minutos. El lavado completo,
+        con aspirado e interior, toma una hora. El lavado premium con cera toma hora y media.
+      - >-
+        El lavado de tapicería necesita entre 3 y 4 horas porque las sillas deben secar antes
+        de entregar el carro. Te recomendamos dejarlo y recogerlo en la tarde; te avisamos por
+        WhatsApp cuando esté listo.
+  - clave: pagos
+    titulo: Medios de pago y factura
+    categoria: PREGUNTA_FRECUENTE
+    parrafos:
+      - >-
+        Recibimos efectivo, tarjeta débito y crédito, Nequi y Daviplata. El pago se hace al
+        recoger el vehículo, no antes. Los precios publicados ya incluyen el IVA.
+      - >-
+        Si necesitas factura electrónica a nombre de tu empresa, pídela al pagar con el NIT y
+        el correo de facturación. Te llega al correo el mismo día.
+  - clave: sala-espera
+    titulo: Sala de espera y parqueadero
+    categoria: PREGUNTA_FRECUENTE
+    parrafos:
+      - >-
+        Mientras lavamos tu carro puedes esperar en la sala, con wifi gratis, café y tinto de
+        cortesía y tomas para cargar el celular.
+      - >-
+        No tenemos parqueadero para clientes que esperan en su propio carro: el patio es solo
+        para los vehículos en servicio. Hay un parqueadero público a media cuadra.
+  - clave: cuidados-despues-lavado
+    titulo: Cuidados después del lavado premium
+    categoria: CUIDADOS
+    parrafos:
+      - >-
+        Después de un lavado premium la cera necesita 24 horas para curar. Evita lavar el carro
+        con agua a presión y no lo cubras con forro durante ese día.
+      - >-
+        Si llueve el mismo día, no pasa nada: la cera ya repele el agua. Seca las gotas con un
+        paño de microfibra limpio para que no queden manchas de cal.
+  - clave: garantia
+    titulo: Garantía del servicio
+    categoria: POLITICA
+    parrafos:
+      - >-
+        Si al recoger el carro ves algo mal lavado, dínoslo antes de irte y lo repasamos en el
+        momento. Si lo notas después, tienes 24 horas para volver y lo dejamos bien sin costo.
+  - clave: objetos-personales
+    titulo: Objetos personales en el vehículo
+    categoria: POLITICA
+    parrafos:
+      - >-
+        Antes de entregar el carro saca el dinero, los documentos, las joyas y los aparatos
+        electrónicos. No respondemos por objetos de valor que queden dentro del vehículo.
+      - >-
+        Lo que encontremos al aspirar (monedas, llaves, aretes) lo guardamos en una bolsa con tu
+        placa y te lo entregamos al pagar.
+  - clave: vehiculos-especiales
+    titulo: Camionetas, motos y vehículos muy sucios
+    categoria: PREGUNTA_FRECUENTE
+    parrafos:
+      - >-
+        Camionetas, SUV y pickups tienen su propio servicio, el lavado de camioneta. No lavamos
+        buses, camiones ni vehículos de más de 3,5 toneladas.
+      - >-
+        Si el vehículo llega con barro pesado de carretera destapada o de finca, cobramos un
+        recargo de 10.000 pesos por el prelavado. Te lo decimos antes de empezar.
