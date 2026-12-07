@@ -105,7 +105,9 @@ SQL rechazado al dueño, sí se registra):
   `ia_gastos` o un CTE definido en la misma consulta. Sin esquema (`public.x`, `pg_catalog.x`
   rechazados).
 - Funciones **de una lista permitida**: `sum, count, avg, min, max, round, coalesce, nullif,
-  date_trunc, extract, date_part, lower, upper, trim, abs, greatest, least, to_char, current_date`.
+  date_trunc, extract, date_part, lower, upper, trim, abs, greatest, least, to_char`. Sin
+  `current_date` ni `now()`: el modelo escribe fechas literales a partir de "hoy" del prompt, y
+  así la misma consulta da lo mismo en las evals cualquier día.
   Todo lo demás se rechaza (en particular `set_config`, `current_setting`, `pg_*`, `dblink`,
   `lo_*`, `query_to_xml`).
 - Sin `INTO`, `FOR UPDATE/SHARE`, `LOCK`, comentarios (`--`, `/* */`), `;` en medio,
