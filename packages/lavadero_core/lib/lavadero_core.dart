@@ -16,6 +16,7 @@ export 'src/auth/auth.dart';
 export 'src/avisos/avisos.dart';
 export 'src/billing/billing.dart';
 export 'src/catalog/catalog.dart';
+export 'src/conocimiento/conocimiento.dart';
 export 'src/crm/crm.dart';
 export 'src/facturacion/facturacion.dart';
 export 'src/format/formato.dart';
