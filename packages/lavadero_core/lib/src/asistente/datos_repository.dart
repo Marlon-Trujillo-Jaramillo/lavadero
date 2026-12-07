@@ -8,6 +8,7 @@ class RespuestaDatos {
     required this.tipo,
     this.titulo,
     this.columnas = const [],
+    this.tipos = const [],
     this.filas = const [],
     this.sql,
     this.truncado = false,
@@ -19,6 +20,9 @@ class RespuestaDatos {
       tipo: json['tipo'] as String,
       titulo: json['titulo'] as String?,
       columnas: (json['columnas'] as List<dynamic>? ?? const [])
+          .map((e) => e as String)
+          .toList(),
+      tipos: (json['tipos'] as List<dynamic>? ?? const [])
           .map((e) => e as String)
           .toList(),
       filas: (json['filas'] as List<dynamic>? ?? const [])
@@ -34,6 +38,10 @@ class RespuestaDatos {
   final String tipo;
   final String? titulo;
   final List<String> columnas;
+
+  /// Uno por columna: `decimal`, `entero` o `texto`. En la web un `80000.00` del JSON llega como
+  /// `int`, así que el tipo de la base es lo único que dice si una columna puede ser dinero.
+  final List<String> tipos;
 
   /// Cada valor es número, texto, bool o `null`.
   final List<List<Object?>> filas;

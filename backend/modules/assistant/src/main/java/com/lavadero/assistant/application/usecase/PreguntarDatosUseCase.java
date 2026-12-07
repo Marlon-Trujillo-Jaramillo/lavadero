@@ -37,7 +37,7 @@ import org.springframework.stereotype.Service;
 public class PreguntarDatosUseCase implements UseCase<PreguntarDatosCommand, RespuestaDatosDto> {
 
   static final String NO_DISPONIBLE =
-      "El asistente de datos no está disponible ahora. Por ahora usa la pestaña Reportes.";
+      "El asistente de datos no está disponible ahora. Mientras tanto, revisa los reportes de abajo.";
   static final String NO_PUDE =
       "No pude armar esa consulta. Prueba a decirlo de otra forma, con el periodo y el servicio.";
   static final String SIN_RESPUESTA = "Ese dato no se guarda en el sistema.";
@@ -97,7 +97,7 @@ public class PreguntarDatosUseCase implements UseCase<PreguntarDatosCommand, Res
         String sql = validador.validar(t.sql());
         ResultadoConsulta r = ejecutor.ejecutar(sql, sucursal);
         return new RespuestaDatosDto(
-            "resultado", t.titulo(), r.columnas(), r.filas(), sql, r.truncado(), null);
+            "resultado", t.titulo(), r.columnas(), r.tipos(), r.filas(), sql, r.truncado(), null);
       } catch (ConsultaDatosRechazada e) {
         LOG.info(
             "Asistente de datos: consulta rechazada por {} ({}), intento {}",

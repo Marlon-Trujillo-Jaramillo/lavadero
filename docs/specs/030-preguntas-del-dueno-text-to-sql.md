@@ -143,7 +143,7 @@ Entrada `{ "pregunta": "≤ 300 caracteres" }` (`LimitesCampos`). Salida:
 
 Cuota por negocio con la `CuotaIaEnMemoria` existente (mismo límite diario que el asistente).
 Sin llave de Groq, con cuota agotada o con Groq caído: `no_disponible` y el mensaje "Por ahora
-usa la pestaña Reportes". No hay motor de reglas aquí: un respaldo de reglas para SQL sería
+revisa los reportes de abajo". No hay motor de reglas aquí: un respaldo de reglas para SQL sería
 otro producto.
 
 ### Pantalla (`admin_web`, sección "Pregúntale a tus números" arriba de Reportes)

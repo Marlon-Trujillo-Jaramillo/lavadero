@@ -12,6 +12,7 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -111,8 +112,10 @@ public class EjecutorConsultasDatosJdbc implements EjecutorConsultasDatos {
       throw ConsultaDatosRechazada.porValidador("más de " + MAX_COLUMNAS + " columnas");
     }
     List<String> columnas = new ArrayList<>();
+    List<String> tipos = new ArrayList<>();
     for (int i = 1; i <= n; i++) {
       columnas.add(meta.getColumnLabel(i));
+      tipos.add(tipo(meta.getColumnType(i)));
     }
     List<List<Object>> filas = new ArrayList<>();
     boolean truncado = false;
@@ -127,7 +130,15 @@ public class EjecutorConsultasDatosJdbc implements EjecutorConsultasDatos {
       }
       filas.add(fila);
     }
-    return new ResultadoConsulta(columnas, filas, truncado);
+    return new ResultadoConsulta(columnas, tipos, filas, truncado);
+  }
+
+  static String tipo(int sqlType) {
+    return switch (sqlType) {
+      case Types.NUMERIC, Types.DECIMAL, Types.DOUBLE, Types.FLOAT, Types.REAL -> "decimal";
+      case Types.INTEGER, Types.BIGINT, Types.SMALLINT, Types.TINYINT -> "entero";
+      default -> "texto";
+    };
   }
 
   static Object presentable(Object valor) {

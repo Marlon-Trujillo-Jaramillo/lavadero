@@ -5,11 +5,13 @@ import 'package:lavadero_core/lavadero_core.dart';
 import '../application/pregunta_datos_controller.dart';
 
 const _maxPregunta = 300;
+
+/// Cortos a propósito: un chip no parte su texto en dos líneas y a 390 px caben unos 22 caracteres.
 const _ejemplos = [
   '¿Cuánto vendí ayer?',
-  '¿Qué servicio se vendió más este mes?',
-  '¿Cuánto gasté en insumos este mes?',
-  '¿Cuánta comisión lleva cada empleado esta semana?',
+  'Lo más vendido del mes',
+  'Insumos de este mes',
+  'Comisiones de la semana',
 ];
 
 /// Partes de un nombre de columna que indican un conteo, no dinero ("cantidad_ventas").
@@ -116,13 +118,12 @@ class _PreguntaDatosViewState extends ConsumerState<PreguntaDatosView> {
   }
 }
 
-/// El backend manda los conteos como enteros y los valores `numeric` (precios, montos, sumas)
-/// con dos decimales, que llegan como `double`: solo esos pueden ser dinero, y no si la columna
-/// se llama como un conteo. Los negocios de Lavadero facturan en COP.
-String _formatear(Object? valor, String columna) {
+/// Solo una columna `decimal` de la base (precios, montos, sumas) puede ser dinero, y no si se
+/// llama como un conteo. No se decide por `int`/`double`: en la web `80000.00` llega como `int`.
+/// Los negocios de Lavadero facturan en COP.
+String _formatear(Object? valor, String columna, String tipo) {
   if (valor == null) return '—';
-  if (valor is int) return '$valor';
-  if (valor is double) {
+  if (valor is num && tipo == 'decimal') {
     final partes = columna
         .toLowerCase()
         .split(RegExp(r'[^a-zñáéíóú]+'))
@@ -130,11 +131,75 @@ String _formatear(Object? valor, String columna) {
     if (!partes.any(_palabrasConteo.contains)) {
       return Formato.moneda(valor, 'COP');
     }
-    final texto = valor.toStringAsFixed(2);
+    final texto = valor.toDouble().toStringAsFixed(2);
     return texto.endsWith('.00') ? texto.substring(0, texto.length - 3) : texto;
   }
   return '$valor';
 }
+
+/// Por debajo de este ancho una tabla esconde los valores tras un scroll horizontal (a 390 px un
+/// nombre largo de servicio ya empuja la segunda columna fuera de la pantalla).
+const _anchoTabla = 480.0;
+
+String _celda(RespuestaDatos r, List<Object?> fila, int i) =>
+    _formatear(i < fila.length ? fila[i] : null, r.columnas[i], _tipo(r, i));
+
+/// En pantallas angostas: cada fila es un bloque, el primer valor arriba y los demás como
+/// "columna … valor".
+class _FilasCompactas extends StatelessWidget {
+  const _FilasCompactas({required this.respuesta});
+
+  final RespuestaDatos respuesta;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final secundario = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Column(
+      children: [
+        for (final (n, fila) in respuesta.filas.indexed) ...[
+          if (n > 0) const Divider(),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: LavaderoSpacing.xs),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _celda(respuesta, fila, 0),
+                  style: theme.textTheme.titleSmall,
+                ),
+                for (var i = 1; i < respuesta.columnas.length; i++)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _titulo(respuesta.columnas[i]),
+                          style: secundario,
+                        ),
+                      ),
+                      const SizedBox(width: LavaderoSpacing.sm),
+                      Text(
+                        _celda(respuesta, fila, i),
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// "comision_total" -> "comision total": el alias lo escribe el modelo.
+String _titulo(String columna) => columna.replaceAll('_', ' ');
+
+String _tipo(RespuestaDatos r, int i) =>
+    i < r.tipos.length ? r.tipos[i] : 'texto';
 
 class _Resultado extends StatelessWidget {
   const _Resultado({required this.respuesta});
@@ -179,34 +244,48 @@ class _Resultado extends StatelessWidget {
         const SizedBox(height: LavaderoSpacing.sm),
         if (unico)
           Text(
-            _formatear(respuesta.filas.first.first, respuesta.columnas.first),
+            _formatear(
+              respuesta.filas.first.first,
+              respuesta.columnas.first,
+              _tipo(respuesta, 0),
+            ),
             style: theme.textTheme.headlineMedium,
           )
         else
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: DataTable(
-              columns: [
-                for (final columna in respuesta.columnas)
-                  DataColumn(label: Text(columna)),
-              ],
-              rows: [
-                for (final fila in respuesta.filas)
-                  DataRow(
-                    cells: [
-                      for (var i = 0; i < respuesta.columnas.length; i++)
-                        DataCell(
-                          Text(
-                            _formatear(
-                              i < fila.length ? fila[i] : null,
-                              respuesta.columnas[i],
-                            ),
+          LayoutBuilder(
+            builder: (context, constraints) =>
+                constraints.maxWidth < _anchoTabla
+                ? _FilasCompactas(respuesta: respuesta)
+                : SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: DataTable(
+                      columns: [
+                        for (final columna in respuesta.columnas)
+                          DataColumn(label: Text(_titulo(columna))),
+                      ],
+                      rows: [
+                        for (final fila in respuesta.filas)
+                          DataRow(
+                            cells: [
+                              for (
+                                var i = 0;
+                                i < respuesta.columnas.length;
+                                i++
+                              )
+                                DataCell(
+                                  Text(
+                                    _formatear(
+                                      i < fila.length ? fila[i] : null,
+                                      respuesta.columnas[i],
+                                      _tipo(respuesta, i),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-              ],
-            ),
           ),
         if (respuesta.truncado) ...[
           const SizedBox(height: LavaderoSpacing.sm),

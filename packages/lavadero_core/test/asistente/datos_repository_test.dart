@@ -27,6 +27,7 @@ void main() {
           'tipo': 'resultado',
           'titulo': 'Ventas por servicio',
           'columnas': ['servicio', 'total', 'cantidad', 'nota'],
+          'tipos': ['texto', 'decimal', 'entero', 'texto'],
           'filas': [
             ['Lavado', 125000.5, 3, null],
             ['Pulido', 80000, 1, 'ok'],
@@ -48,6 +49,7 @@ void main() {
       expect(respuesta.esResultado, isTrue);
       expect(respuesta.titulo, 'Ventas por servicio');
       expect(respuesta.columnas, ['servicio', 'total', 'cantidad', 'nota']);
+      expect(respuesta.tipos, ['texto', 'decimal', 'entero', 'texto']);
       expect(respuesta.filas.first, ['Lavado', 125000.5, 3, null]);
       expect(respuesta.filas.first[1], isA<double>());
       expect(respuesta.filas.first[2], isA<int>());

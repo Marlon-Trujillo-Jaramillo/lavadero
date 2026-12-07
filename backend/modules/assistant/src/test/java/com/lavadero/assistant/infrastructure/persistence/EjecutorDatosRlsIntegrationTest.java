@@ -62,6 +62,19 @@ class EjecutorDatosRlsIntegrationTest {
   }
 
   @Test
+  void cadaColumnaDiceSuTipoParaQueLaPantallaSepaQueEsDinero() {
+    ResultadoConsulta r =
+        comoBarberia(
+            () ->
+                ejecutor.ejecutar(
+                    "select servicio, count(*) as ventas, sum(precio) as total, avg(precio) as"
+                        + " promedio from ia_ventas group by servicio",
+                    null));
+
+    assertThat(r.tipos()).containsExactly("texto", "entero", "decimal", "decimal");
+  }
+
+  @Test
   void elDuenoSoloVeLasVentasDeSuNegocio() {
     ResultadoConsulta r =
         comoBarberia(() -> ejecutor.ejecutar("select max(precio) as mayor from ia_ventas", null));

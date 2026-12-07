@@ -13,8 +13,12 @@ void main() {
 
   setUp(() => repo = MockDatosRepository());
 
-  Future<void> preguntar(WidgetTester tester, RespuestaDatos respuesta) async {
-    tester.view.physicalSize = const Size(390, 1200);
+  Future<void> preguntar(
+    WidgetTester tester,
+    RespuestaDatos respuesta, {
+    double ancho = 390,
+  }) async {
+    tester.view.physicalSize = Size(ancho, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -43,9 +47,10 @@ void main() {
         tipo: 'resultado',
         titulo: 'Ventas de ayer',
         columnas: ['total_ventas'],
+        tipos: ['decimal'],
         filas: [
-          // Los montos llegan con decimales (numeric en Postgres); los conteos, enteros.
-          [125000.0],
+          // En la web un 125000.00 del JSON llega como int: manda el tipo de la base.
+          [125000],
         ],
         sql: 'SELECT 1',
       ),
@@ -63,6 +68,7 @@ void main() {
         tipo: 'resultado',
         titulo: 'Servicios de ayer',
         columnas: ['total_servicios'],
+        tipos: ['entero'],
         filas: [
           [12],
         ],
@@ -71,6 +77,24 @@ void main() {
     );
 
     expect(find.text('12'), findsOneWidget);
+  });
+
+  testWidgets('un decimal que se llama como conteo no es dinero', (
+    tester,
+  ) async {
+    await preguntar(
+      tester,
+      const RespuestaDatos(
+        tipo: 'resultado',
+        columnas: ['cantidad_promedio'],
+        tipos: ['decimal'],
+        filas: [
+          [3.5],
+        ],
+      ),
+    );
+
+    expect(find.text('3.50'), findsOneWidget);
   });
 
   testWidgets('el botón no pregunta con el campo vacío', (tester) async {
@@ -98,18 +122,43 @@ void main() {
         tipo: 'resultado',
         titulo: 'Por servicio',
         columnas: ['servicio', 'cantidad'],
+        tipos: ['texto', 'entero'],
         filas: [
           ['Lavado', 3],
           ['Pulido', null],
         ],
         truncado: true,
       ),
+      ancho: 1200,
     );
 
     expect(find.byType(DataTable), findsOneWidget);
     expect(find.text('Lavado'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('Se muestran las primeras 200 filas.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a 390 px las filas son bloques y ningún valor queda oculto', (
+    tester,
+  ) async {
+    await preguntar(
+      tester,
+      const RespuestaDatos(
+        tipo: 'resultado',
+        columnas: ['servicio', 'promedio'],
+        tipos: ['texto', 'decimal'],
+        filas: [
+          ['Afeitado con toalla caliente', 28000],
+          ['Cejas', 8000],
+        ],
+      ),
+    );
+
+    expect(find.byType(DataTable), findsNothing);
+    expect(find.text('Afeitado con toalla caliente'), findsOneWidget);
+    expect(find.text(r'$28.000'), findsOneWidget);
+    expect(find.text('promedio'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 

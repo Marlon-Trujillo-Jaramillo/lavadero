@@ -47,7 +47,7 @@ class PreguntarDatosUseCaseTest {
   private static final UUID NORTE = UUID.randomUUID();
   private static final String SQL = "select sum(precio) from ia_ventas";
   private static final ResultadoConsulta RESULTADO =
-      new ResultadoConsulta(List.of("total"), List.of(List.of(1000)), false);
+      new ResultadoConsulta(List.of("total"), List.of("decimal"), List.of(List.of(1000)), false);
 
   private final CuotaIa cuota = mock(CuotaIa.class);
   private final TraductorPreguntasSql traductor = mock(TraductorPreguntasSql.class);
