@@ -57,6 +57,7 @@ public class ResponderMensajeUseCase
   private final FirmaTurnos firma;
   private final ValidadorIntencion validador;
   private final GrafoAsistente grafo;
+  private final ResponderPregunta preguntas;
   private final Clock reloj;
 
   public ResponderMensajeUseCase(
@@ -70,6 +71,7 @@ public class ResponderMensajeUseCase
       FirmaTurnos firma,
       ValidadorIntencion validador,
       GrafoAsistente grafo,
+      ResponderPregunta preguntas,
       Clock reloj) {
     this.modelo = modelo;
     this.cuota = cuota;
@@ -81,6 +83,7 @@ public class ResponderMensajeUseCase
     this.firma = firma;
     this.validador = validador;
     this.grafo = grafo;
+    this.preguntas = preguntas;
     this.reloj = reloj;
   }
 
@@ -149,9 +152,7 @@ public class ResponderMensajeUseCase
             () -> herramientas.proximasReservas(input.clienteId()).size());
     return errores.isEmpty()
         ? respuesta(
-            input,
-            ejecutor.actuar(input.clienteId(), decision.intencion()),
-            RespuestaAsistenteDto.MOTOR_GRAFO)
+            input, actuar(input, decision.intencion(), true), RespuestaAsistenteDto.MOTOR_GRAFO)
         : respuesta(input, conReglas(input, historial), RespuestaAsistenteDto.MOTOR_REGLAS);
   }
 
@@ -184,10 +185,17 @@ public class ResponderMensajeUseCase
 
   private String conReglas(ResponderMensajeCommand input, List<MensajeChat> historial) {
     try {
-      return ejecutor.actuar(input.clienteId(), interprete.interpretar(input.mensaje(), historial));
+      return actuar(input, interprete.interpretar(input.mensaje(), historial), false);
     } catch (ApplicationException e) {
       return EjecutorIntencion.sinCompletar(e);
     }
+  }
+
+  /** Una pregunta se responde con la base de conocimiento; lo demás, con el ejecutor. */
+  private String actuar(ResponderMensajeCommand input, Intencion intencion, boolean conIa) {
+    return intencion.accion() == Intencion.Accion.PREGUNTA
+        ? preguntas.responder(input.mensaje(), conIa)
+        : ejecutor.actuar(input.clienteId(), intencion);
   }
 
   private RespuestaAsistenteDto respuesta(
@@ -239,7 +247,7 @@ public class ResponderMensajeUseCase
     }
     List<String> errores = errores(primera.get(), nombres, input.clienteId());
     if (errores.isEmpty()) {
-      return Optional.of(ejecutor.actuar(input.clienteId(), primera.get().intencion()));
+      return Optional.of(actuar(input, primera.get().intencion(), true));
     }
     conversacion.add(new TurnoModelo.Asistente(primera.get().texto()));
     conversacion.add(
@@ -249,7 +257,7 @@ public class ResponderMensajeUseCase
                 + "\nResponde de nuevo solo el JSON, corregido."));
     Optional<RespuestaIntencion> segunda = modelo.intencion(conversacion, nombres);
     if (segunda.isPresent() && errores(segunda.get(), nombres, input.clienteId()).isEmpty()) {
-      return Optional.of(ejecutor.actuar(input.clienteId(), segunda.get().intencion()));
+      return Optional.of(actuar(input, segunda.get().intencion(), true));
     }
     return Optional.empty();
   }

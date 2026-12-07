@@ -112,7 +112,8 @@ public class EjecutorIntencion {
     return switch (intencion.accion()) {
       case SERVICIOS -> textoServicios(servicios) + "\n\n¿Cuál te gustaría y para qué día?";
       case SALUDO -> saludo(servicios);
-      case OTRA ->
+        // PREGUNTA la responde ResponderPregunta antes de llegar aquí; si llegara, como OTRA.
+      case OTRA, PREGUNTA ->
           "Eso lo ve un empleado: te escribirá pronto. Mientras tanto, estos son nuestros"
               + " servicios:\n"
               + textoServicios(servicios);

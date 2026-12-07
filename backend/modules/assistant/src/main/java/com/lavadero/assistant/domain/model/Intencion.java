@@ -17,6 +17,8 @@ public record Intencion(
     MIS_RESERVAS,
     CANCELAR,
     ACLARAR,
+    /** Pregunta sobre políticas, pagos o cuidados: se responde con la base de conocimiento. */
+    PREGUNTA,
     OTRA,
     /** Solo del motor de reglas (un saludo); el modelo no la tiene en su esquema. */
     SALUDO

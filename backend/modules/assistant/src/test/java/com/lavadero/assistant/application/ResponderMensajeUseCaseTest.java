@@ -26,6 +26,7 @@ import com.lavadero.assistant.application.usecase.HerramientasLavadero;
 import com.lavadero.assistant.application.usecase.InstruccionesModelo;
 import com.lavadero.assistant.application.usecase.InterpreteReglas;
 import com.lavadero.assistant.application.usecase.ResponderMensajeUseCase;
+import com.lavadero.assistant.application.usecase.ResponderPregunta;
 import com.lavadero.assistant.application.usecase.ValidadorIntencion;
 import com.lavadero.assistant.domain.model.Intencion;
 import com.lavadero.assistant.domain.model.Intencion.Accion;
@@ -59,6 +60,7 @@ class ResponderMensajeUseCaseTest {
 
   private final ModeloConversacional modelo = mock(ModeloConversacional.class);
   private final GrafoAsistente grafo = mock(GrafoAsistente.class);
+  private final ResponderPregunta preguntas = (pregunta, conIa) -> "respuesta de la base";
   private final CuotaIa cuota = mock(CuotaIa.class);
   private final HerramientasLavadero herramientas = mock(HerramientasLavadero.class);
   private final InterpreteReglas interprete = mock(InterpreteReglas.class);
@@ -97,6 +99,7 @@ class ResponderMensajeUseCaseTest {
           firma,
           new ValidadorIntencion(RELOJ),
           grafo,
+          preguntas,
           RELOJ);
 
   @BeforeEach
@@ -623,6 +626,7 @@ class ResponderMensajeUseCaseTest {
         firma,
         new ValidadorIntencion(RELOJ),
         grafo,
+        preguntas,
         RELOJ);
   }
 

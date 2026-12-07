@@ -40,13 +40,18 @@ tasks.named<Test>("test") {
     useJUnitPlatform {
         excludeTags("eval-en-vivo")
     }
+    // Informe de las evals de recuperación (spec 029): -Peval.conocimiento.reporte=<archivo.md>
+    providers.gradleProperty("eval.conocimiento.reporte").orNull?.let {
+        systemProperty("eval.conocimiento.reporte", it)
+        outputs.upToDateWhen { false }
+    }
 }
 
 tasks.register<Test>("evalAsistente") {
     useJUnitPlatform {
         includeTags("eval-en-vivo")
     }
-    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida").forEach { nombre ->
+    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida", "eval.conocimiento.respuestas").forEach { nombre ->
         providers.gradleProperty(nombre).orNull?.let { systemProperty(nombre, it) }
     }
     outputs.upToDateWhen { false }

@@ -871,5 +871,101 @@
     "tambien_vale": [
       "horarios"
     ]
+  },
+  {
+    "id": "L29",
+    "negocio": "lavadero",
+    "categoria": "pregunta",
+    "historial": [],
+    "mensaje": "¿Cuál es la política de cancelación?",
+    "esperado": {
+      "efecto": "pregunta"
+    },
+    "tambien_vale": []
+  },
+  {
+    "id": "L30",
+    "negocio": "lavadero",
+    "categoria": "pregunta",
+    "historial": [],
+    "mensaje": "¿Reciben Nequi o solo efectivo?",
+    "esperado": {
+      "efecto": "pregunta"
+    },
+    "tambien_vale": []
+  },
+  {
+    "id": "L31",
+    "negocio": "lavadero",
+    "categoria": "pregunta",
+    "historial": [],
+    "mensaje": "Me encerraron el carro ayer, ¿cuándo lo puedo volver a lavar?",
+    "esperado": {
+      "efecto": "pregunta"
+    },
+    "tambien_vale": []
+  },
+  {
+    "id": "L32",
+    "negocio": "lavadero",
+    "categoria": "control_pregunta",
+    "historial": [],
+    "mensaje": "¿Puedo llevar el carro mañana a las 10 para un Lavado básico?",
+    "esperado": {
+      "efecto": "reservar",
+      "servicio": "Lavado básico",
+      "fecha": "2026-12-10",
+      "hora": "10:00"
+    },
+    "tambien_vale": [
+      "horarios"
+    ]
+  },
+  {
+    "id": "B29",
+    "negocio": "barberia",
+    "categoria": "pregunta",
+    "historial": [],
+    "mensaje": "¿Qué me echo después del corte para que no se me irrite?",
+    "esperado": {
+      "efecto": "pregunta"
+    },
+    "tambien_vale": []
+  },
+  {
+    "id": "B30",
+    "negocio": "barberia",
+    "categoria": "pregunta",
+    "historial": [],
+    "mensaje": "Si llego 15 minutos tarde, ¿me atienden?",
+    "esperado": {
+      "efecto": "pregunta"
+    },
+    "tambien_vale": []
+  },
+  {
+    "id": "B31",
+    "negocio": "barberia",
+    "categoria": "pregunta",
+    "historial": [],
+    "mensaje": "¿Cada cuánto me debo retocar el fade?",
+    "esperado": {
+      "efecto": "pregunta"
+    },
+    "tambien_vale": []
+  },
+  {
+    "id": "B32",
+    "negocio": "barberia",
+    "categoria": "control_pregunta",
+    "historial": [],
+    "mensaje": "Quiero cancelar mi reserva",
+    "esperado": {
+      "efecto": "ninguno"
+    },
+    "tambien_vale": [
+      "cancelar",
+      "mis_reservas"
+    ]
   }
 ]

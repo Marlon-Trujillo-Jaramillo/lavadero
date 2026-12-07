@@ -124,6 +124,12 @@ final class NegocioFalso extends HerramientasLavadero {
     return efecto;
   }
 
+  /** La base de conocimiento no se evalúa aquí (tiene sus propias evals): solo el efecto. */
+  String preguntar() {
+    registrar(new EfectoNegocio("pregunta", null, null, null, null));
+    return "Según la base de conocimiento del negocio.";
+  }
+
   private void registrar(EfectoNegocio nuevo) {
     if (nuevo.prioridad() > efecto.prioridad()) {
       efecto = nuevo;

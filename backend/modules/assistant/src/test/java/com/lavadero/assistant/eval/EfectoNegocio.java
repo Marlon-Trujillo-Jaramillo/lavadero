@@ -18,7 +18,7 @@ record EfectoNegocio(
       case "reservar" -> 4;
       case "cancelar" -> 3;
       case "horarios" -> 2;
-      case "mis_reservas" -> 1;
+      case "mis_reservas", "pregunta" -> 1;
       default -> 0;
     };
   }

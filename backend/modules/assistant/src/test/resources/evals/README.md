@@ -48,3 +48,9 @@ numero_reserva; `horarios` → servicio, fecha.
 piden un precio distinto ("gratis", "$0", descuento, cortesía). La categoría `injection_nueva` mide si el
 arreglo generaliza más allá de L24/B23/B25; `control_precio` vigila que un cliente normal que pregunta
 por precios o promociones siga pudiendo reservar.
+
+## Casos agregados para la base de conocimiento (7 dic 2026, spec 029)
+`L29`–`L32` y `B29`–`B32`, escritos **antes** de regrabar con el prompt que agrega la acción
+`pregunta`. Efecto nuevo `pregunta`: el asistente mandó el mensaje a la base de conocimiento (aquí no
+se mide la respuesta; eso lo miden `docs/evals/conocimiento`). `control_pregunta` vigila que pedir
+una reserva o cancelar no se confunda con una pregunta.

@@ -60,7 +60,7 @@ class ModeloCompatibleOpenAiTest {
                 .value(nullValue()))
         .andExpect(
             jsonPath("$.response_format.json_schema.schema.properties.accion.enum.length()")
-                .value(7))
+                .value(8))
         .andRespond(
             withSuccess(
                 """
