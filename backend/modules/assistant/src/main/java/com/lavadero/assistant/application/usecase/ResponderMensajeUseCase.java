@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -44,6 +46,8 @@ import org.springframework.stereotype.Service;
 public class ResponderMensajeUseCase
     implements UseCase<ResponderMensajeCommand, RespuestaAsistenteDto> {
 
+  private static final Logger LOG = LoggerFactory.getLogger(ResponderMensajeUseCase.class);
+
   static final int TURNOS_MAX = 10;
   static final int TEXTO_TURNO_MAX = 500;
 
@@ -57,6 +61,7 @@ public class ResponderMensajeUseCase
   private final FirmaTurnos firma;
   private final ValidadorIntencion validador;
   private final GrafoAsistente grafo;
+  private final ResponderPregunta preguntas;
   private final Clock reloj;
 
   public ResponderMensajeUseCase(
@@ -70,6 +75,7 @@ public class ResponderMensajeUseCase
       FirmaTurnos firma,
       ValidadorIntencion validador,
       GrafoAsistente grafo,
+      ResponderPregunta preguntas,
       Clock reloj) {
     this.modelo = modelo;
     this.cuota = cuota;
@@ -81,6 +87,7 @@ public class ResponderMensajeUseCase
     this.firma = firma;
     this.validador = validador;
     this.grafo = grafo;
+    this.preguntas = preguntas;
     this.reloj = reloj;
   }
 
@@ -149,9 +156,7 @@ public class ResponderMensajeUseCase
             () -> herramientas.proximasReservas(input.clienteId()).size());
     return errores.isEmpty()
         ? respuesta(
-            input,
-            ejecutor.actuar(input.clienteId(), decision.intencion()),
-            RespuestaAsistenteDto.MOTOR_GRAFO)
+            input, actuar(input, decision.intencion(), true), RespuestaAsistenteDto.MOTOR_GRAFO)
         : respuesta(input, conReglas(input, historial), RespuestaAsistenteDto.MOTOR_REGLAS);
   }
 
@@ -184,9 +189,27 @@ public class ResponderMensajeUseCase
 
   private String conReglas(ResponderMensajeCommand input, List<MensajeChat> historial) {
     try {
-      return ejecutor.actuar(input.clienteId(), interprete.interpretar(input.mensaje(), historial));
+      return actuar(input, interprete.interpretar(input.mensaje(), historial), false);
     } catch (ApplicationException e) {
       return EjecutorIntencion.sinCompletar(e);
+    }
+  }
+
+  /**
+   * Una pregunta se responde con la base de conocimiento; lo demás, con el ejecutor. Redactar con
+   * el modelo es otra llamada a Groq, así que consume cuota; sin cuota se responde con el fragmento
+   * tal cual. Si la base falla, la pregunta recibe la respuesta de "otra": el chat nunca da 500.
+   */
+  private String actuar(ResponderMensajeCommand input, Intencion intencion, boolean conIa) {
+    if (intencion.accion() != Intencion.Accion.PREGUNTA) {
+      return ejecutor.actuar(input.clienteId(), intencion);
+    }
+    try {
+      return preguntas.responder(
+          input.mensaje(), conIa && cuota.consumir(TenantContext.requerido(), input.clienteId()));
+    } catch (RuntimeException e) {
+      LOG.warn("Asistente: la base de conocimiento falló ({})", e.getClass().getSimpleName());
+      return ejecutor.actuar(input.clienteId(), Intencion.de(Intencion.Accion.OTRA));
     }
   }
 
@@ -239,7 +262,7 @@ public class ResponderMensajeUseCase
     }
     List<String> errores = errores(primera.get(), nombres, input.clienteId());
     if (errores.isEmpty()) {
-      return Optional.of(ejecutor.actuar(input.clienteId(), primera.get().intencion()));
+      return Optional.of(actuar(input, primera.get().intencion(), true));
     }
     conversacion.add(new TurnoModelo.Asistente(primera.get().texto()));
     conversacion.add(
@@ -249,7 +272,7 @@ public class ResponderMensajeUseCase
                 + "\nResponde de nuevo solo el JSON, corregido."));
     Optional<RespuestaIntencion> segunda = modelo.intencion(conversacion, nombres);
     if (segunda.isPresent() && errores(segunda.get(), nombres, input.clienteId()).isEmpty()) {
-      return Optional.of(ejecutor.actuar(input.clienteId(), segunda.get().intencion()));
+      return Optional.of(actuar(input, segunda.get().intencion(), true));
     }
     return Optional.empty();
   }

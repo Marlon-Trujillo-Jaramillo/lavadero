@@ -48,6 +48,11 @@ public class EscritorDatosDemo {
 
   public void reemplazar(
       ContextoDemo ctx, DatosDemo datos, String hashClientes, String razonSocial) {
+    reemplazar(ctx, datos, hashClientes, razonSocial, "LAVADERO");
+  }
+
+  public void reemplazar(
+      ContextoDemo ctx, DatosDemo datos, String hashClientes, String razonSocial, String vertical) {
     for (String borrado : BORRADOS) {
       jdbc.update(borrado, ctx.tenantId());
     }
@@ -57,6 +62,7 @@ public class EscritorDatosDemo {
     insertarInventario(ctx, datos);
     insertarGastos(ctx, datos);
     configurarFacturacion(ctx, razonSocial);
+    ConocimientoDemo.reemplazar(jdbc, ctx.tenantId(), vertical, Instant.now());
   }
 
   /**

@@ -4,9 +4,9 @@
  * scheduling/catalog/tenant-management como "herramientas": la IA nunca toca la base de datos y
  * cada acción pasa por las mismas reglas, validaciones y RLS que el resto del API.
  *
- * Sin tablas propias: la conversación viaja en cada petición (el cliente manda el historial), así
- * que no hay datos nuevos que aislar por tenant. Ningún módulo depende de este (ver
- * LayeredArchitectureTest): quitarlo del build no rompe a nadie.
+ * La conversación no se guarda (el cliente manda el historial). Sí guarda la base de conocimiento
+ * de cada negocio (spec 029: documentos y fragmentos con pgvector, con RLS). Ningún módulo depende
+ * de este (ver LayeredArchitectureTest): quitarlo del build no rompe a nadie.
  */
 
 plugins {
@@ -22,13 +22,28 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-jdbc")
+    implementation("org.flywaydb:flyway-core")
+    implementation("org.flywaydb:flyway-database-postgresql")
+    runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.testcontainers:junit-jupiter")
+    testImplementation("org.testcontainers:postgresql")
+    testImplementation("org.yaml:snakeyaml")
+    // Todas las migraciones que arrastra scheduling (usuario, inventario), igual que sus pruebas.
+    testRuntimeOnly(project(":modules:identity-access"))
+    testRuntimeOnly(project(":modules:inventory"))
 }
 
 tasks.named<Test>("test") {
     useJUnitPlatform {
         excludeTags("eval-en-vivo")
+    }
+    // Informe de las evals de recuperación (spec 029): -Peval.conocimiento.reporte=<archivo.md>
+    providers.gradleProperty("eval.conocimiento.reporte").orNull?.let {
+        systemProperty("eval.conocimiento.reporte", it)
+        outputs.upToDateWhen { false }
     }
 }
 
@@ -36,7 +51,7 @@ tasks.register<Test>("evalAsistente") {
     useJUnitPlatform {
         includeTags("eval-en-vivo")
     }
-    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida").forEach { nombre ->
+    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida", "eval.conocimiento.respuestas").forEach { nombre ->
         providers.gradleProperty(nombre).orNull?.let { systemProperty(nombre, it) }
     }
     outputs.upToDateWhen { false }

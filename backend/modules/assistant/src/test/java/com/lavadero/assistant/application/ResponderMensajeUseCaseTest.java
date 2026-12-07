@@ -26,6 +26,7 @@ import com.lavadero.assistant.application.usecase.HerramientasLavadero;
 import com.lavadero.assistant.application.usecase.InstruccionesModelo;
 import com.lavadero.assistant.application.usecase.InterpreteReglas;
 import com.lavadero.assistant.application.usecase.ResponderMensajeUseCase;
+import com.lavadero.assistant.application.usecase.ResponderPregunta;
 import com.lavadero.assistant.application.usecase.ValidadorIntencion;
 import com.lavadero.assistant.domain.model.Intencion;
 import com.lavadero.assistant.domain.model.Intencion.Accion;
@@ -59,6 +60,7 @@ class ResponderMensajeUseCaseTest {
 
   private final ModeloConversacional modelo = mock(ModeloConversacional.class);
   private final GrafoAsistente grafo = mock(GrafoAsistente.class);
+  private final ResponderPregunta preguntas = mock(ResponderPregunta.class);
   private final CuotaIa cuota = mock(CuotaIa.class);
   private final HerramientasLavadero herramientas = mock(HerramientasLavadero.class);
   private final InterpreteReglas interprete = mock(InterpreteReglas.class);
@@ -97,12 +99,15 @@ class ResponderMensajeUseCaseTest {
           firma,
           new ValidadorIntencion(RELOJ),
           grafo,
+          preguntas,
           RELOJ);
 
   @BeforeEach
   void setUp() {
     TenantContext.set(UUID.randomUUID());
     when(cuota.consumir(any(), any())).thenReturn(true);
+    when(preguntas.responder(any(), org.mockito.ArgumentMatchers.anyBoolean()))
+        .thenReturn("respuesta de la base");
     when(grafo.decidir(any(), anyList(), anyList(), any(), any())).thenReturn(Optional.empty());
     when(interprete.interpretar(any(), anyList())).thenReturn(DE_REGLAS);
     when(ejecutor.actuar(any(), any())).thenReturn("respuesta del motor");
@@ -143,6 +148,32 @@ class ResponderMensajeUseCaseTest {
   @AfterEach
   void tearDown() {
     TenantContext.clear();
+  }
+
+  @Test
+  void unaPreguntaRedactadaConIaConsumeOtraUnidadDeCuota() {
+    Intencion pregunta = Intencion.de(Accion.PREGUNTA);
+    when(modelo.intencion(anyList(), anyList())).thenReturn(Optional.of(valida(pregunta)));
+    when(cuota.consumir(any(), any())).thenReturn(true, false);
+
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("¿Reciben Nequi?", false));
+
+    assertThat(respuesta.texto()).isEqualTo("respuesta de la base");
+    verify(cuota, times(2)).consumir(any(), any());
+    verify(preguntas).responder("¿Reciben Nequi?", false);
+  }
+
+  @Test
+  void siLaBaseDeConocimientoFallaLaPreguntaRecibeLaRespuestaDeOtra() {
+    Intencion pregunta = Intencion.de(Accion.PREGUNTA);
+    when(modelo.intencion(anyList(), anyList())).thenReturn(Optional.of(valida(pregunta)));
+    when(preguntas.responder(any(), org.mockito.ArgumentMatchers.anyBoolean()))
+        .thenThrow(new IllegalStateException("function f_unaccent does not exist"));
+
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("¿Reciben Nequi?", false));
+
+    assertThat(respuesta.texto()).isEqualTo("respuesta del motor");
+    verify(ejecutor).actuar(CLIENTE, Intencion.de(Accion.OTRA));
   }
 
   @Test
@@ -623,6 +654,7 @@ class ResponderMensajeUseCaseTest {
         firma,
         new ValidadorIntencion(RELOJ),
         grafo,
+        preguntas,
         RELOJ);
   }
 

@@ -62,6 +62,34 @@ public class InterpreteReglas {
   }
 
   /** Lo que hoy entienden las reglas de un mensaje, completando con lo que dijo antes. */
+  /**
+   * Preguntas que responde la base de conocimiento (spec 029). Van antes de "cancel": "¿cuál es la
+   * política de cancelación?" pregunta por la regla, no pide cancelar.
+   */
+  static final String[] PALABRAS_PREGUNTA = {
+    "politica",
+    "multa",
+    "garantia",
+    "parqueadero",
+    "wifi",
+    "nequi",
+    "daviplata",
+    "tarjeta",
+    "factura",
+    "propina",
+    "tolerancia",
+    "llego tarde",
+    "llegar tarde",
+    "despues del",
+    "despues de la",
+    "cuidado",
+    "irrit",
+    "se demora",
+    "cuanto dura",
+    "cuanto tarda",
+    "anticipo"
+  };
+
   public Intencion interpretar(String mensaje, List<MensajeChat> historial) {
     String actual = normalizar(mensaje);
     List<String> anteriores = mensajesAnterioresDelCliente(historial);
@@ -70,6 +98,13 @@ public class InterpreteReglas {
     if (cancelarNumero.find()) {
       return new Intencion(
           Accion.CANCELAR, null, null, null, Integer.parseInt(cancelarNumero.group(1)));
+    }
+    // Con fecha u hora es un pedido de reserva ("pago con tarjeta mañana a las 3"), no una
+    // pregunta.
+    if (contieneAlguna(actual, PALABRAS_PREGUNTA)
+        && fechaMencionada(actual).isEmpty()
+        && horaMencionada(actual).isEmpty()) {
+      return Intencion.de(Accion.PREGUNTA);
     }
     if (actual.contains("cancel")) {
       return Intencion.de(Accion.CANCELAR);

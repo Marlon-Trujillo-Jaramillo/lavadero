@@ -234,6 +234,11 @@ class RefrescoDatosDemoIntegrationTest {
         .isEqualTo(3);
     // El lavadero sigue con sus 9 servicios y no se mezcla con el otro tenant.
     assertThat(contar(tenantDemo(), "servicio")).isEqualTo(9);
+    // Base de conocimiento de cada vertical (spec 029), sin vectores hasta que VectoresDemo los
+    // complete: 9 documentos y 13 fragmentos en la barbería, 9 y 16 en el lavadero.
+    assertThat(contar(id, "documento_conocimiento")).isEqualTo(9);
+    assertThat(contar(id, "fragmento_conocimiento")).isEqualTo(13);
+    assertThat(contar(tenantDemo(), "fragmento_conocimiento")).isEqualTo(16);
     // Idempotente por tenant.
     assertThat(refrescoAmbos(bogota(6, 11)).refrescarSiHaceFalta()).isFalse();
   }

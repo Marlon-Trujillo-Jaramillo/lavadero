@@ -173,7 +173,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
               }
               DatosDemo datos = generador.generar(ctx, demo.catalogo());
               String hash = codificador.encode(UUID.randomUUID().toString());
-              escritor.reemplazar(ctx, datos, hash, demo.razonSocial());
+              escritor.reemplazar(ctx, datos, hash, demo.razonSocial(), demo.vertical());
               return true;
             });
     return Boolean.TRUE.equals(regenerado);

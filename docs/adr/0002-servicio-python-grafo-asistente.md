@@ -92,6 +92,19 @@ Nada más. Fronteras:
 4. Un circuito simple: tras 3 fallas seguidas, Spring no llama al grafo durante 60 s, para no
    sumar 6 s de espera a cada mensaje mientras despierta.
 
+## Ampliación (7 dic 2026, spec 029): también calcula embeddings
+
+El mismo servicio expone `POST /embeddings` (mismo token): convierte textos en vectores con un
+modelo local gratis (`paraphrase-multilingual-MiniLM-L12-v2` vía fastembed, ONNX, 384 dimensiones,
+0,22 GB). La frontera no cambia: **no toca la base**. Spring le manda los textos y guarda los
+vectores en Postgres (pgvector) bajo su RLS. Mientras el servicio esté apagado o dormido, la base
+de conocimiento se busca solo por texto (Postgres full-text) y los fragmentos se guardan sin vector
+hasta revectorizar. Las evals miden lo que se pierde: 82,5 % de casos correctos solo con texto
+contra 87,5 % con la búsqueda híbrida (`docs/evals/conocimiento/2026-12-07-recuperacion.md`).
+
+El reranker medido (`bge-reranker-v2-m3-int8`, 92,5 %) **no** se activa: pesa 0,57 GB y no cabe en
+los 512 MB de Render gratis. Queda para cuando el servicio tenga otro hosting.
+
 ## Consecuencias
 
 **Positivas**

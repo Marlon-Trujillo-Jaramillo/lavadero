@@ -17,8 +17,10 @@ START → entender → validar ─┬─ cancelar con número → pedir_confirma
 | `grafo/turno.py` | un mensaje: empieza el grafo o retoma la confirmación (vence a los 10 min) |
 | `grafo/validar.py` | la misma validación que `ValidadorIntencion` en Java |
 | `grafo/confirmacion.py` | lista cerrada de "sí" y "no", sin modelo |
-| `app/main.py` | FastAPI: `POST /turno` (con `X-Grafo-Token`) y `GET /salud` |
+| `app/main.py` | FastAPI: `POST /turno` y `POST /embeddings` (con `X-Grafo-Token`), y `GET /salud` |
+| `app/embeddings.py` | Vectorizador fastembed local y perezoso, con normalización L2 |
 | `app/groq.py` | Groq con `json_schema` strict |
+| `evals/grabar_vectores.py` | Graba los vectores de los fragmentos y preguntas de las evals |
 
 ## Correr
 

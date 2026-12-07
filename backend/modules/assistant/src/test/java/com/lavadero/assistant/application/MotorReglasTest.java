@@ -236,4 +236,23 @@ class MotorReglasTest {
     assertThat(ejecutor.actuar(CLIENTE, Intencion.de(Accion.ACLARAR)))
         .contains("¿Qué servicio quieres?");
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"¿Cuál es la política de cancelación?", "¿Reciben Nequi?", "¿tienen parqueadero?"})
+  void unaPreguntaSobreElNegocioEsPregunta(String mensaje) {
+    assertThat(interprete.interpretar(mensaje, List.of()).accion())
+        .isEqualTo(Intencion.Accion.PREGUNTA);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "quiero lavar mañana después de las 3",
+        "lavado básico mañana a las 10, pago con tarjeta"
+      })
+  void unPedidoConFechaOHoraNoEsPregunta(String mensaje) {
+    assertThat(interprete.interpretar(mensaje, List.of()).accion())
+        .isNotEqualTo(Intencion.Accion.PREGUNTA);
+  }
 }
