@@ -5,6 +5,7 @@ import 'package:lavadero_core/lavadero_core.dart';
 import '../shared/widgets/admin_page.dart';
 import '../../app/di/terminos_provider.dart';
 import 'application/asistente_controller.dart';
+import 'conocimiento_tab.dart';
 
 /// Simulador del asistente de WhatsApp: el dueño elige un cliente y le
 /// escribe al asistente como lo haría ese cliente. Lo que reserve o cancele
@@ -54,79 +55,110 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       (_, _) => _bajarAlFinal(),
     );
 
-    return AdminPage(
-      toolbar: PageToolbar(
-        leading: Wrap(
-          spacing: LavaderoSpacing.sm,
-          runSpacing: LavaderoSpacing.sm,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _SelectorCliente(
-              clientes: state.clientes,
-              seleccionadoId: state.clienteId,
-              onCambiar: controller.elegirCliente,
-            ),
-            if (state.ultimaConIa != null)
-              _MotorPill(conIa: state.ultimaConIa!),
+    return DefaultTabController(
+      length: 2,
+      child: AdminPage(
+        toolbar: const TabBar(
+          // Desplazable: a 390 px las pestañas de ancho fijo cortaban la etiqueta.
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          tabs: [
+            Tab(text: 'Simulador'),
+            Tab(text: 'Conocimiento'),
           ],
         ),
-        actions: [
-          OutlinedButton.icon(
-            onPressed: state.mensajes.isEmpty ? null : controller.reiniciar,
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Nueva conversación'),
-          ),
-        ],
+        body: TabBarView(
+          children: [
+            _buildSimulador(state, controller),
+            const ConocimientoTab(),
+          ],
+        ),
       ),
-      banner: state.errorMessage == null
-          ? null
-          : ErrorBanner(
+    );
+  }
+
+  Widget _buildSimulador(AsistenteState state, AsistenteController controller) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: LavaderoSpacing.lg),
+      child: Column(
+        children: [
+          PageToolbar(
+            leading: Wrap(
+              spacing: LavaderoSpacing.sm,
+              runSpacing: LavaderoSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _SelectorCliente(
+                  clientes: state.clientes,
+                  seleccionadoId: state.clienteId,
+                  onCambiar: controller.elegirCliente,
+                ),
+                if (state.ultimaConIa != null)
+                  _MotorPill(conIa: state.ultimaConIa!),
+              ],
+            ),
+            actions: [
+              OutlinedButton.icon(
+                onPressed: state.mensajes.isEmpty ? null : controller.reiniciar,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Nueva conversación'),
+              ),
+            ],
+          ),
+          if (state.errorMessage != null) ...[
+            const SizedBox(height: LavaderoSpacing.md),
+            ErrorBanner(
               message: state.errorMessage!,
               onRetry: state.clientes.isEmpty
                   ? controller.cargarClientes
                   : null,
             ),
-      // Margen inferior: la tarjeta del chat no queda pegada al borde de la ventana.
-      body: Padding(
-        padding: const EdgeInsets.only(bottom: LavaderoSpacing.lg),
-        child: LavaderoCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _CabeceraChat(
-                cliente: state.cliente,
-                terminos: ref.watch(terminosProvider),
+          ],
+          const SizedBox(height: LavaderoSpacing.lg),
+          Expanded(
+            child: LavaderoCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _CabeceraChat(
+                    cliente: state.cliente,
+                    terminos: ref.watch(terminosProvider),
+                  ),
+                  const Divider(height: LavaderoSizes.hairline),
+                  Expanded(
+                    child: state.mensajes.isEmpty
+                        ? _Bienvenida(
+                            sugerencias: ref
+                                .watch(terminosProvider)
+                                .ejemplosAsistente,
+                            habilitado:
+                                state.clienteId != null && !state.enviando,
+                            onElegir: _enviar,
+                          )
+                        : ListView.builder(
+                            controller: _scroll,
+                            padding: const EdgeInsets.all(LavaderoSpacing.lg),
+                            itemCount:
+                                state.mensajes.length +
+                                (state.enviando ? 1 : 0),
+                            itemBuilder: (context, i) =>
+                                i < state.mensajes.length
+                                ? _Burbuja(mensaje: state.mensajes[i])
+                                : const _Escribiendo(),
+                          ),
+                  ),
+                  const Divider(height: LavaderoSizes.hairline),
+                  _CajaTexto(
+                    controller: _texto,
+                    habilitado: state.clienteId != null && !state.enviando,
+                    onEnviar: _enviar,
+                  ),
+                ],
               ),
-              const Divider(height: LavaderoSizes.hairline),
-              Expanded(
-                child: state.mensajes.isEmpty
-                    ? _Bienvenida(
-                        sugerencias: ref
-                            .watch(terminosProvider)
-                            .ejemplosAsistente,
-                        habilitado: state.clienteId != null && !state.enviando,
-                        onElegir: _enviar,
-                      )
-                    : ListView.builder(
-                        controller: _scroll,
-                        padding: const EdgeInsets.all(LavaderoSpacing.lg),
-                        itemCount:
-                            state.mensajes.length + (state.enviando ? 1 : 0),
-                        itemBuilder: (context, i) => i < state.mensajes.length
-                            ? _Burbuja(mensaje: state.mensajes[i])
-                            : const _Escribiendo(),
-                      ),
-              ),
-              const Divider(height: LavaderoSizes.hairline),
-              _CajaTexto(
-                controller: _texto,
-                habilitado: state.clienteId != null && !state.enviando,
-                onEnviar: _enviar,
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/agenda/application/agenda_controller.dart';
+import '../features/assistant/application/conocimiento_controller.dart';
 import '../features/branches/application/branches_controller.dart';
 import '../features/catalog_pricing/application/catalog_pricing_controller.dart';
 import '../features/dashboard/application/dashboard_controller.dart';
@@ -18,6 +19,7 @@ final List<ProviderOrFamily> proveedoresDeSesion = [
   agendaControllerProvider,
   branchesControllerProvider,
   catalogPricingControllerProvider,
+  conocimientoControllerProvider,
   dashboardControllerProvider,
   employeesControllerProvider,
   reportsControllerProvider,

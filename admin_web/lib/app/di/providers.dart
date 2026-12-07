@@ -50,6 +50,10 @@ final inventarioRepositoryProvider = Provider<InventarioRepository>((ref) {
   return InventarioRepository(dio: ref.watch(apiClientProvider).dio);
 });
 
+final conocimientoRepositoryProvider = Provider<ConocimientoRepository>((ref) {
+  return ConocimientoRepository(dio: ref.watch(apiClientProvider).dio);
+});
+
 final promocionRepositoryProvider = Provider<PromocionRepository>((ref) {
   return PromocionRepository(dio: ref.watch(apiClientProvider).dio);
 });
