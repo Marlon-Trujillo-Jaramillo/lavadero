@@ -1,6 +1,7 @@
 // Genera lo que las landings HTML necesitan para usar las escenas (spec 028), sin copiar el dibujo:
 //   escenas/escena-oficio.js   bundle IIFE (global EscenaOficio.montarOficio)
 //   escenas/escena-tunel.js    bundle IIFE (global EscenaTunel.montarTunel)
+//   escenas/escena-mostrador.js  bundle IIFE (global EscenaMostrador.montarMostrador)
 //   escenas/maquina.svg, escenas/navaja.svg, escenas/tijeras.svg   las herramientas, en SVG estático
 // Uso: npm run escenas. La salida no se versiona: se copia a cada landing al publicar.
 import { build } from 'esbuild';
@@ -15,6 +16,7 @@ await mkdir(salida, { recursive: true });
 for (const [archivo, global] of [
   ['escena-oficio', 'EscenaOficio'],
   ['escena-tunel', 'EscenaTunel'],
+  ['escena-mostrador', 'EscenaMostrador'],
 ]) {
   await build({
     entryPoints: [join(raiz, `lib/${archivo}.ts`)],

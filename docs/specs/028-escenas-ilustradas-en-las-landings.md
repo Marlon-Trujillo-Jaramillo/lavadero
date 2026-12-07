@@ -72,3 +72,23 @@ El inicio ya es premium por la spec 023 (héroe con foto, escena "Así lo lavamo
 - El estado sigue al lavado: reserva por venir → carro sucio; "Lavando ahora" → espuma, enjuague, secado y brillo según el avance (`EstadoLavado.de(progreso)`, función pura con pruebas). Sin animación propia: cambia cuando cambia el dato.
 - Es decorativo para lectores de pantalla (el texto de la tarjeta ya dice el estado).
 - Verificación: `flutter analyze` en 0, pruebas de `lavadero_core` y `mobile_app` en verde, y la revisión del `flutter-reviewer`.
+
+## Escena 4 · OmniBiz, el mostrador (7 de diciembre de 2026)
+**Dónde.** Sección `.mostrador` de `omnibiz-site/index.html`, a todo el ancho, justo después del hero (el POS interactivo del hero se queda). Paleta de la landing: pared lavanda suave, tinta `#1D1B2E`, mostrador blanco con frente lavanda, menta para lo cobrado y un solo rojo, el de la línea del lector.
+
+**Qué se ve.** El mostrador de una tienda de barrio, de frente. Cuatro productos entran por la izquierda uno tras otro, se detienen sobre el vidrio del lector, la línea roja cruza su código de barras y siguen a la zona de empaque. A la derecha la impresora térmica saca el tiquete renglón a renglón (el papel sube un renglón por producto), después el total y el borde rasgado. Detrás, la estantería con un rótulo de existencias por producto: baja en el instante del escaneo. La pantallita de la caja lleva el total acumulado y la nube tachada desde el principio: todo pasa sin internet.
+
+| Cap. | Momento | Lista de eventos |
+|---|---|---|
+| 0 | Café molido ($16.900) escaneado | Venta: entra a la venta en un segundo |
+| 1 | Leche entera ($4.600) escaneada | Tiquete: cada producto sale impreso con su precio |
+| 2 | Pan tajado ($7.200) escaneado | Inventario: el pan queda en 3 y su rótulo se marca "bajo" (círculo a lápiz rojo) |
+| 3 | Panela ($3.800) escaneada; total $32.500 | Sin señal: la venta queda guardada y cifrada en el celular |
+
+**Que no se vea IA** (escena 2.1): contorno a tinta, grano de papel, el nombre de la tienda pintado a mano en la pared (`rotulo`, "Tienda Doña Rosa"), el producto reflejado en el vidrio del lector, papel térmico con letra monoespaciada y tinta despareja, borde rasgado irregular, rótulos de estantería escritos y el círculo a lápiz trazado con el scroll. Sin destellos, sin conos de luz, sin burbujas; la lista de eventos tipográfica como en el túnel.
+
+**Reglas.** Todo es función pura de p en `web_cliente/lib/mostrador.ts` (posición de cada producto, escaneo, línea roja, existencias, total, renglones del tiquete y capítulo). Dibujo en `lib/escena-mostrador.ts` (`montarMostrador(...).irA(p)`, global `EscenaMostrador`), con la misma inercia del túnel; el grano de papel pasa a `lib/grano.ts` para no copiarlo. Reduced motion: p = 1 (productos empacados, tiquete completo), sección sin sticky y los cuatro eventos visibles.
+
+**Casos borde.** p fuera de 0..1 se satura. Nunca hay dos productos sobre el lector. Al subir el scroll el producto vuelve, la existencia sube y el papel se recoge. En 390 px el encuadre recorta desde el lector hasta la caja y el texto va abajo con velo; en 1920 el texto va a la izquierda.
+
+**Cómo se verifica.** `tests/mostrador.test.ts`; lint, typecheck, test y e2e de `web_cliente` en CI; en la landing, capturas a 1920 y 390 en las cuatro fases, reduced motion y axe en 0.
