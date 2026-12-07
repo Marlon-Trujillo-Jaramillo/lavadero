@@ -92,6 +92,19 @@ export function techoDe(x: number): number {
   return 0;
 }
 
+/**
+ * y del centro de un rodillo de radio r colgado en la x del mundo: baja hasta tocar el piso o
+ * la carrocería (el punto más alto que tenga debajo), así sube y baja siguiendo el techo.
+ */
+export function alturaCepillo(x: number, p: number, r: number): number {
+  const local = x - carroX(p);
+  let y = 0;
+  for (let dx = -r; dx <= r; dx += 2) {
+    y = Math.min(y, Math.min(0, techoDe(local + dx)) - Math.sqrt(r * r - dx * dx));
+  }
+  return y;
+}
+
 /** Ruido determinista 0..1. */
 export const ruido = (i: number, sal: number): number => {
   const v = Math.sin(i * 12.9898 + sal * 78.233) * 43758.5453;

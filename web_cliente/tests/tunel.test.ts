@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ESTACIONES,
   LARGO,
+  alturaCepillo,
   capituloDe,
   carroX,
   crearManchas,
@@ -74,5 +75,24 @@ describe('túnel: el dibujo', () => {
       expect(m.x).toBeLessThanOrEqual(LARGO);
       expect(m.y).toBeGreaterThanOrEqual(techoDe(m.x));
     });
+  });
+});
+
+describe('túnel: el cepillo de rodillo', () => {
+  const x = ESTACIONES[0] + 120;
+  const r = 38;
+
+  it('sin carro debajo, el rodillo toca el piso', () => {
+    expect(alturaCepillo(x, 0, r)).toBeCloseTo(-r);
+  });
+
+  it('sobre la cabina sube por encima del techo y nunca lo atraviesa', () => {
+    const p = [...Array(1000).keys()].map((i) => i / 1000).find((q) => x - carroX(q) <= 290)!;
+    const y = alturaCepillo(x, p, r);
+    expect(y).toBeLessThanOrEqual(-180 - r + 1);
+    for (let dx = -r; dx <= r; dx += 4) {
+      const techo = techoDe(x - carroX(p) + dx);
+      expect(y + Math.sqrt(r * r - dx * dx)).toBeLessThanOrEqual(techo + 0.01);
+    }
   });
 });
