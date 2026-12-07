@@ -67,7 +67,8 @@ Sigue siendo función pura de p: la altura del cepillo es `alturaCepillo(x, p, r
 Verificación: lint, typecheck, test y e2e (`e2e/lavadero.spec.ts` sobre el fixture `demo`: la escena monta, los servicios salen con precio, reduced motion muestra los cuatro capítulos), y la revisión a 1920 y 390 con axe en 0.
 
 ## App del cliente (Flutter, `mobile_app/lib/features/client/`)
-El mismo lenguaje en la app, sin romper las reglas del proyecto (cero `Color(0x…)` fuera de `design_tokens.dart`, textos desde el tema, sin codegen):
-- El inicio del cliente (`contenido_inicio.dart`) abre con el carro limpio de perfil dibujado con `CustomPainter` (estado final de la escena, quieto: en la app no hay scroll largo que lo justifique), en un encabezado petróleo con el nombre del lavadero.
-- El mismo carro, más pequeño, en la tarjeta de la próxima reserva.
-- Verificación: `flutter analyze` en 0, pruebas en verde (prueba de widget del encabezado) y revisión del flutter-reviewer.
+El inicio ya es premium por la spec 023 (héroe con foto, escena "Así lo lavamos" y galería): pintar el carro sobre esas fotos chocaría. Así que el carro va donde muestra un dato real: **la tarjeta de la próxima reserva** (`ProximaReservaHero`), solo en lavaderos (`Terminos.usaVehiculos`).
+- `CarroLavado(progreso:)` en `mobile_app/lib/features/client/widgets/` (tiene un solo consumidor; sube a `lavadero_core` si otra feature lo necesita), con `CustomPainter`: el mismo perfil de la escena web, a tinta, con los colores de `IdentidadVisual` (cero `Color(0x…)` nuevos).
+- El estado sigue al lavado: reserva por venir → carro sucio; "Lavando ahora" → espuma, enjuague, secado y brillo según el avance (`EstadoLavado.de(progreso)`, función pura con pruebas). Sin animación propia: cambia cuando cambia el dato.
+- Es decorativo para lectores de pantalla (el texto de la tarjeta ya dice el estado).
+- Verificación: `flutter analyze` en 0, pruebas de `lavadero_core` y `mobile_app` en verde, y la revisión del `flutter-reviewer`.

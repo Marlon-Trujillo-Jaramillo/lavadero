@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lavadero_core/lavadero_core.dart';
 
 import '../../../app/di/terminos_provider.dart';
+import 'carro_lavado.dart';
 
 /// Tarjeta héroe del inicio con la reserva activa más cercana: servicio,
 /// cuándo, y una barra que se llena a medida que se acerca la hora (o que
@@ -63,6 +64,35 @@ class ProximaReservaHero extends ConsumerWidget {
     return Formato.diaRelativo(reserva.fechaHoraInicio.toLocal(), ahora: ahora);
   }
 
+  Widget _detalle(
+    ThemeData theme,
+    Terminos t,
+    IdentidadVisual identidad,
+    DateTime inicio,
+    Color secundario,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        servicio?.nombre ?? 'Tu ${t.servicio}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleLarge?.copyWith(
+          color: identidad.sobreProfundo,
+        ),
+      ),
+      const SizedBox(height: LavaderoSpacing.xxs),
+      Text(
+        '${Formato.diaRelativo(inicio, ahora: ahora)} · '
+        '${Formato.hora(inicio)} · ${reserva.duracionEstimadaMinutos} min',
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: secundario,
+          fontFeatures: LavaderoTypography.tabular,
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(terminosProvider);
@@ -93,23 +123,24 @@ class ProximaReservaHero extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: LavaderoSpacing.md),
-            Text(
-              servicio?.nombre ?? 'Tu ${t.servicio}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: identidad.sobreProfundo,
-              ),
-            ),
-            const SizedBox(height: LavaderoSpacing.xxs),
-            Text(
-              '${Formato.diaRelativo(inicio, ahora: ahora)} · '
-              '${Formato.hora(inicio)} · ${reserva.duracionEstimadaMinutos} min',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: secundario,
-                fontFeatures: LavaderoTypography.tabular,
-              ),
-            ),
+            // En lavaderos, el carro muestra el estado real: sucio antes de la
+            // hora y, mientras lo lavan, espuma, agua y brillo según el avance.
+            if (t.usaVehiculos)
+              Row(
+                children: [
+                  Expanded(
+                    child: _detalle(theme, t, identidad, inicio, secundario),
+                  ),
+                  const SizedBox(width: LavaderoSpacing.md),
+                  SizedBox(
+                    width: LavaderoSizes.carroTarjetaAncho,
+                    height: LavaderoSizes.carroTarjetaAlto,
+                    child: CarroLavado(progreso: _enCurso ? _progreso : 0),
+                  ),
+                ],
+              )
+            else
+              _detalle(theme, t, identidad, inicio, secundario),
             const SizedBox(height: LavaderoSpacing.md),
             Row(
               children: [

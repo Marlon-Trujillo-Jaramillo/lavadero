@@ -230,6 +230,11 @@ abstract final class LavaderoSizes {
   static const double sidebarWidth = 248;
   static const double sidebarCollapsedWidth = 76;
 
+  /// El carro de `CarroLavado` en la tarjeta de la próxima reserva
+  /// (proporción del perfil, 520 × 190).
+  static const double carroTarjetaAncho = 112;
+  static const double carroTarjetaAlto = 41;
+
   /// Grosor de líneas divisorias explícitas (`Divider(height: hairline)`).
   static const double hairline = 1;
 
