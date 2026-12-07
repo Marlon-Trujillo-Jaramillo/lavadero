@@ -41,8 +41,8 @@ propia prueba que la ejercita **con las demás apagadas**:
 | 1 | El modelo solo conoce tres vistas sin datos personales | Que pida lo que no debe por desconocimiento |
 | 2 | Validador con analizador de SQL (lista de lo permitido) | `set_config`, `pg_sleep`, catálogos, otras tablas, varias sentencias, escritura |
 | 3 | Rol `lavadero_ia_lector` + transacción `READ ONLY` + `statement_timeout` | Escritura, tablas fuera de las vistas, consultas lentas |
-| 4 | RLS (vistas `security_invoker`) + alcance de sucursal que falla cerrado | Leer otro negocio u otra sucursal |
-| 5 | Verificación después de ejecutar: el tenant de la sesión no cambió | Si algo pasó las capas 2–4 y cambió el tenant, se descarta el resultado y se registra |
+| 4 | RLS (vistas con dueño `lavadero_ia_vistas`, sin superusuario) + alcance de sucursal que falla cerrado | Leer otro negocio u otra sucursal |
+| 5 | Verificación después de ejecutar: tenant, alcance, rol, tiempo límite y solo lectura no cambiaron | Si algo los cambió, se descarta el resultado y se registra. Es red secundaria: PostgreSQL no deja quitarle `set_config` a un rol, y una consulta podría cambiar un ajuste y restaurarlo; contra eso, la capa 2 |
 
 Alternativa descartada: que el modelo llene un JSON (métrica, filtros, agrupación) y Java arme
 el SQL. Es más seguro, pero no es Text-to-SQL, que es lo que la semana busca aprender y medir.
@@ -52,9 +52,7 @@ Queda anotado como plan B si las evals muestran que el SQL libre no alcanza.
 
 ### Datos (migración `V35__vistas_asistente_datos.sql`, módulo `assistant`)
 
-Tres vistas con `with (security_invoker = true)` (Postgres 15+; local y Neon usan 16). Sin
-`security_invoker`, la vista correría con los permisos de su dueño, que en local es
-superusuario y **se salta RLS**. Todas las fechas en hora de Bogotá.
+Tres vistas, todas las fechas en hora de Bogotá.
 
 - `ia_ventas`: una fila por reserva `COMPLETADA`. Columnas: `fecha` (date), `hora` (0–23),
   `dia_semana` (`lunes`…`domingo`), `servicio`, `sucursal`, `empleado` (nombre, puede ser
@@ -67,12 +65,20 @@ superusuario y **se salta RLS**. Todas las fechas en hora de Bogotá.
 datos de facturación. Las vistas incluyen el filtro de sucursal (abajo); el de negocio lo pone
 RLS de las tablas de abajo.
 
-Rol nuevo `lavadero_ia_lector` (`nologin`, sin herencia). `grant lavadero_ia_lector to
-lavadero_app` para poder hacer `set local role`. Permisos: `select` sobre las tres vistas y
-`select` **por columna** solo sobre las columnas de las tablas base que las vistas leen
-(`security_invoker` exige que quien consulta pueda leerlas). Nada sobre `usuario` salvo
-`(id, nombre)`. El rol no tiene `insert/update/delete` en ninguna tabla. La migración lo crea
-con el mismo bloque `do $$ … if not exists` de `V3__app_role.sql`.
+Dos roles nuevos sin login (bloque `do $$ … if not exists`, como `V3__app_role.sql`):
+
+- `lavadero_ia_vistas`: **dueño** de las tres vistas y el único con `select` por columna sobre
+  las tablas base que leen (de `usuario` solo `id, nombre`). No es superusuario ni dueño de
+  las tablas, así que la RLS de cada tabla le aplica: las vistas solo ven el negocio de la
+  sesión.
+- `lavadero_ia_lector`: solo `select` sobre las tres vistas; **ninguna tabla**. `grant
+  lavadero_ia_lector to lavadero_app with inherit false, set true` (PG16): la app puede
+  volverse lector con `set local role`, pero no hereda sus permisos.
+
+*Cambio tras la revisión de `rls-guardian` (7 dic):* el primer diseño usaba vistas
+`security_invoker`, que obligan a dar al lector permisos sobre las tablas base. Con eso, un
+`select precio from reserva` que se colara saltaba el filtro de sucursal. Con un dueño aparte,
+el lector no puede leer ninguna tabla.
 
 **Alcance de sucursal, cerrado por defecto:** cada vista filtra
 `where current_setting('app.ia_alcance', true) = 'TODAS' or sucursal_id::text = current_setting('app.ia_alcance', true)`.
@@ -207,7 +213,8 @@ navegador a 1920 y 390 px.
 
 **Antes de dar por terminado:** analizador en 0, todas las pruebas del backend verdes, Flutter
 `analyze` en 0, pantalla vista a 1920 y 390, y la migración probada en Neon (vistas
-`security_invoker` y `grant … to lavadero_app` funcionan con el usuario de Neon).
+el rol dueño de las vistas, `alter view … owner` y `grant … with inherit false, set true`
+funcionan con el usuario de Neon).
 
 ## Plan y quién hace cada tarea
 

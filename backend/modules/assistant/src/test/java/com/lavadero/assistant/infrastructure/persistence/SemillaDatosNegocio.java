@@ -207,7 +207,8 @@ public final class SemillaDatosNegocio {
     admin.batchUpdate(
         "insert into gasto (id, tenant_id, sucursal_id, fecha, categoria, descripcion, monto,"
             + " moneda, creado_en) values (?, ?, ?, ?, ?, ?, ?, 'COP', now())",
-        gastos);
+        // Solo gastos ya ocurridos: "este mes" no debe incluir la nómina del 15 de diciembre.
+        gastos.stream().filter(fila -> ((Date) fila[3]).toLocalDate().isBefore(HOY)).toList());
     return new Negocio(tenant, centro, norte);
   }
 
