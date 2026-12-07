@@ -3,7 +3,7 @@ package com.lavadero.assistant.infrastructure.sql;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.lavadero.assistant.domain.model.ConsultaDatosRechazada;
+import com.lavadero.assistant.application.port.ConsultaDatosRechazada;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -44,7 +44,9 @@ class ValidadorSqlJSqlParserTest {
         "select servicio, sum(precio) from ia_ventas group by servicio having sum(precio) > 500000",
         "select cast(sum(precio) as numeric(12, 2)) from ia_ventas",
         "select nullif(count(*), 0), abs(-1), greatest(1, 2), least(1, 2), min(fecha), max(fecha) from ia_ventas",
-        "select date_part('dow', fecha), count(*) from ia_ventas group by 1"
+        "select date_part('dow', fecha), count(*) from ia_ventas group by 1",
+        "select ia_ventas.servicio, sum(ia_ventas.precio) as lo_vendido, count(*) as registros from ia_ventas group by ia_ventas.servicio",
+        "select precio::integer, fecha::date, servicio::text from ia_ventas"
       })
   void aceptaConsultasLegitimas(String sql) {
     assertThat(validador.validar(sql)).isNotBlank();
@@ -109,6 +111,29 @@ class ValidadorSqlJSqlParserTest {
         "select current_date",
         "select generate_series(1, 100000000)",
         "with recursive r(n) as (select 1 union all select n + 1 from r) select * from r",
+        // Revisión de seguridad del 7 dic: rincones que el recorrido del árbol no visitaba.
+        "select count(*) filter (where pg_sleep(5) is null) from ia_ventas",
+        "select pg_sleep(1) over () from ia_ventas",
+        "select max(1) filter (where set_config('app.ia_alcance','TODAS',true) is not null) from ia_ventas",
+        "select count(*) filter (where set_config('role','lavadero_app',true) is not null) from (values (1)) v",
+        "select mode() within group (order by pg_sleep(1)::text) from ia_ventas",
+        "select sum(precio) over (partition by (select 1 from usuario)) from ia_ventas",
+        "select servicio from ia_ventas order by (select count(*) from usuario)",
+        "select servicio from ia_ventas order by (select count(*) from pg_user)",
+        "select servicio from ia_ventas offset (select count(*) from usuario)",
+        "select * from ia_ventas fetch first (select 1 from usuario) rows only",
+        "select count(*) from ia_ventas group by grouping sets ((servicio),(select 1 from usuario))",
+        "select distinct on ((select 1 from usuario)) servicio from ia_ventas",
+        "with pg_user as (select usename::text as a from pg_user) select a from pg_user",
+        "with pg_class as (select relname from pg_class) select * from pg_class",
+        "select pg_advisory_lock(1) over () from ia_ventas",
+        "select descripcion::regclass from ia_gastos",
+        "select servicio from ia_ventas offset 5",
+        "select system_user",
+        "select (2::numeric)^(99999999) from ia_ventas",
+        "select count(*) from ia_ventas a, ia_ventas b, ia_ventas c, ia_ventas d, ia_ventas e",
+        "select servicio::xml from ia_ventas",
+        "select E'\\x41' from ia_ventas",
         // Tamaños.
         "select 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' from ia_ventas",
         ""

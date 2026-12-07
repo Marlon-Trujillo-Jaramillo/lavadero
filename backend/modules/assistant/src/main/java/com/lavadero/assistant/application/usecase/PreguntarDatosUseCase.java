@@ -2,14 +2,14 @@ package com.lavadero.assistant.application.usecase;
 
 import com.lavadero.assistant.application.command.PreguntarDatosCommand;
 import com.lavadero.assistant.application.dto.RespuestaDatosDto;
+import com.lavadero.assistant.application.dto.ResultadoConsulta;
+import com.lavadero.assistant.application.port.ConsultaDatosRechazada;
 import com.lavadero.assistant.application.port.CuotaIa;
 import com.lavadero.assistant.application.port.EjecutorConsultasDatos;
 import com.lavadero.assistant.application.port.TraductorPreguntasSql;
 import com.lavadero.assistant.application.port.TraductorPreguntasSql.ContextoNegocio;
 import com.lavadero.assistant.application.port.TraductorPreguntasSql.Traduccion;
 import com.lavadero.assistant.application.port.ValidadorConsultas;
-import com.lavadero.assistant.domain.model.ConsultaDatosRechazada;
-import com.lavadero.assistant.domain.model.ResultadoConsulta;
 import com.lavadero.catalog.application.dto.ServicioDto;
 import com.lavadero.catalog.application.usecase.BuscarServiciosActivosUseCase;
 import com.lavadero.shared.application.UseCase;
@@ -70,9 +70,6 @@ public class PreguntarDatosUseCase implements UseCase<PreguntarDatosCommand, Res
   @Override
   public RespuestaDatosDto execute(PreguntarDatosCommand comando) {
     UUID tenantId = TenantContext.get().orElseThrow(() -> new IllegalStateException("Sin negocio"));
-    if (!cuota.consumir(tenantId, comando.usuarioId())) {
-      return RespuestaDatosDto.sinResultado("no_disponible", NO_DISPONIBLE);
-    }
     UUID sucursal = comando.alcance().resolverFiltro(null);
     ContextoNegocio contexto =
         new ContextoNegocio(
@@ -81,6 +78,12 @@ public class PreguntarDatosUseCase implements UseCase<PreguntarDatosCommand, Res
 
     List<String> errores = new ArrayList<>();
     for (int intento = 1; intento <= INTENTOS; intento++) {
+      // Cada llamada al modelo gasta cuota, también el reintento.
+      if (!cuota.consumir(tenantId, comando.usuarioId())) {
+        return intento == 1
+            ? RespuestaDatosDto.sinResultado("no_disponible", NO_DISPONIBLE)
+            : RespuestaDatosDto.sinResultado("no_pude", NO_PUDE);
+      }
       Optional<Traduccion> traduccion = traductor.traducir(comando.pregunta(), contexto, errores);
       if (traduccion.isEmpty()) {
         return RespuestaDatosDto.sinResultado("no_disponible", NO_DISPONIBLE);
@@ -99,7 +102,8 @@ public class PreguntarDatosUseCase implements UseCase<PreguntarDatosCommand, Res
         LOG.info(
             "Asistente de datos: consulta rechazada por {} ({}), intento {}",
             e.errorDeLaBase() ? "la base" : "el validador",
-            e.getMessage(),
+            // El motivo puede traer identificadores que escribió el modelo: sin saltos de línea.
+            e.getMessage().replaceAll("[\\r\\n]", " "),
             intento);
         errores.add(
             (e.errorDeLaBase() ? "La base rechazó la consulta: " : "Consulta no permitida: ")

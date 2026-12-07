@@ -3,8 +3,8 @@ package com.lavadero.assistant.infrastructure.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.lavadero.assistant.domain.model.ConsultaDatosRechazada;
-import com.lavadero.assistant.domain.model.ResultadoConsulta;
+import com.lavadero.assistant.application.dto.ResultadoConsulta;
+import com.lavadero.assistant.application.port.ConsultaDatosRechazada;
 import com.lavadero.assistant.infrastructure.persistence.SemillaDatosNegocio.Semilla;
 import java.math.BigDecimal;
 import java.util.UUID;

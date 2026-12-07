@@ -1,4 +1,4 @@
-package com.lavadero.assistant.domain.model;
+package com.lavadero.assistant.application.port;
 
 /**
  * El SQL que escribió el modelo no se ejecuta: no pasó el validador o la base lo rechazó. El motivo

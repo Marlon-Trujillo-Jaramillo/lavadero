@@ -1,4 +1,4 @@
-package com.lavadero.assistant.domain.model;
+package com.lavadero.assistant.application.dto;
 
 import java.util.ArrayList;
 import java.util.Collections;

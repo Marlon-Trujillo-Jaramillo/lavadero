@@ -2,7 +2,7 @@ package com.lavadero.assistant.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.lavadero.assistant.domain.model.ResultadoConsulta;
+import com.lavadero.assistant.application.dto.ResultadoConsulta;
 import com.lavadero.assistant.infrastructure.persistence.SemillaDatosNegocio.Semilla;
 import com.lavadero.assistant.infrastructure.sql.ValidadorSqlJSqlParser;
 import java.io.FileInputStream;

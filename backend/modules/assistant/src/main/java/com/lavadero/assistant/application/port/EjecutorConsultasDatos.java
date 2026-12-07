@@ -1,7 +1,6 @@
 package com.lavadero.assistant.application.port;
 
-import com.lavadero.assistant.domain.model.ConsultaDatosRechazada;
-import com.lavadero.assistant.domain.model.ResultadoConsulta;
+import com.lavadero.assistant.application.dto.ResultadoConsulta;
 import java.util.UUID;
 
 /**

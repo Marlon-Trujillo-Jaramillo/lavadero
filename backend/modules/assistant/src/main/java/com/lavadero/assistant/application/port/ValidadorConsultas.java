@@ -1,7 +1,5 @@
 package com.lavadero.assistant.application.port;
 
-import com.lavadero.assistant.domain.model.ConsultaDatosRechazada;
-
 /**
  * Capa 2 de la spec 030: revisa con un analizador de SQL que la consulta del modelo sea un único
  * SELECT sobre las vistas permitidas, con funciones de una lista cerrada, y le pone el límite de

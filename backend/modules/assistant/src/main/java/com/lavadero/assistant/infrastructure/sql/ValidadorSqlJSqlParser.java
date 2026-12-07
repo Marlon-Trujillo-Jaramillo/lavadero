@@ -1,7 +1,7 @@
 package com.lavadero.assistant.infrastructure.sql;
 
+import com.lavadero.assistant.application.port.ConsultaDatosRechazada;
 import com.lavadero.assistant.application.port.ValidadorConsultas;
-import com.lavadero.assistant.domain.model.ConsultaDatosRechazada;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -106,9 +106,12 @@ public class ValidadorSqlJSqlParser implements ValidadorConsultas {
       throw rechazo("Solo se permite un SELECT");
     }
 
-    new Inspector().inspeccionar(select);
+    Inspector inspector = new Inspector();
+    inspector.inspeccionar(select);
     aplicarLimite(select);
-    return select.toString();
+    String sqlFinal = select.toString();
+    RevisionLexicaSql.revisar(sqlFinal, FUNCIONES, inspector.ctes);
+    return sqlFinal;
   }
 
   private static void aplicarLimite(Select select) {

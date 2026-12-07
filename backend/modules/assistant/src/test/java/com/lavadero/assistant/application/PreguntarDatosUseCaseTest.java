@@ -12,6 +12,8 @@ import static org.mockito.Mockito.when;
 
 import com.lavadero.assistant.application.command.PreguntarDatosCommand;
 import com.lavadero.assistant.application.dto.RespuestaDatosDto;
+import com.lavadero.assistant.application.dto.ResultadoConsulta;
+import com.lavadero.assistant.application.port.ConsultaDatosRechazada;
 import com.lavadero.assistant.application.port.CuotaIa;
 import com.lavadero.assistant.application.port.EjecutorConsultasDatos;
 import com.lavadero.assistant.application.port.TraductorPreguntasSql;
@@ -19,8 +21,6 @@ import com.lavadero.assistant.application.port.TraductorPreguntasSql.ContextoNeg
 import com.lavadero.assistant.application.port.TraductorPreguntasSql.Traduccion;
 import com.lavadero.assistant.application.port.ValidadorConsultas;
 import com.lavadero.assistant.application.usecase.PreguntarDatosUseCase;
-import com.lavadero.assistant.domain.model.ConsultaDatosRechazada;
-import com.lavadero.assistant.domain.model.ResultadoConsulta;
 import com.lavadero.catalog.application.dto.ServicioDto;
 import com.lavadero.catalog.application.usecase.BuscarServiciosActivosUseCase;
 import com.lavadero.shared.security.AlcanceSucursal;
