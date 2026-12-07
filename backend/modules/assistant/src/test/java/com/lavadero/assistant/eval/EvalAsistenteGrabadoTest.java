@@ -9,12 +9,12 @@ import org.junit.jupiter.api.Test;
 
 /**
  * El set de evaluación con el modelo, respondiendo desde las grabaciones de Groq (spec 024): sin
- * red ni llave. Umbral = acierto de `despues` redondeado hacia abajo al múltiplo de 5 (94 % el 6
- * dic 2026 → 90 %).
+ * red ni llave. Umbral = acierto de la última grabación redondeado hacia abajo al múltiplo de 5 (98
+ * % el 6 dic 2026, set de 56 → 95 %).
  */
 class EvalAsistenteGrabadoTest {
 
-  static final double UMBRAL = 0.90;
+  static final double UMBRAL = 0.95;
 
   @Test
   void elAsistenteGrabadoNoBajaDelUmbral() throws Exception {
