@@ -1,5 +1,6 @@
 // Genera lo que las landings HTML necesitan para usar las escenas (spec 028), sin copiar el dibujo:
 //   escenas/escena-oficio.js   bundle IIFE (global EscenaOficio.montarOficio)
+//   escenas/escena-tunel.js    bundle IIFE (global EscenaTunel.montarTunel)
 //   escenas/maquina.svg, escenas/navaja.svg, escenas/tijeras.svg   las herramientas, en SVG estático
 // Uso: npm run escenas. La salida no se versiona: se copia a cada landing al publicar.
 import { build } from 'esbuild';
@@ -11,16 +12,21 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const salida = join(raiz, 'escenas');
 await mkdir(salida, { recursive: true });
 
-await build({
-  entryPoints: [join(raiz, 'lib/escena-oficio.ts')],
-  bundle: true,
-  format: 'iife',
-  globalName: 'EscenaOficio',
-  minify: true,
-  target: 'es2019',
-  outfile: join(salida, 'escena-oficio.js'),
-  logLevel: 'warning',
-});
+for (const [archivo, global] of [
+  ['escena-oficio', 'EscenaOficio'],
+  ['escena-tunel', 'EscenaTunel'],
+]) {
+  await build({
+    entryPoints: [join(raiz, `lib/${archivo}.ts`)],
+    bundle: true,
+    format: 'iife',
+    globalName: global,
+    minify: true,
+    target: 'es2019',
+    outfile: join(salida, `${archivo}.js`),
+    logLevel: 'warning',
+  });
+}
 
 // Las herramientas se dibujan en React (Herramientas.tsx); aquí se renderizan una vez a SVG.
 // Dentro del proyecto, para que Node resuelva react y react-dom (quedan externos al bundle).

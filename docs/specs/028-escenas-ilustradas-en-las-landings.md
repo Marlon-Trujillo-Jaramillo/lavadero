@@ -24,3 +24,20 @@ Uno por sesión, en el orden de la lista: Navaja reutiliza la escena de la nuca;
 ## Cómo se verifica
 - `web_cliente`: lint, typecheck, test y e2e en verde.
 - Cada landing: revisión en el navegador a 1920 y 390 px recorriendo el scroll, más axe con `@axe-core/playwright` sobre la página servida en local.
+
+## Escena 2 · detalle (7 de diciembre de 2026)
+**Dónde.** Sección `.tunel` de `lavadero-site/index.html`, a todo el ancho, entre el bloque partido (hero y funciones) y la franja de cierre. Fondo petróleo; carro océano, espuma papel, agua y luz aqua, mugre ámbar apagado.
+
+**Qué se ve.** La cámara sigue al carro de perfil (queda fijo en pantalla y el túnel pasa por detrás). Cuatro arcos en fila; cada punto del carro cambia de estado cuando lo cruza (el frente primero):
+| Fase | Arco | Lo que le pasa al carro | Función del panel |
+|---|---|---|---|
+| 0 | Espuma | la espuma tapa la mugre | Agenda: el Mazda de Juan Martínez entra a su cupo de las 10:00 |
+| 1 | Enjuague a presión | chorros quitan la espuma, quedan gotas | Utilidad: Lavado completo cobrado, +$45.000 |
+| 2 | Secado (cortinas de microfibra) | las tiras se arrastran sobre la carrocería y quitan las gotas | Inventario: bajan shampoo y microfibras; aviso de stock bajo |
+| 3 | Brillo | la luz del arco barre la carrocería, destellos | Clientes: Juan, 5.ª visita, queda como frecuente |
+
+**Reglas.** Todo es función pura de p (0..1) en `web_cliente/lib/tunel.ts`; la partícula que cae, la rueda que gira y la tira que se dobla dependen de p, no del reloj. Dibujo en `lib/escena-tunel.ts` (`montarTunel(...).irA(p)`, misma inercia que el oficio). `npm run escenas` genera también `escenas/escena-tunel.js` (global `EscenaTunel`). Reduced motion: carro limpio y estacionado (p = 1), sección sin sticky y los cuatro eventos visibles.
+
+**Casos borde.** p fuera de 0..1 se satura. Al subir el scroll el lavado se deshace igual. En 390 px el carro ocupa ~85 % del ancho arriba y el texto va abajo con velo; en 1920 el texto va a la izquierda y el carro a la derecha.
+
+**Cómo se verifica.** `tests/tunel.test.ts` (capítulos, estados por punto del carro, p = 0 sucio y p = 1 limpio, perfil del techo), lint/typecheck/test de `web_cliente`, y en la landing: capturas a 1920 y 390 en cada fase, reduced motion y axe en 0.
