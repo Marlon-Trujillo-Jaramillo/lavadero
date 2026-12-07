@@ -43,7 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Los {@code set local} terminan con la transacción: la conexión vuelve limpia al pool.
  */
 @Repository
-class EjecutorConsultasDatosJdbc implements EjecutorConsultasDatos {
+public class EjecutorConsultasDatosJdbc implements EjecutorConsultasDatos {
 
   static final String ROL_LECTOR = "lavadero_ia_lector";
   static final int MAX_COLUMNAS = 12;
@@ -51,7 +51,8 @@ class EjecutorConsultasDatosJdbc implements EjecutorConsultasDatos {
 
   private final JdbcTemplate jdbc;
 
-  EjecutorConsultasDatosJdbc(JdbcTemplate jdbc) {
+  /** Público para el evaluador de la spec 030, que lo usa sin Spring. */
+  public EjecutorConsultasDatosJdbc(JdbcTemplate jdbc) {
     this.jdbc = jdbc;
   }
 

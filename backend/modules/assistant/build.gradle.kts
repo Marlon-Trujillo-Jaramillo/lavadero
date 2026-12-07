@@ -53,7 +53,7 @@ tasks.register<Test>("evalAsistente") {
     useJUnitPlatform {
         includeTags("eval-en-vivo")
     }
-    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida", "eval.conocimiento.respuestas").forEach { nombre ->
+    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida", "eval.conocimiento.respuestas", "eval.ejemplos").forEach { nombre ->
         providers.gradleProperty(nombre).orNull?.let { systemProperty(nombre, it) }
     }
     outputs.upToDateWhen { false }
