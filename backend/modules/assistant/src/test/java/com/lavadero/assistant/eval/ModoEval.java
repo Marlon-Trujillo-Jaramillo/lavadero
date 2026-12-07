@@ -7,7 +7,7 @@ enum ModoEval {
   GRABAR,
   REPRODUCIR,
   REGLAS,
-  /** El grafo de Python local (spec 027); sin el modelo de Java, para medir solo el grafo. */
+  /** El grafo de Python local (spec 028); sin el modelo de Java, para medir solo el grafo. */
   GRAFO;
 
   static ModoEval desde(String valor) {

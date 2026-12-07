@@ -1,4 +1,4 @@
-"""La ficha que viaja entre los pasos del grafo (spec 027)."""
+"""La ficha que viaja entre los pasos del grafo (spec 028)."""
 
 from typing import TypedDict
 

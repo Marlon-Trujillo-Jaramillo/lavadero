@@ -184,7 +184,7 @@ final class Evaluador {
   /**
    * Con el grafo, "cancela la 2" ya no cancela: pide confirmación. Ese turno cuenta como el efecto
    * {@code confirmar_cancelar} de esa reserva; en el set de la semana 1 (que esperaba {@code
-   * cancelar}) vale como acierto si es la misma reserva (spec 027, sección 4).
+   * cancelar}) vale como acierto si es la misma reserva (spec 028, sección 4).
    */
   static EfectoNegocio efectoConConfirmacion(
       CasoEval caso, EfectoNegocio efecto, DecisionGrafo ultima) {

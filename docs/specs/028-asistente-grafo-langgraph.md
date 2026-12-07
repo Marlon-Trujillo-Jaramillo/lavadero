@@ -1,4 +1,4 @@
-# Spec 027: El asistente como grafo de LangGraph (semana 2 de la ruta de IA)
+# Spec 028: El asistente como grafo de LangGraph (semana 2 de la ruta de IA)
 
 Estado: **aprobada (6 dic 2026), implementada.** Decisión estructural: ADR 0002.
 

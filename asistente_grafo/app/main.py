@@ -1,4 +1,4 @@
-"""API del grafo (spec 027). Solo Spring lo llama, con el token compartido."""
+"""API del grafo (spec 028). Solo Spring lo llama, con el token compartido."""
 
 import hmac
 import os

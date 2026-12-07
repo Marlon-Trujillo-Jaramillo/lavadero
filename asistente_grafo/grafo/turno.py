@@ -1,4 +1,4 @@
-"""Un turno del cliente: empieza el grafo o retoma la confirmación pendiente (spec 027)."""
+"""Un turno del cliente: empieza el grafo o retoma la confirmación pendiente (spec 028)."""
 
 import logging
 from datetime import UTC, datetime, timedelta

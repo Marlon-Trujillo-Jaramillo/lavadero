@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptado (6 dic 2026). Spec: `docs/specs/027-asistente-grafo-langgraph.md`.
+Aceptado (6 dic 2026). Spec: `docs/specs/028-asistente-grafo-langgraph.md`.
 
 ## Contexto
 

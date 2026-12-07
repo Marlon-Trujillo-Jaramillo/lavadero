@@ -1,4 +1,4 @@
-"""El grafo del asistente (spec 027).
+"""El grafo del asistente (spec 028).
 
     START → entender → validar ─┬─ sirve y es cancelar con número → pedir_confirmacion → esperar
                ▲                ├─ sirve (otra acción) ─────────────────────────────────► END

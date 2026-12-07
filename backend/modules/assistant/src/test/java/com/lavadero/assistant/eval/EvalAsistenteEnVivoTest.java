@@ -18,7 +18,7 @@ class EvalAsistenteEnVivoTest {
     Path recursos = Path.of("src/test/resources/evals");
     escribir(recursos, "conversaciones.json", modo, etiqueta, precioEntrada, precioSalida);
     if (modo == ModoEval.GRAFO) {
-      // Los casos de dos turnos de la confirmación antes de cancelar (spec 027).
+      // Los casos de dos turnos de la confirmación antes de cancelar (spec 028).
       escribir(
           recursos,
           "confirmaciones.json",

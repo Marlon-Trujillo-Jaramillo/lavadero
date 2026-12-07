@@ -1,6 +1,6 @@
 # asistente_grafo
 
-Grafo de LangGraph que decide qué quiere el cliente del asistente (spec 027, ADR 0002). Solo
+Grafo de LangGraph que decide qué quiere el cliente del asistente (spec 028, ADR 0002). Solo
 decide: no toca la base y no escribe textos para el cliente. Eso lo sigue haciendo Spring.
 
 ```

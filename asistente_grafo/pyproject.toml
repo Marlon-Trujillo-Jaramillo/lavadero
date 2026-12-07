@@ -1,7 +1,7 @@
 [project]
 name = "asistente-grafo"
 version = "0.1.0"
-description = "Grafo de LangGraph que decide qué quiere el cliente del asistente de Lavadero (spec 027)"
+description = "Grafo de LangGraph que decide qué quiere el cliente del asistente de Lavadero (spec 028)"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi>=0.115",

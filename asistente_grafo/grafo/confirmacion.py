@@ -1,5 +1,5 @@
 """Cómo se lee la respuesta del cliente a "¿confirmas que cancelo…?". Sin modelo: una lista
-cerrada. Lo que no esté en la lista no confirma nada (spec 027)."""
+cerrada. Lo que no esté en la lista no confirma nada (spec 028)."""
 
 import re
 import unicodedata
