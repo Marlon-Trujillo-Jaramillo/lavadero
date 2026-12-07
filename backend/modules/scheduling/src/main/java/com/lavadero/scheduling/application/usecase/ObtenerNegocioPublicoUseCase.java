@@ -3,15 +3,10 @@ package com.lavadero.scheduling.application.usecase;
 import com.lavadero.catalog.application.usecase.BuscarServiciosActivosUseCase;
 import com.lavadero.scheduling.application.dto.NegocioPublicoDto;
 import com.lavadero.shared.application.UseCase;
-import com.lavadero.shared.application.exception.NotFoundException;
-import com.lavadero.shared.security.TenantContext;
 import com.lavadero.tenant.application.dto.TenantResumenDto;
 import com.lavadero.tenant.application.usecase.ListarSucursalesUseCase;
 import com.lavadero.tenant.application.usecase.ObtenerTenantPorSlugUseCase;
 import java.time.LocalTime;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -28,9 +23,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class ObtenerNegocioPublicoUseCase implements UseCase<String, NegocioPublicoDto> {
-
-  /** Mismo formato que los slugs que se crean: no se consulta la base con basura. */
-  private static final Pattern SLUG = Pattern.compile("[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?");
 
   private final ObtenerTenantPorSlugUseCase obtenerTenantPorSlug;
   private final BuscarServiciosActivosUseCase buscarServiciosActivos;
@@ -53,39 +45,35 @@ public class ObtenerNegocioPublicoUseCase implements UseCase<String, NegocioPubl
 
   @Override
   public NegocioPublicoDto execute(String slug) {
-    if (slug == null || !SLUG.matcher(slug).matches()) {
-      throw NotFoundException.de("Negocio", slug);
-    }
+    NegocioPublico.exigirSlugValido(slug);
     TenantResumenDto negocio = obtenerTenantPorSlug.execute(slug);
-    Optional<UUID> anterior = TenantContext.get();
-    TenantContext.set(negocio.id());
-    try {
-      var servicios =
-          buscarServiciosActivos.execute(null).stream()
-              .map(
-                  s ->
-                      new NegocioPublicoDto.Servicio(
-                          s.id(),
-                          s.nombre(),
-                          s.descripcion(),
-                          s.duracionEstimadaMinutos(),
-                          s.precio(),
-                          s.moneda()))
-              .toList();
-      var sucursales =
-          listarSucursales.execute(null).stream()
-              .map(s -> new NegocioPublicoDto.Sucursal(s.nombre(), s.direccion()))
-              .toList();
-      return new NegocioPublicoDto(
-          negocio.slug(),
-          negocio.nombre(),
-          negocio.vertical(),
-          apertura,
-          cierre,
-          servicios,
-          sucursales);
-    } finally {
-      anterior.ifPresentOrElse(TenantContext::set, TenantContext::clear);
-    }
+    return NegocioPublico.conTenant(negocio.id(), () -> leer(negocio));
+  }
+
+  private NegocioPublicoDto leer(TenantResumenDto negocio) {
+    var servicios =
+        buscarServiciosActivos.execute(null).stream()
+            .map(
+                s ->
+                    new NegocioPublicoDto.Servicio(
+                        s.id(),
+                        s.nombre(),
+                        s.descripcion(),
+                        s.duracionEstimadaMinutos(),
+                        s.precio(),
+                        s.moneda()))
+            .toList();
+    var sucursales =
+        listarSucursales.execute(null).stream()
+            .map(s -> new NegocioPublicoDto.Sucursal(s.nombre(), s.direccion()))
+            .toList();
+    return new NegocioPublicoDto(
+        negocio.slug(),
+        negocio.nombre(),
+        negocio.vertical(),
+        apertura,
+        cierre,
+        servicios,
+        sucursales);
   }
 }

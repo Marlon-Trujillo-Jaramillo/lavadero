@@ -1,0 +1,81 @@
+.marco {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-lg);
+  background:
+    radial-gradient(ellipse at 62% 38%, rgb(212 175 106 / 0.14), transparent 62%),
+    var(--superficie);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.capa {
+  position: absolute;
+  inset: 0;
+}
+
+.despues {
+  background: inherit;
+  clip-path: inset(0 0 0 var(--pos));
+}
+
+.etiqueta {
+  position: absolute;
+  top: var(--esp-4);
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--velo-fuerte);
+  color: var(--texto);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.izq {
+  left: var(--esp-4);
+}
+
+.der {
+  right: var(--esp-4);
+}
+
+.linea {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--dorado);
+}
+
+.perilla {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--dorado);
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--dorado);
+  transform: translate(-50%, -50%);
+  transition: transform 0.3s var(--ease-suave);
+}
+
+.marco:focus-visible {
+  outline: 3px solid var(--dorado-claro);
+  outline-offset: 4px;
+}
+
+.marco:active .perilla {
+  transform: translate(-50%, -50%) scale(1.12);
+}
