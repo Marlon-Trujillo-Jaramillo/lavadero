@@ -122,8 +122,10 @@ export async function cargarNegocio(slug: string): Promise<Negocio> {
   return parsearNegocio(await res.json());
 }
 
-/** Negocios que se publican: solo los de vertical BARBERIA (la v1 del lavadero ya no se genera). */
-export async function cargarNegociosBarberia(): Promise<Negocio[]> {
-  const todos = await Promise.all(slugsNegocios().map(cargarNegocio));
-  return todos.filter((n) => n.vertical === 'BARBERIA');
+/**
+ * Negocios con página: barberías y lavaderos (spec 028, escena 3). Generar la página no la
+ * publica: el deploy copia solo la carpeta del negocio que se decide publicar.
+ */
+export async function cargarNegocios(): Promise<Negocio[]> {
+  return Promise.all(slugsNegocios().map(cargarNegocio));
 }

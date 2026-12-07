@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { cargarNegociosBarberia } from '@/lib/negocio';
+import { cargarNegocios } from '@/lib/negocio';
 import { slugify } from '@/lib/slug';
 import estilos from './inicio.module.css';
 
 export default async function Inicio() {
-  const negocios = await cargarNegociosBarberia();
+  const negocios = await cargarNegocios();
   return (
     <main className={estilos.pagina} data-vertical="BARBERIA" data-tema="navaja">
       <h1>Negocios</h1>

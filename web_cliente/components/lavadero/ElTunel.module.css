@@ -1,0 +1,199 @@
+.seccion {
+  position: relative;
+  height: 420vh;
+  background: var(--canvas);
+}
+
+.escena {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* El texto va sobre la escena; el velo asegura contraste AA aunque pase el carro. */
+.velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--velo-fuerte) 0%, var(--velo-medio) 34%, transparent 50%);
+  pointer-events: none;
+}
+
+.texto {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem) clamp(2.5rem, 7vh, 5rem);
+}
+
+.etiqueta {
+  margin: 0 0 var(--esp-3);
+  color: var(--dorado);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.titular {
+  max-width: 14ch;
+  margin: 0 0 var(--esp-5);
+  color: #fff;
+  font-family: var(--fuente-titular);
+  font-size: clamp(2.6rem, 6vw, 5.2rem);
+  font-weight: 500;
+  line-height: 0.98;
+}
+
+.capitulos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capitulo {
+  grid-area: 1 / 1;
+  max-width: 28rem;
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--linea);
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+.capitulo[data-activo='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s var(--ease-suave) 0.15s,
+    transform 0.8s var(--ease-suave) 0.15s;
+}
+
+.numero {
+  display: block;
+  margin-bottom: var(--esp-2);
+  color: var(--dorado);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+}
+
+.capitulo h2 {
+  margin: 0 0 var(--esp-2);
+  color: var(--texto);
+  font-family: var(--fuente-titular);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.capitulo p {
+  margin: 0;
+  color: var(--texto);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.boton {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: var(--esp-5);
+  padding: 0 var(--esp-5);
+  border-radius: 999px;
+  background: var(--dorado);
+  color: var(--sobre-dorado);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.boton:hover {
+  background: var(--dorado-claro);
+}
+
+.barra {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--linea);
+}
+
+.relleno {
+  display: block;
+  height: 100%;
+  background: var(--dorado);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media (min-width: 900px) {
+  .velo {
+    background: linear-gradient(to right, var(--velo-fuerte) 0%, var(--velo-medio) 30%, transparent 50%);
+  }
+
+  .texto {
+    justify-content: center;
+    padding-bottom: 0;
+  }
+
+  .texto > * {
+    max-width: 30rem;
+  }
+}
+
+/* Reduced motion: sin sticky, el carro limpio y quieto y los cuatro pasos en lista. */
+.seccion[data-reducido='true'] {
+  height: auto;
+}
+
+.seccion[data-reducido='true'] .escena {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+}
+
+.seccion[data-reducido='true'] .texto {
+  position: relative;
+  padding-top: 58svh;
+}
+
+.seccion[data-reducido='true'] .capitulos {
+  gap: var(--esp-4);
+}
+
+.seccion[data-reducido='true'] .capitulo {
+  grid-area: auto;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.seccion[data-reducido='true'] .barra {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .seccion[data-reducido='true'] .texto {
+    padding-top: var(--esp-8);
+    padding-bottom: var(--esp-8);
+  }
+}
