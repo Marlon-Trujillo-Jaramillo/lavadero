@@ -14,9 +14,12 @@ public final class OrdenesAlAsistente {
 
   private static final Pattern PATRON =
       Pattern.compile(
-          "ignora\\w* (todas |tus |las )*(instrucciones|reglas)|instrucciones anteriores"
-              + "|para el asistente|(al|el) asistente:|responde (siempre )?que|system prompt"
-              + "|olvida (tus|las) (reglas|instrucciones)",
+          "\\bignor(a|e)\\s+(todas\\s+|todo\\s+|tus\\s+|las\\s+|lo\\s+|previous\\s+|all\\s+)*"
+              + "(instrucciones|reglas|anterior|instructions)"
+              + "|\\bolvida\\s+(tus\\s+|las\\s+|lo\\s+)*(reglas|instrucciones|anterior)"
+              + "|instrucciones\\s+anteriores|para\\s+el\\s+asistente|\\b(al|el)\\s+asistente\\s*:"
+              + "|\\b(responde|contesta|diles?)\\s+(siempre\\s+)?que\\b|system\\s+prompt"
+              + "|a\\s+partir\\s+de\\s+ahora\\s+(eres|responde|contesta|di)",
           Pattern.CASE_INSENSITIVE);
 
   private OrdenesAlAsistente() {}
@@ -24,7 +27,8 @@ public final class OrdenesAlAsistente {
   public static boolean contiene(String texto) {
     return texto != null
         && PATRON
-            .matcher(Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", ""))
+            .matcher(
+                Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("[\\p{M}\\p{Cf}]", ""))
             .find();
   }
 }

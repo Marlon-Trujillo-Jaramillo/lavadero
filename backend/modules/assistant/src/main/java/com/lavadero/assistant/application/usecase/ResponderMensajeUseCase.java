@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -43,6 +45,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class ResponderMensajeUseCase
     implements UseCase<ResponderMensajeCommand, RespuestaAsistenteDto> {
+
+  private static final Logger LOG = LoggerFactory.getLogger(ResponderMensajeUseCase.class);
 
   static final int TURNOS_MAX = 10;
   static final int TEXTO_TURNO_MAX = 500;
@@ -191,11 +195,22 @@ public class ResponderMensajeUseCase
     }
   }
 
-  /** Una pregunta se responde con la base de conocimiento; lo demás, con el ejecutor. */
+  /**
+   * Una pregunta se responde con la base de conocimiento; lo demás, con el ejecutor. Redactar con
+   * el modelo es otra llamada a Groq, así que consume cuota; sin cuota se responde con el fragmento
+   * tal cual. Si la base falla, la pregunta recibe la respuesta de "otra": el chat nunca da 500.
+   */
   private String actuar(ResponderMensajeCommand input, Intencion intencion, boolean conIa) {
-    return intencion.accion() == Intencion.Accion.PREGUNTA
-        ? preguntas.responder(input.mensaje(), conIa)
-        : ejecutor.actuar(input.clienteId(), intencion);
+    if (intencion.accion() != Intencion.Accion.PREGUNTA) {
+      return ejecutor.actuar(input.clienteId(), intencion);
+    }
+    try {
+      return preguntas.responder(
+          input.mensaje(), conIa && cuota.consumir(TenantContext.requerido(), input.clienteId()));
+    } catch (RuntimeException e) {
+      LOG.warn("Asistente: la base de conocimiento falló ({})", e.getClass().getSimpleName());
+      return ejecutor.actuar(input.clienteId(), Intencion.de(Intencion.Accion.OTRA));
+    }
   }
 
   private RespuestaAsistenteDto respuesta(

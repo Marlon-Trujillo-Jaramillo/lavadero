@@ -99,7 +99,11 @@ public class InterpreteReglas {
       return new Intencion(
           Accion.CANCELAR, null, null, null, Integer.parseInt(cancelarNumero.group(1)));
     }
-    if (contieneAlguna(actual, PALABRAS_PREGUNTA)) {
+    // Con fecha u hora es un pedido de reserva ("pago con tarjeta mañana a las 3"), no una
+    // pregunta.
+    if (contieneAlguna(actual, PALABRAS_PREGUNTA)
+        && fechaMencionada(actual).isEmpty()
+        && horaMencionada(actual).isEmpty()) {
       return Intencion.de(Accion.PREGUNTA);
     }
     if (actual.contains("cancel")) {

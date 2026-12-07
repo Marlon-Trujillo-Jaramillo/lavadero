@@ -3,6 +3,7 @@ package com.lavadero.assistant.application.usecase;
 import com.lavadero.assistant.application.port.RedactorRespuestas;
 import com.lavadero.assistant.application.port.RedactorRespuestas.RespuestaConCitas;
 import com.lavadero.assistant.domain.model.FragmentoRecuperado;
+import com.lavadero.assistant.domain.model.OrdenesAlAsistente;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -38,7 +39,8 @@ public class RespondedorPreguntas implements ResponderPregunta {
     if (fragmentos.isEmpty()) {
       return SIN_INFORMACION;
     }
-    if (conIa) {
+    // Una pregunta que le da órdenes a la IA no llega al modelo: se responde con el fragmento.
+    if (conIa && !OrdenesAlAsistente.contiene(pregunta)) {
       Optional<String> redactada = redactada(pregunta, fragmentos);
       if (redactada.isPresent()) {
         return redactada.get();
