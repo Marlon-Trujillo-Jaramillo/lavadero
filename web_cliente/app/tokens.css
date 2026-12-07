@@ -70,3 +70,24 @@
   --fuente-titular: var(--fuente-serif), 'Cormorant Garamond', Georgia, serif;
   --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Spec 028, escena 3: web del lavadero, misma paleta que su landing. Los componentes compartidos
+   con la barbería leen el acento de --dorado*; aquí es el aqua del agua. */
+[data-tema='lavadero'] {
+  --canvas: #0a2a33;
+  --superficie: #0e3742;
+  --tarjeta: #0e3742;
+  --linea: #1c4a56;
+  --dorado: #17b6c6;
+  --dorado-claro: #5fe3ee;
+  --dorado-oscuro: #0c6e82;
+  --texto: #eaf4f0;
+  --texto-2: #9fc2c4;
+  --sobre-dorado: #0a2a33;
+  --velo-fuerte: rgb(10 42 51 / 0.94);
+  --velo-medio: rgb(10 42 51 / 0.7);
+  --velo-suave: rgb(10 42 51 / 0.2);
+  --acento: var(--dorado);
+  --fuente-titular: var(--fuente-serif), 'EB Garamond', Georgia, serif;
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,0 +1,145 @@
+.seccion {
+  padding: clamp(5rem, 12vw, 10rem) 0;
+  background: var(--canvas);
+}
+
+.contenedor {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+.cabecera {
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+
+.etiqueta {
+  margin: 0 0 var(--esp-4);
+  color: var(--dorado);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.cabecera h2 {
+  margin: 0 0 var(--esp-4);
+  color: var(--texto);
+  font-family: var(--fuente-titular);
+  font-size: clamp(2.75rem, 7vw, 5rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.bajada {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lista legend {
+  margin-bottom: var(--esp-3);
+  padding: 0;
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Una fila por servicio, como una carta: nombre, tiempo y precio, separados por una línea fina. */
+.opcion {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'radio nombre precio'
+    'radio dato dato';
+  gap: var(--esp-1) var(--esp-4);
+  align-items: baseline;
+  min-height: 44px;
+  padding: var(--esp-4) 0;
+  border-top: 1px solid var(--linea);
+  cursor: pointer;
+}
+
+.opcion:last-of-type {
+  border-bottom: 1px solid var(--linea);
+}
+
+.opcion input {
+  grid-area: radio;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--dorado);
+}
+
+.nombre {
+  grid-area: nombre;
+  color: var(--texto);
+  font-family: var(--fuente-titular);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.dato {
+  grid-area: dato;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.precio {
+  grid-area: precio;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.opcion:has(input:checked) .nombre {
+  color: var(--dorado-claro);
+}
+
+.boton {
+  width: 100%;
+  min-height: 52px;
+  margin-top: var(--esp-6);
+  border: 0;
+  border-radius: 999px;
+  background: var(--dorado);
+  color: var(--sobre-dorado);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton:hover {
+  background: var(--dorado-claro);
+}
+
+.horarios {
+  margin-top: var(--esp-6);
+  padding: var(--esp-6);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-lg);
+  background: var(--superficie);
+}
+
+.horarios h3 {
+  margin: 0 0 var(--esp-5);
+  color: var(--texto);
+  font-family: var(--fuente-titular);
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+@media (min-width: 700px) {
+  .opcion {
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: 'radio nombre dato precio';
+  }
+}

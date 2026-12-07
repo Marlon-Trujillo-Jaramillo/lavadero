@@ -91,8 +91,8 @@ test.describe('reduced motion', () => {
   });
 });
 
-test('portada lista los negocios de barbería', async ({ page }) => {
+test('portada lista los negocios de las dos verticales', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Navaja Barber Studio' })).toHaveAttribute('href', RUTA);
-  await expect(page.getByRole('link', { name: /Brillo/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Lavadero Brillo Express' })).toHaveAttribute('href', '/lavadero-brillo-express/');
 });
