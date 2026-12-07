@@ -53,6 +53,9 @@ for (const t of tamanos) {
 
       const control = page.getByRole('slider', { name: 'Comparar antes y después' });
       await expect(control).toHaveAttribute('aria-valuenow', '50');
+      // Al marcar los radios la página baja hasta el panel y, a 390px, el slider puede quedar
+      // con el centro por encima de la pantalla; el mouse.down caería fuera y no se arrastra nada.
+      await control.scrollIntoViewIfNeeded();
       const caja = (await control.boundingBox())!;
       await page.mouse.move(caja.x + caja.width * 0.5, caja.y + caja.height * 0.5);
       await page.mouse.down();
