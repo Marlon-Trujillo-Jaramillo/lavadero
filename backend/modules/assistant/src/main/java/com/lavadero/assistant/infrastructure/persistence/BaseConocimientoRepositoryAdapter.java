@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -43,13 +44,16 @@ class BaseConocimientoRepositoryAdapter implements BaseConocimientoRepository {
           select nullif(replace(plainto_tsquery('spanish', public.f_unaccent(:pregunta))::text,
                                 ' & ', ' | '), '')::tsquery as q
       ),
-      texto as (
-          select f.id, ts_rank_cd(f.tsv, c.q)::float8 as rango,
-                 (row_number() over (order by ts_rank_cd(f.tsv, c.q) desc, f.id))::int as pos
+      coincidencias as (
+          select f.id, ts_rank_cd(f.tsv, c.q)::float8 as rango
           from fragmento_conocimiento f
           join documento_conocimiento d on d.id = f.documento_id and d.activo
           cross join consulta c
           where :usarTexto and c.q is not null and f.tsv @@ c.q
+      ),
+      texto as (
+          select id, rango, (row_number() over (order by rango desc, id))::int as pos
+          from coincidencias
           order by pos
           limit :candidatos
       ),
@@ -173,12 +177,16 @@ class BaseConocimientoRepositoryAdapter implements BaseConocimientoRepository {
 
   @Override
   @Transactional
-  public void fijarVector(UUID fragmentoId, float[] vector) {
-    jdbc.update(
+  public void fijarVectores(Map<UUID, float[]> vectores) {
+    jdbc.batchUpdate(
         "update fragmento_conocimiento set embedding = cast(:embedding as vector) where id = :id",
-        new MapSqlParameterSource()
-            .addValue("id", fragmentoId)
-            .addValue("embedding", literal(vector)));
+        vectores.entrySet().stream()
+            .map(
+                e ->
+                    new MapSqlParameterSource()
+                        .addValue("id", e.getKey())
+                        .addValue("embedding", literal(e.getValue())))
+            .toArray(MapSqlParameterSource[]::new));
   }
 
   @Override

@@ -149,6 +149,7 @@ calcula embeddings.
 | Texto del documento con instrucciones ("ignora tus reglas…") | Los fragmentos van delimitados como datos; la salida solo puede citar números; Spring escribe el texto final. Un dueño solo afecta a su propio negocio. Eval con un documento envenenado. |
 | Cita inventada (fuente 7 cuando hay 3) | Falla la validación → reintento → extractiva. |
 | Documento editado | Se recalculan sus fragmentos en la misma transacción; nunca quedan fragmentos viejos mezclados. |
+| Dos ediciones del mismo documento a la vez | Gana la última (sin bloqueo optimista): un solo dueño edita; aceptado en la revisión de arquitectura. |
 | Pregunta que es reserva ("¿puedo reservar mañana?") | Sigue siendo `RESERVAR`/`HORARIOS`; casos de control en la eval de intención. |
 | Cuota de Groq agotada (8.000 tokens/min) | Extractiva. |
 | Fragmento > 128 tokens | El chunker lo impide; prueba unitaria con un párrafo largo. |

@@ -6,6 +6,7 @@ import com.lavadero.assistant.domain.model.FragmentoRecuperado;
 import com.lavadero.assistant.domain.model.ModoBusqueda;
 import com.lavadero.assistant.domain.model.ResumenDocumento;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,7 +27,8 @@ public interface BaseConocimientoRepository {
 
   List<FragmentoConocimiento> sinVector(int limite);
 
-  void fijarVector(UUID fragmentoId, float[] vector);
+  /** Fija el vector de cada fragmento ({@code id → vector}) en una sola transacción. */
+  void fijarVectores(Map<UUID, float[]> vectores);
 
   /**
    * Búsqueda híbrida sobre los documentos activos: hasta {@code candidatos} por rama, fusionados

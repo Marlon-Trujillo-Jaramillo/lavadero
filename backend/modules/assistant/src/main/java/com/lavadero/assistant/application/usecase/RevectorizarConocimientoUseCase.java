@@ -5,8 +5,11 @@ import com.lavadero.assistant.domain.model.Fragmentador;
 import com.lavadero.assistant.domain.model.FragmentoConocimiento;
 import com.lavadero.assistant.domain.repository.BaseConocimientoRepository;
 import com.lavadero.shared.application.UseCase;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
@@ -44,9 +47,11 @@ public class RevectorizarConocimientoUseCase implements UseCase<Void, Integer> {
       if (vectores.isEmpty()) {
         break;
       }
+      Map<UUID, float[]> porFragmento = new HashMap<>();
       for (int i = 0; i < pendientes.size(); i++) {
-        repositorio.fijarVector(pendientes.get(i).id(), vectores.get().get(i));
+        porFragmento.put(pendientes.get(i).id(), vectores.get().get(i));
       }
+      repositorio.fijarVectores(porFragmento);
       completados += pendientes.size();
     }
     return completados;

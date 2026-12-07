@@ -183,6 +183,33 @@ class ConocimientoRlsIntegrationTest {
   }
 
   @Test
+  void revectorizarCompletaLosFragmentosSinVectorYLosVuelveBuscablesPorVector() {
+    ResumenDocumento r = comoTenant(lavadero, () -> repositorio.listar()).get(0);
+    FragmentoConocimiento sinVector = fragmento(r.documento(), 0, "Hasta 2 horas antes.", null);
+    comoTenant(
+        lavadero,
+        () -> {
+          repositorio.guardar(r.documento(), List.of(sinVector));
+          return null;
+        });
+    assertThat(comoTenant(lavadero, () -> repositorio.sinVector(10))).hasSize(1);
+
+    comoTenant(
+        lavadero,
+        () -> {
+          repositorio.fijarVectores(java.util.Map.of(sinVector.id(), vector(1f)));
+          return null;
+        });
+
+    assertThat(comoTenant(lavadero, () -> repositorio.sinVector(10))).isEmpty();
+    assertThat(
+            comoTenant(
+                lavadero, () -> repositorio.buscar("", vector(1f), ModoBusqueda.VECTOR, 20, 3)))
+        .extracting(FragmentoRecuperado::similitud)
+        .containsExactly(1.0);
+  }
+
+  @Test
   void unDocumentoInactivoNoSeBusca() {
     ResumenDocumento r = comoTenant(lavadero, () -> repositorio.listar()).get(0);
     DocumentoConocimiento inactivo =
