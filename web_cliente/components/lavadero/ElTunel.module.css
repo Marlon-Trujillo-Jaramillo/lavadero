@@ -147,7 +147,8 @@
 
 @media (min-width: 900px) {
   .velo {
-    background: linear-gradient(to right, var(--velo-fuerte) 0%, var(--velo-medio) 30%, transparent 50%);
+    /* Cubre toda la columna de texto: los letreros de los arcos pasan por detrás. */
+    background: linear-gradient(to right, var(--velo-fuerte) 0%, var(--velo-fuerte) 36%, var(--velo-medio) 46%, transparent 60%);
   }
 
   .texto {
