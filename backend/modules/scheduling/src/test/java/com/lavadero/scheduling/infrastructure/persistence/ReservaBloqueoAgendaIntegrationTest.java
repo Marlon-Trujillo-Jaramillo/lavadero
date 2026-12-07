@@ -23,6 +23,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
 
 /**
  * {@link ReservaRepository#bloquearAgendaDeSucursal}: la segunda transacción sobre la misma
@@ -36,7 +37,9 @@ class ReservaBloqueoAgendaIntegrationTest {
 
   @Container
   static final PostgreSQLContainer<?> POSTGRES =
-      new PostgreSQLContainer<>("postgres:16-alpine").withDatabaseName("lavadero_test");
+      new PostgreSQLContainer<>(
+              DockerImageName.parse("pgvector/pgvector:pg16").asCompatibleSubstituteFor("postgres"))
+          .withDatabaseName("lavadero_test");
 
   @DynamicPropertySource
   static void datasourceProperties(DynamicPropertyRegistry registry) {

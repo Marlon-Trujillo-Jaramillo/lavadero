@@ -1,0 +1,79 @@
+# Base de conocimiento del demo "Navaja Barber Studio" (spec 029). Cada párrafo es un
+# fragmento; los casos de evals los citan como "clave#número" (desde 1).
+documentos:
+  - clave: politica-cancelacion
+    titulo: Política de cancelación y cambios
+    categoria: POLITICA
+    parrafos:
+      - >-
+        Puedes cancelar o mover tu cita sin costo hasta 3 horas antes. Las sillas se llenan
+        rápido, así que avisar a tiempo le da el espacio a otro cliente.
+      - >-
+        Si faltas dos veces sin avisar, para tu siguiente cita te pediremos un abono de 10.000
+        pesos por Nequi, que se descuenta del valor del servicio.
+  - clave: llegada-tarde
+    titulo: Si llegas tarde
+    categoria: POLITICA
+    parrafos:
+      - >-
+        Tenemos 10 minutos de tolerancia. Si llegas más tarde, el barbero te atiende solo si le
+        alcanza el tiempo antes del siguiente cliente; si no, movemos tu cita sin costo.
+  - clave: cuidados-despues-corte
+    titulo: Cuidados después del corte
+    categoria: CUIDADOS
+    parrafos:
+      - >-
+        Si la piel queda roja o con granitos después de pasar la navaja, no te rasques ni te
+        pongas loción con alcohol. Lava la zona con agua fría y aplica gel de aloe o una crema
+        calmante sin perfume.
+      - >-
+        Espera 24 horas antes de usar gorra apretada, entrar a la piscina o hacer ejercicio
+        fuerte: el sudor y el cloro irritan la piel recién rasurada.
+      - >-
+        Si la irritación dura más de tres días o sale pus, consulta a un médico y cuéntanos:
+        revisamos la técnica y el producto que usamos contigo.
+  - clave: mantenimiento-fade
+    titulo: Cada cuánto retocar el fade
+    categoria: CUIDADOS
+    parrafos:
+      - >-
+        Un fade se ve limpio unas dos semanas. Para mantenerlo te recomendamos volver cada 2 o 3
+        semanas; un corte clásico aguanta de 4 a 5 semanas.
+  - clave: cuidados-barba
+    titulo: Cuidado de la barba en casa
+    categoria: CUIDADOS
+    parrafos:
+      - >-
+        Lava la barba con un champú suave dos o tres veces por semana, no a diario, y sécala con
+        toalla sin frotar. Después aplica tres o cuatro gotas de aceite para barba.
+      - >-
+        Para que el perfilado dure, no te afeites la línea de las mejillas en casa: déjala crecer
+        y vuelve al perfilado de barba cada 10 días.
+  - clave: ninos
+    titulo: Cortes para niños
+    categoria: PREGUNTA_FRECUENTE
+    parrafos:
+      - >-
+        Cortamos el pelo a niños desde los 4 años, con el mismo precio del corte clásico. Un
+        adulto debe acompañarlo durante todo el corte.
+  - clave: elegir-barbero
+    titulo: Elegir a tu barbero
+    categoria: PREGUNTA_FRECUENTE
+    parrafos:
+      - >-
+        Al reservar puedes pedir a Andrés, Camilo o Julián. Si no eliges, te asignamos al que
+        tenga libre el horario. Andrés es el especialista en diseños y líneas con navaja.
+  - clave: higiene
+    titulo: Higiene y seguridad
+    categoria: POLITICA
+    parrafos:
+      - >-
+        Usamos una cuchilla nueva y desechable para cada cliente, y desinfectamos máquinas,
+        peines y tijeras entre un corte y otro. Las toallas son de un solo uso.
+  - clave: pagos
+    titulo: Medios de pago
+    categoria: PREGUNTA_FRECUENTE
+    parrafos:
+      - >-
+        Recibimos efectivo, Nequi, Daviplata y tarjeta. La propina es voluntaria y va completa
+        para tu barbero. Los precios incluyen IVA.
