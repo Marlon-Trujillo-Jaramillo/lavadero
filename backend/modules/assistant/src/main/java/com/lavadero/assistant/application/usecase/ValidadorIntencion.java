@@ -1,7 +1,7 @@
 package com.lavadero.assistant.application.usecase;
 
-import com.lavadero.assistant.application.port.Intencion;
-import com.lavadero.assistant.application.port.Intencion.Accion;
+import com.lavadero.assistant.domain.model.Intencion;
+import com.lavadero.assistant.domain.model.Intencion.Accion;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -9,11 +9,14 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntSupplier;
+import org.springframework.stereotype.Component;
 
 /**
  * Lo que el esquema JSON no puede garantizar de una {@link Intencion} del modelo. Devuelve los
- * errores concretos en texto: son lo que se le manda al modelo en el reintento. Sin Spring.
+ * errores concretos en texto: son lo que se le manda al modelo en el reintento. Sin lógica de
+ * Spring: solo es un bean para inyectarlo.
  */
+@Component
 public class ValidadorIntencion {
 
   static final int DIAS_MAX = 60;

@@ -4,16 +4,18 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.lavadero.assistant.application.port.Intencion;
-import com.lavadero.assistant.application.port.Intencion.Accion;
 import com.lavadero.assistant.application.port.ModeloConversacional;
 import com.lavadero.assistant.application.port.RespuestaIntencion;
 import com.lavadero.assistant.application.port.TurnoModelo;
+import com.lavadero.assistant.domain.model.Intencion;
+import com.lavadero.assistant.domain.model.Intencion.Accion;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -114,7 +116,7 @@ public class ModeloCompatibleOpenAi implements ModeloConversacional {
     ObjectNode esquema = json.createObjectNode().put("type", "object");
     ObjectNode props = esquema.putObject("properties");
     ArrayNode acciones = props.putObject("accion").put("type", "string").putArray("enum");
-    Accion.delModelo().forEach(a -> acciones.add(a.clave()));
+    accionesDelModelo().forEach(a -> acciones.add(clave(a)));
     ObjectNode servicio = props.putObject("servicio");
     servicio.putArray("type").add("string").add("null");
     ArrayNode nombres = servicio.putArray("enum");
@@ -153,7 +155,9 @@ public class ModeloCompatibleOpenAi implements ModeloConversacional {
     }
     String clave = texto(nodo, "accion");
     Accion accion =
-        Accion.delModelo(clave)
+        accionesDelModelo().stream()
+            .filter(a -> clave(a).equals(clave))
+            .findFirst()
             .orElseThrow(() -> new IllegalArgumentException("acción desconocida: " + clave));
     String fecha = texto(nodo, "fecha");
     String hora = texto(nodo, "hora");
@@ -167,6 +171,16 @@ public class ModeloCompatibleOpenAi implements ModeloConversacional {
         fecha == null ? null : LocalDate.parse(fecha),
         hora == null ? null : LocalTime.parse(hora),
         numero.isInt() ? numero.asInt() : null);
+  }
+
+  /** Las acciones que el modelo puede elegir, en el orden del esquema. */
+  private static List<Accion> accionesDelModelo() {
+    return Arrays.stream(Accion.values()).filter(a -> a != Accion.SALUDO).toList();
+  }
+
+  /** La clave JSON de una acción: su nombre en minúsculas ("mis_reservas"). */
+  private static String clave(Accion accion) {
+    return accion.name().toLowerCase(Locale.ROOT);
   }
 
   private static String texto(JsonNode nodo, String campo) {

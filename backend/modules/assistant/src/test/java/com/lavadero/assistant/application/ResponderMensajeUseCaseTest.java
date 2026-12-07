@@ -15,14 +15,17 @@ import com.lavadero.assistant.application.command.ResponderMensajeCommand;
 import com.lavadero.assistant.application.dto.RespuestaAsistenteDto;
 import com.lavadero.assistant.application.port.CuotaIa;
 import com.lavadero.assistant.application.port.FirmaTurnos;
-import com.lavadero.assistant.application.port.Intencion;
-import com.lavadero.assistant.application.port.Intencion.Accion;
 import com.lavadero.assistant.application.port.ModeloConversacional;
 import com.lavadero.assistant.application.port.RespuestaIntencion;
 import com.lavadero.assistant.application.port.TurnoModelo;
+import com.lavadero.assistant.application.usecase.EjecutorIntencion;
 import com.lavadero.assistant.application.usecase.HerramientasLavadero;
-import com.lavadero.assistant.application.usecase.MotorReglas;
+import com.lavadero.assistant.application.usecase.InstruccionesModelo;
+import com.lavadero.assistant.application.usecase.InterpreteReglas;
 import com.lavadero.assistant.application.usecase.ResponderMensajeUseCase;
+import com.lavadero.assistant.application.usecase.ValidadorIntencion;
+import com.lavadero.assistant.domain.model.Intencion;
+import com.lavadero.assistant.domain.model.Intencion.Accion;
 import com.lavadero.assistant.domain.model.MensajeChat;
 import com.lavadero.catalog.application.dto.ServicioDto;
 import com.lavadero.scheduling.application.usecase.ObtenerFichaClienteUseCase;
@@ -49,7 +52,9 @@ class ResponderMensajeUseCaseTest {
   private final ModeloConversacional modelo = mock(ModeloConversacional.class);
   private final CuotaIa cuota = mock(CuotaIa.class);
   private final HerramientasLavadero herramientas = mock(HerramientasLavadero.class);
-  private final MotorReglas motor = mock(MotorReglas.class);
+  private final InterpreteReglas interprete = mock(InterpreteReglas.class);
+  private final EjecutorIntencion ejecutor = mock(EjecutorIntencion.class);
+  private static final Intencion DE_REGLAS = Intencion.de(Accion.SALUDO);
   private final ObtenerFichaClienteUseCase ficha = mock(ObtenerFichaClienteUseCase.class);
 
   /** Firma de mentira: "ok:" + texto. La real (HMAC) tiene su propia prueba. */
@@ -66,22 +71,28 @@ class ResponderMensajeUseCaseTest {
         }
       };
 
+  private static final Clock RELOJ =
+      Clock.fixed(Instant.parse("2026-12-01T15:00:00Z"), ZoneOffset.UTC);
+
   private final ResponderMensajeUseCase useCase =
       new ResponderMensajeUseCase(
           modelo,
           cuota,
           herramientas,
-          motor,
+          interprete,
+          ejecutor,
+          new InstruccionesModelo(herramientas, RELOJ),
           ficha,
           firma,
-          Clock.fixed(Instant.parse("2026-12-01T15:00:00Z"), ZoneOffset.UTC));
+          new ValidadorIntencion(RELOJ));
 
   @BeforeEach
   void setUp() {
     TenantContext.set(UUID.randomUUID());
     when(cuota.consumir(any(), any())).thenReturn(true);
-    when(motor.responder(any(), anyList(), any())).thenReturn("respuesta de reglas");
-    when(motor.actuar(any(), any())).thenReturn("respuesta del motor");
+    when(interprete.interpretar(any(), anyList())).thenReturn(DE_REGLAS);
+    when(ejecutor.actuar(any(), any())).thenReturn("respuesta del motor");
+    when(ejecutor.actuar(any(), eq(DE_REGLAS))).thenReturn("respuesta de reglas");
     when(herramientas.vertical()).thenReturn("LAVADERO");
     when(herramientas.servicios())
         .thenReturn(List.of(servicio("Lavado básico"), servicio("Lavado premium")));
@@ -131,9 +142,9 @@ class ResponderMensajeUseCaseTest {
 
     assertThat(respuesta.motor()).isEqualTo("ia");
     assertThat(respuesta.texto()).isEqualTo("respuesta del motor");
-    verify(motor).actuar(CLIENTE, intencion);
+    verify(ejecutor).actuar(CLIENTE, intencion);
     verify(modelo, times(1)).intencion(anyList(), eq(List.of("Lavado básico", "Lavado premium")));
-    verify(motor, never()).responder(any(), anyList(), any());
+    verify(interprete, never()).interpretar(any(), anyList());
   }
 
   @Test
@@ -163,7 +174,7 @@ class ResponderMensajeUseCaseTest {
     RespuestaAsistenteDto respuesta = useCase.execute(comando("mis reservas", false));
 
     assertThat(respuesta.motor()).isEqualTo("ia");
-    verify(motor).actuar(CLIENTE, buena);
+    verify(ejecutor).actuar(CLIENTE, buena);
     assertThat(vistas).hasSize(2);
     List<TurnoModelo> reintento = vistas.get(1);
     assertThat(reintento.get(reintento.size() - 2)).isEqualTo(new TurnoModelo.Asistente("{roto"));
@@ -189,7 +200,7 @@ class ResponderMensajeUseCaseTest {
     assertThat(respuesta.motor()).isEqualTo("reglas");
     assertThat(vistas).hasSize(2);
     assertThat(((TurnoModelo.Usuario) vistas.get(1).getLast()).texto()).contains("2026-11-01");
-    verify(motor, never()).actuar(any(), any());
+    verify(ejecutor, never()).actuar(CLIENTE, fechaPasada);
   }
 
   @Test
