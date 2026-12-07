@@ -90,9 +90,13 @@ left join sucursal su on su.id = g.sucursal_id
 where current_setting('app.ia_alcance', true) = 'TODAS'
    or g.sucursal_id::text = current_setting('app.ia_alcance', true);
 
+-- Cambiar el dueño exige que el nuevo dueño tenga CREATE en el esquema. Un superusuario se salta
+-- esa regla (por eso en local pasaba); en Neon, no. Se da solo para la entrega y se quita.
+grant create on schema public to lavadero_ia_vistas;
 alter view ia_ventas owner to lavadero_ia_vistas;
 alter view ia_reservas owner to lavadero_ia_vistas;
 alter view ia_gastos owner to lavadero_ia_vistas;
+revoke create on schema public from lavadero_ia_vistas;
 
 -- `lavadero_app` cambia al lector con `set local role` solo para ejecutar el SQL del modelo.
 -- Sin herencia: lavadero_app no recibe los permisos del lector, solo puede volverse él.

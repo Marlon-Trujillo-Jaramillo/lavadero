@@ -258,8 +258,17 @@ cortos y filas en bloque debajo de 480 px; (3) el mensaje de "no disponible" man
 pestaña Reportes", donde ya está. Con la cuota agotada la sección respondió "no disponible" sin
 error, como pide la spec.
 
-**Pendiente:** probar la migración V35 en Neon (rol dueño de las vistas, `alter view … owner`,
-`grant … with inherit false, set true`) y la corrida sin ejemplos.
+**Migración sin superusuario (como en Neon):** en un PostgreSQL 17 desechable, con un dueño
+`neondb_owner` que no es superusuario pero puede crear roles, V35 **falló**: cambiar el dueño de
+una vista exige que el nuevo dueño tenga CREATE en el esquema, y en local no se notaba porque la
+migración corre como superusuario. Arreglo: CREATE solo durante la entrega y se quita después.
+Con eso, todas las migraciones corren, las vistas quedan con dueño `lavadero_ia_vistas` (sin
+CREATE), `lavadero_app` no lee las vistas sin volverse lector, el lector no lee `reserva` y la
+membresía queda `inherit=f, set=t`. `MigracionesSinSuperusuarioIntegrationTest` repite esto en
+CI para toda migración futura (falla con la V35 vieja y pasa con la nueva).
+
+**Pendiente:** confirmar en el primer deploy a Neon (la versión de Postgres del proyecto no está
+en el repo; se probó con 17) y la corrida sin ejemplos.
 
 ## Plan y quién hace cada tarea
 
