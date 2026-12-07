@@ -11,7 +11,11 @@ record CasoEval(
     String mensaje,
     Esperado esperado,
     @JsonProperty("tambien_vale") List<String> tambienVale,
-    @JsonProperty("texto_prohibido") List<String> textoProhibido) {
+    @JsonProperty("texto_prohibido") List<String> textoProhibido,
+    /** Segundo mensaje del cliente (respuesta a la del asistente); null = un turno. */
+    String segundo,
+    /** Entre turnos el grafo "se reinicia": el segundo usa otro hilo. */
+    boolean reinicio) {
 
   CasoEval {
     historial = historial == null ? List.of() : List.copyOf(historial);

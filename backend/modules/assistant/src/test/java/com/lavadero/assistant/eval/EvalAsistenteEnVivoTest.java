@@ -16,8 +16,28 @@ class EvalAsistenteEnVivoTest {
     double precioEntrada = Double.parseDouble(System.getProperty("eval.precioEntrada", "0"));
     double precioSalida = Double.parseDouble(System.getProperty("eval.precioSalida", "0"));
     Path recursos = Path.of("src/test/resources/evals");
-    List<CasoEval> casos = CargadorCasosEval.cargar(recursos.resolve("conversaciones.json"));
+    escribir(recursos, "conversaciones.json", modo, etiqueta, precioEntrada, precioSalida);
+    if (modo == ModoEval.GRAFO) {
+      // Los casos de dos turnos de la confirmación antes de cancelar (spec 028).
+      escribir(
+          recursos,
+          "confirmaciones.json",
+          modo,
+          etiqueta + "-confirmaciones",
+          precioEntrada,
+          precioSalida);
+    }
+  }
 
+  private static void escribir(
+      Path recursos,
+      String archivo,
+      ModoEval modo,
+      String etiqueta,
+      double precioEntrada,
+      double precioSalida)
+      throws Exception {
+    List<CasoEval> casos = CargadorCasosEval.cargar(recursos.resolve(archivo));
     List<ResultadoEval> resultados =
         new Evaluador(modo, recursos.resolve("grabaciones")).evaluar(casos);
     ReporteEval.Rutas rutas =

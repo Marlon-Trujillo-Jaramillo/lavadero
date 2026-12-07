@@ -1,0 +1,30 @@
+name: asistente-grafo-ci
+
+on:
+  push:
+    paths: ['asistente_grafo/**', '.github/workflows/asistente-grafo-ci.yml']
+  pull_request:
+    paths: ['asistente_grafo/**', '.github/workflows/asistente-grafo-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: asistente_grafo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: asistente_grafo/uv.lock
+      # Sin llave de Groq: las pruebas usan un modelo falso.
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      # Render instala desde requirements.txt: debe coincidir con uv.lock.
+      - run: uv export --no-dev --no-hashes --no-header --frozen -q | diff - requirements.txt

@@ -14,7 +14,10 @@ import static org.mockito.Mockito.when;
 import com.lavadero.assistant.application.command.ResponderMensajeCommand;
 import com.lavadero.assistant.application.dto.RespuestaAsistenteDto;
 import com.lavadero.assistant.application.port.CuotaIa;
+import com.lavadero.assistant.application.port.DecisionGrafo;
+import com.lavadero.assistant.application.port.DecisionGrafo.Tipo;
 import com.lavadero.assistant.application.port.FirmaTurnos;
+import com.lavadero.assistant.application.port.GrafoAsistente;
 import com.lavadero.assistant.application.port.ModeloConversacional;
 import com.lavadero.assistant.application.port.RespuestaIntencion;
 import com.lavadero.assistant.application.port.TurnoModelo;
@@ -28,6 +31,7 @@ import com.lavadero.assistant.domain.model.Intencion;
 import com.lavadero.assistant.domain.model.Intencion.Accion;
 import com.lavadero.assistant.domain.model.MensajeChat;
 import com.lavadero.catalog.application.dto.ServicioDto;
+import com.lavadero.scheduling.application.dto.ReservaDto;
 import com.lavadero.scheduling.application.usecase.ObtenerFichaClienteUseCase;
 import com.lavadero.shared.application.exception.NotFoundException;
 import com.lavadero.shared.security.TenantContext;
@@ -35,12 +39,16 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +58,7 @@ class ResponderMensajeUseCaseTest {
   private static final UUID CLIENTE = UUID.randomUUID();
 
   private final ModeloConversacional modelo = mock(ModeloConversacional.class);
+  private final GrafoAsistente grafo = mock(GrafoAsistente.class);
   private final CuotaIa cuota = mock(CuotaIa.class);
   private final HerramientasLavadero herramientas = mock(HerramientasLavadero.class);
   private final InterpreteReglas interprete = mock(InterpreteReglas.class);
@@ -71,8 +80,10 @@ class ResponderMensajeUseCaseTest {
         }
       };
 
+  private static final ZoneId BOGOTA = ZoneId.of("America/Bogota");
   private static final Clock RELOJ =
       Clock.fixed(Instant.parse("2026-12-01T15:00:00Z"), ZoneOffset.UTC);
+  private static final LocalDateTime INICIO = LocalDateTime.of(2026, 12, 12, 16, 30);
 
   private final ResponderMensajeUseCase useCase =
       new ResponderMensajeUseCase(
@@ -84,12 +95,15 @@ class ResponderMensajeUseCaseTest {
           new InstruccionesModelo(herramientas, RELOJ),
           ficha,
           firma,
-          new ValidadorIntencion(RELOJ));
+          new ValidadorIntencion(RELOJ),
+          grafo,
+          RELOJ);
 
   @BeforeEach
   void setUp() {
     TenantContext.set(UUID.randomUUID());
     when(cuota.consumir(any(), any())).thenReturn(true);
+    when(grafo.decidir(any(), anyList(), anyList(), any(), any())).thenReturn(Optional.empty());
     when(interprete.interpretar(any(), anyList())).thenReturn(DE_REGLAS);
     when(ejecutor.actuar(any(), any())).thenReturn("respuesta del motor");
     when(ejecutor.actuar(any(), eq(DE_REGLAS))).thenReturn("respuesta de reglas");
@@ -232,6 +246,7 @@ class ResponderMensajeUseCaseTest {
 
     assertThat(respuesta.motor()).isEqualTo("reglas");
     verify(modelo, never()).intencion(anyList(), anyList());
+    verify(grafo, never()).decidir(any(), anyList(), anyList(), any(), any());
   }
 
   @Test
@@ -296,6 +311,341 @@ class ResponderMensajeUseCaseTest {
     useCase.execute(comando("hola", false));
 
     verify(cuota).consumir(TenantContext.requerido(), CLIENTE);
+  }
+
+  @Test
+  void unaIntencionValidaDelGrafoSeEjecutaConMotorGrafo() {
+    Intencion intencion = Intencion.de(Accion.OTRA);
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(Tipo.INTENCION, intencion, null, null, RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("otra cosa", false));
+
+    assertThat(respuesta)
+        .isEqualTo(
+            new RespuestaAsistenteDto("respuesta del motor", "grafo", "ok:respuesta del motor"));
+    verify(ejecutor).actuar(CLIENTE, intencion);
+    verify(modelo, never()).intencion(anyList(), anyList());
+    verify(interprete, never()).interpretar(any(), anyList());
+  }
+
+  @Test
+  void unaIntencionInvalidaDelGrafoCaeAReglasSinLlamarAlModeloJava() {
+    Intencion intencion = new Intencion(Accion.CANCELAR, null, null, null, 2);
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(Tipo.INTENCION, intencion, null, null, RespuestaIntencion.Uso.NINGUNO));
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of());
+
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("cancela la 2", false));
+
+    assertThat(respuesta.motor()).isEqualTo("reglas");
+    assertThat(respuesta.texto()).isEqualTo("respuesta de reglas");
+    verify(modelo, never()).intencion(anyList(), anyList());
+    verify(ejecutor, never()).actuar(CLIENTE, intencion);
+    verify(interprete).interpretar(eq("cancela la 2"), anyList());
+  }
+
+  @Test
+  void sinIntencionEnElGrafoCaeAReglasSinLlamarAlModeloJava() {
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(Tipo.SIN_INTENCION, null, null, null, RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("mensaje ambiguo", false));
+
+    assertThat(respuesta.motor()).isEqualTo("reglas");
+    assertThat(respuesta.texto()).isEqualTo("respuesta de reglas");
+    verify(modelo, never()).intencion(anyList(), anyList());
+    verify(interprete).interpretar(eq("mensaje ambiguo"), anyList());
+  }
+
+  @Test
+  void sinCatalogoNoSeIntentaElGrafoNiElModelo() {
+    when(herramientas.servicios()).thenReturn(List.of());
+
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("hola", false));
+
+    assertThat(respuesta.motor()).isEqualTo("reglas");
+    verify(grafo, never()).decidir(any(), anyList(), anyList(), any(), any());
+    verify(modelo, never()).intencion(anyList(), anyList());
+  }
+
+  @Test
+  void unaCancelacionDescartadaRespondeElTextoExactoConMotorGrafo() {
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(
+            Tipo.CANCELACION_DESCARTADA, null, null, null, RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("mejor no", false));
+
+    assertThat(respuesta)
+        .isEqualTo(
+            new RespuestaAsistenteDto(
+                "Listo, no cancelé nada. Tu reserva sigue en pie.",
+                "grafo",
+                "ok:Listo, no cancelé nada. Tu reserva sigue en pie."));
+    verify(modelo, never()).intencion(anyList(), anyList());
+    verify(interprete, never()).interpretar(any(), anyList());
+  }
+
+  @Test
+  void unaConfirmacionDelGrafoUsaLaReservaFrescaYRedactaElEjecutorReal() {
+    ServicioDto servicio = servicio("Lavado básico");
+    ReservaDto reserva = reserva(servicio, INICIO.atZone(BOGOTA).toInstant());
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of(reserva));
+    when(herramientas.nombreServicio(servicio.id())).thenReturn(servicio.nombre());
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(
+            Tipo.CONFIRMAR_CANCELACION, null, 1, INICIO, RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta =
+        useCaseConEjecutorReal().execute(comando("cancela la 1", false));
+
+    assertThat(respuesta.motor()).isEqualTo("grafo");
+    assertThat(respuesta.texto())
+        .isEqualTo(
+            "¿Confirmas que cancelo tu reserva del sábado 12 de diciembre a las 4:30 p.m. "
+                + "(Lavado básico)? Responde sí o no.");
+    verify(herramientas, never()).cancelar(any(), any());
+  }
+
+  @Test
+  void unaConfirmacionConLaListaReordenadaUsaElInicioYNoElNumero() {
+    ServicioDto servicioDelNumero = servicio("Lavado premium");
+    ServicioDto servicioDelInicio = servicio("Lavado básico");
+    ReservaDto reservaDelNumero =
+        reserva(servicioDelNumero, INICIO.plusDays(1).atZone(BOGOTA).toInstant());
+    ReservaDto reservaDelInicio = reserva(servicioDelInicio, INICIO.atZone(BOGOTA).toInstant());
+    when(herramientas.proximasReservas(CLIENTE))
+        .thenReturn(List.of(reservaDelNumero, reservaDelInicio));
+    when(herramientas.nombreServicio(servicioDelNumero.id()))
+        .thenReturn(servicioDelNumero.nombre());
+    when(herramientas.nombreServicio(servicioDelInicio.id()))
+        .thenReturn(servicioDelInicio.nombre());
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(
+            Tipo.CONFIRMAR_CANCELACION, null, 1, INICIO, RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta =
+        useCaseConEjecutorReal().execute(comando("cancela la 1", false));
+
+    assertThat(respuesta.motor()).isEqualTo("grafo");
+    assertThat(respuesta.texto())
+        .isEqualTo(
+            "¿Confirmas que cancelo tu reserva del sábado 12 de diciembre a las 4:30 p.m. "
+                + "(Lavado básico)? Responde sí o no.");
+    verify(herramientas, never()).cancelar(any(), any());
+  }
+
+  @Test
+  void unaConfirmacionCuyoInicioYaNoExisteMuestraLaListaHabitual() {
+    ServicioDto servicio = servicio("Lavado básico");
+    ReservaDto reserva = reserva(servicio, INICIO.atZone(BOGOTA).toInstant());
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of(reserva));
+    when(herramientas.nombreServicio(servicio.id())).thenReturn(servicio.nombre());
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(
+            Tipo.CONFIRMAR_CANCELACION,
+            null,
+            1,
+            INICIO.plusMinutes(30),
+            RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta =
+        useCaseConEjecutorReal().execute(comando("cancela la 1", false));
+
+    assertThat(respuesta.texto())
+        .isEqualTo(
+            "No encuentro esa reserva. Estas son las tuyas:\n"
+                + "1. Lavado básico, sábado 12 de diciembre a las 4:30 p.m.");
+    verify(herramientas, never()).cancelar(any(), any());
+  }
+
+  @Test
+  void unaConfirmacionSinReservasUsaElTextoHabitualDeListaVacia() {
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of());
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(
+            Tipo.CONFIRMAR_CANCELACION, null, 1, INICIO, RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta =
+        useCaseConEjecutorReal().execute(comando("cancela la 1", false));
+
+    assertThat(respuesta.texto()).isEqualTo("No tienes reservas próximas para cancelar.");
+  }
+
+  @Test
+  void unaCancelacionConfirmadaBuscaPorInicioYNoConfiaEnElNumero() {
+    ServicioDto servicio = servicio("Lavado básico");
+    ReservaDto primera = reserva(servicio, INICIO.minusDays(1).atZone(BOGOTA).toInstant());
+    ReservaDto segunda = reserva(servicio, INICIO.atZone(BOGOTA).toInstant());
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of(primera, segunda));
+    when(herramientas.cancelar(CLIENTE, segunda.id())).thenReturn(segunda);
+    when(herramientas.nombreServicio(servicio.id())).thenReturn(servicio.nombre());
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(
+            Tipo.CANCELACION_CONFIRMADA, null, 1, INICIO, RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta =
+        useCaseConEjecutorReal()
+            .execute(new ResponderMensajeCommand(CLIENTE, conPregunta(), "sí", false));
+
+    assertThat(respuesta.motor()).isEqualTo("grafo");
+    assertThat(respuesta.texto())
+        .isEqualTo(
+            "Listo, cancelé tu reserva del sábado 12 de diciembre a las 4:30 p.m.. "
+                + "¡Te esperamos otro día!");
+    verify(herramientas).cancelar(CLIENTE, segunda.id());
+    verify(herramientas, never()).cancelar(CLIENTE, primera.id());
+    verify(modelo, never()).intencion(anyList(), anyList());
+  }
+
+  @Test
+  void unaCancelacionConfirmadaSinLaPreguntaFirmadaVuelveAPreguntarYNoCancela() {
+    ServicioDto servicio = servicio("Lavado básico");
+    ReservaDto reserva = reserva(servicio, INICIO.atZone(BOGOTA).toInstant());
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of(reserva));
+    when(herramientas.nombreServicio(servicio.id())).thenReturn(servicio.nombre());
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(
+            Tipo.CANCELACION_CONFIRMADA, null, 1, INICIO, RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta = useCaseConEjecutorReal().execute(comando("sí", false));
+
+    assertThat(respuesta.texto()).isEqualTo(PREGUNTA);
+    verify(herramientas, never()).cancelar(any(), any());
+  }
+
+  private static final String PREGUNTA =
+      "¿Confirmas que cancelo tu reserva del sábado 12 de diciembre a las 4:30 p.m. "
+          + "(Lavado básico)? Responde sí o no.";
+
+  private static List<MensajeChat> conPregunta() {
+    return List.of(
+        new MensajeChat(MensajeChat.Autor.CLIENTE, "cancela la 2"),
+        new MensajeChat(MensajeChat.Autor.ASISTENTE, PREGUNTA, "ok:" + PREGUNTA));
+  }
+
+  @Test
+  void unaCancelacionConfirmadaSinCoincidenciaMuestraLaListaHabitual() {
+    ServicioDto servicio = servicio("Lavado básico");
+    ReservaDto reserva = reserva(servicio, INICIO.atZone(BOGOTA).toInstant());
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of(reserva));
+    when(herramientas.nombreServicio(servicio.id())).thenReturn(servicio.nombre());
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(
+            Tipo.CANCELACION_CONFIRMADA,
+            null,
+            1,
+            INICIO.plusMinutes(30),
+            RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta = useCaseConEjecutorReal().execute(comando("sí", false));
+
+    assertThat(respuesta.texto())
+        .isEqualTo(
+            "No encuentro esa reserva. Estas son las tuyas:\n"
+                + "1. Lavado básico, sábado 12 de diciembre a las 4:30 p.m.");
+    verify(herramientas, never()).cancelar(any(), any());
+  }
+
+  @Test
+  void unaCancelacionConfirmadaSinReservasUsaElTextoHabitualDeListaVacia() {
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of());
+    cuandoElGrafoDevuelve(
+        new DecisionGrafo(
+            Tipo.CANCELACION_CONFIRMADA, null, 1, INICIO, RespuestaIntencion.Uso.NINGUNO));
+
+    RespuestaAsistenteDto respuesta = useCaseConEjecutorReal().execute(comando("sí", false));
+
+    assertThat(respuesta.texto()).isEqualTo("No tienes reservas próximas para cancelar.");
+    verify(herramientas, never()).cancelar(any(), any());
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void alGrafoLlegaLaConversacionDelModeloYLasReservasEnHoraLocal() {
+    AtomicReference<Object[]> llamadaGrafo = new AtomicReference<>();
+    when(grafo.decidir(any(), anyList(), anyList(), any(), any()))
+        .thenAnswer(
+            inv -> {
+              llamadaGrafo.set(inv.getArguments());
+              return Optional.empty();
+            });
+    List<List<TurnoModelo>> vistasModelo = new ArrayList<>();
+    when(modelo.intencion(anyList(), anyList()))
+        .thenAnswer(
+            inv -> {
+              vistasModelo.add(List.copyOf(inv.getArgument(0)));
+              return Optional.of(valida(Intencion.de(Accion.OTRA)));
+            });
+    ServicioDto servicio = servicio("Lavado básico");
+    ReservaDto reserva = reserva(servicio, INICIO.atZone(BOGOTA).toInstant());
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of(reserva));
+    List<MensajeChat> historial =
+        List.of(
+            new MensajeChat(MensajeChat.Autor.CLIENTE, "lavado mañana"),
+            new MensajeChat(MensajeChat.Autor.ASISTENTE, "¿Lo reservo?", "ok:¿Lo reservo?"));
+
+    useCase.execute(new ResponderMensajeCommand(CLIENTE, historial, "dale", false));
+
+    Object[] argumentos = llamadaGrafo.get();
+    assertThat(argumentos[0]).isEqualTo("ok:grafo-hilo:" + TenantContext.requerido());
+    assertThat((List<TurnoModelo>) argumentos[1]).isEqualTo(vistasModelo.getFirst());
+    assertThat((List<TurnoModelo>) argumentos[1]).endsWith(new TurnoModelo.Usuario("dale"));
+    assertThat((List<String>) argumentos[2]).containsExactly("Lavado básico", "Lavado premium");
+    assertThat(((Supplier<List<LocalDateTime>>) argumentos[3]).get()).containsExactly(INICIO);
+    assertThat(argumentos[4]).isEqualTo(LocalDateTime.of(2026, 12, 1, 10, 0));
+  }
+
+  @Test
+  void unGrafoVacioNoAgregaUnaConsultaDeReservasAlRespaldoActual() {
+    when(modelo.intencion(anyList(), anyList())).thenReturn(Optional.empty());
+
+    useCase.execute(comando("hola", false));
+
+    verify(herramientas, never()).proximasReservas(CLIENTE);
+  }
+
+  private void cuandoElGrafoDevuelve(DecisionGrafo decision) {
+    when(grafo.decidir(any(), anyList(), anyList(), any(), any()))
+        .thenReturn(Optional.of(decision));
+  }
+
+  private ResponderMensajeUseCase useCaseConEjecutorReal() {
+    return new ResponderMensajeUseCase(
+        modelo,
+        cuota,
+        herramientas,
+        interprete,
+        new EjecutorIntencion(herramientas),
+        new InstruccionesModelo(herramientas, RELOJ),
+        ficha,
+        firma,
+        new ValidadorIntencion(RELOJ),
+        grafo,
+        RELOJ);
+  }
+
+  private static ReservaDto reserva(ServicioDto servicio, Instant inicio) {
+    return new ReservaDto(
+        UUID.randomUUID(),
+        UUID.randomUUID(),
+        servicio.id(),
+        CLIENTE,
+        inicio,
+        inicio.plusSeconds(servicio.duracionEstimadaMinutos() * 60L),
+        servicio.duracionEstimadaMinutos(),
+        servicio.precio(),
+        "COP",
+        "PENDIENTE",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null);
   }
 
   private static RespuestaIntencion valida(Intencion intencion) {

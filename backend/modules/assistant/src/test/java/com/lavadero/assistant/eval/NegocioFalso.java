@@ -93,6 +93,16 @@ final class NegocioFalso extends HerramientasLavadero {
     return reservas;
   }
 
+  /**
+   * El inicio de las reservas próximas sin registrar efecto: es lo que el caso de uso le manda al
+   * grafo en cada turno, no una consulta que el cliente pidió.
+   */
+  List<LocalDateTime> iniciosProximos(UUID clienteId) {
+    return reservas(clienteId).stream()
+        .map(r -> r.fechaHoraInicio().atZone(ZONA).toLocalDateTime())
+        .toList();
+  }
+
   @Override
   public ReservaDto cancelar(UUID clienteId, UUID reservaId) {
     List<ReservaDto> reservas = reservas(clienteId);
@@ -103,6 +113,11 @@ final class NegocioFalso extends HerramientasLavadero {
       }
     }
     throw new ValidationException("La reserva no existe");
+  }
+
+  /** Para medir solo el efecto del segundo turno. */
+  void olvidarEfecto() {
+    efecto = EfectoNegocio.ninguno();
   }
 
   EfectoNegocio efecto() {

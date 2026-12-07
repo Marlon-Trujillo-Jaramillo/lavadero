@@ -49,3 +49,34 @@ services:
       # Asistente con IA (opcional): llave gratuita de Groq. Sin ella responde el motor de reglas.
       - key: LAVADERO_ASISTENTE_IA_API_KEY
         sync: false
+      # Grafo en Python (spec 028): apagado, ver el bloque comentado al final.
+      # - key: LAVADERO_ASISTENTE_GRAFO_URL
+      #   value: https://lavadero-demo-grafo.onrender.com
+      # - key: LAVADERO_ASISTENTE_GRAFO_TOKEN
+      #   fromService: {type: web, name: lavadero-demo-grafo, envVarKey: GRAFO_TOKEN}
+
+  # --- Grafo del asistente en Python (ADR 0002, spec 028) — APAGADO a propósito ---
+  # Las 750 horas gratis al mes son por cuenta y el backend de arriba ya gasta ~744 (el workflow
+  # demo-keepalive lo mantiene despierto). Encender este servicio puede pasar del límite y Render
+  # suspende TODOS los servicios gratis hasta el mes siguiente. Sin él, el backend usa el camino
+  # de Java (Groq directo → reglas). Para encenderlo: quitar los # de este bloque y de las dos
+  # variables LAVADERO_ASISTENTE_GRAFO_* del backend, o desplegarlo en otra cuenta/proveedor y
+  # poner su URL y token en el panel del backend.
+  #
+  # - type: web
+  #   name: lavadero-demo-grafo
+  #   runtime: python
+  #   plan: free
+  #   region: oregon
+  #   rootDir: asistente_grafo
+  #   buildCommand: pip install -r requirements.txt
+  #   startCommand: uvicorn --factory app.main:app_desde_entorno --host 0.0.0.0 --port $PORT
+  #   healthCheckPath: /salud
+  #   envVars:
+  #     - key: PYTHON_VERSION
+  #       value: "3.12.8"
+  #     - key: GRAFO_TOKEN
+  #       generateValue: true
+  #     # La misma llave gratuita de Groq del backend.
+  #     - key: GROQ_API_KEY
+  #       sync: false

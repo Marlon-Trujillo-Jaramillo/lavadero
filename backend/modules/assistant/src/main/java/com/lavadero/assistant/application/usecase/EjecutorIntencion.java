@@ -39,6 +39,52 @@ public class EjecutorIntencion {
     }
   }
 
+  /** "¿Confirmas…?" de la reserva próxima que empieza en {@code inicio} (la eligió el grafo). */
+  public String pedirConfirmacionCancelar(UUID clienteId, LocalDateTime inicio) {
+    try {
+      List<ReservaDto> reservas = herramientas.proximasReservas(clienteId);
+      return porInicio(reservas, inicio)
+          .map(this::textoConfirmacionCancelar)
+          .orElseGet(() -> reservaNoEncontrada(reservas));
+    } catch (ApplicationException e) {
+      return sinCompletar(e);
+    }
+  }
+
+  private String textoConfirmacionCancelar(ReservaDto reserva) {
+    return "¿Confirmas que cancelo tu reserva del %s (%s)? Responde sí o no."
+        .formatted(
+            FormatoAsistente.diaYHora(reserva.fechaHoraInicio()),
+            herramientas.nombreServicio(reserva.servicioId()));
+  }
+
+  /**
+   * Cancela por inicio, no por número: entre la pregunta y el "sí" la lista pudo cambiar. Solo
+   * cancela si {@code ultimaPregunta} (el último turno firmado del asistente) es justo el
+   * "¿Confirmas …?" de esa reserva; si no, vuelve a preguntar. Así ni un error del grafo cancela
+   * sin confirmar.
+   */
+  public String cancelarPorInicio(UUID clienteId, LocalDateTime inicio, String ultimaPregunta) {
+    try {
+      List<ReservaDto> reservas = herramientas.proximasReservas(clienteId);
+      Optional<ReservaDto> reserva = porInicio(reservas, inicio);
+      if (reserva.isEmpty()) {
+        return reservaNoEncontrada(reservas);
+      }
+      String pregunta = textoConfirmacionCancelar(reserva.get());
+      return pregunta.equals(ultimaPregunta) ? cancelar(clienteId, reserva.get()) : pregunta;
+    } catch (ApplicationException e) {
+      return sinCompletar(e);
+    }
+  }
+
+  private static Optional<ReservaDto> porInicio(List<ReservaDto> reservas, LocalDateTime inicio) {
+    return reservas.stream()
+        .filter(
+            r -> r.fechaHoraInicio().atZone(FormatoAsistente.ZONA).toLocalDateTime().equals(inicio))
+        .findFirst();
+  }
+
   public static String sinCompletar(ApplicationException e) {
     return "No pude completar eso: " + e.getMessage() + ". ¿Probamos con otro horario?";
   }
@@ -150,13 +196,21 @@ public class EjecutorIntencion {
   private String cancelarPorNumero(UUID clienteId, int numero) {
     List<ReservaDto> reservas = herramientas.proximasReservas(clienteId);
     if (numero < 1 || numero > reservas.size()) {
-      return reservas.isEmpty()
-          ? "No tienes reservas próximas para cancelar."
-          : "No encuentro esa reserva. Estas son las tuyas:\n" + enumerarReservas(reservas);
+      return reservaNoEncontrada(reservas);
     }
-    ReservaDto cancelada = herramientas.cancelar(clienteId, reservas.get(numero - 1).id());
+    return cancelar(clienteId, reservas.get(numero - 1));
+  }
+
+  private String cancelar(UUID clienteId, ReservaDto reserva) {
+    ReservaDto cancelada = herramientas.cancelar(clienteId, reserva.id());
     return "Listo, cancelé tu reserva del %s. ¡Te esperamos otro día!"
         .formatted(FormatoAsistente.diaYHora(cancelada.fechaHoraInicio()));
+  }
+
+  private String reservaNoEncontrada(List<ReservaDto> reservas) {
+    return reservas.isEmpty()
+        ? "No tienes reservas próximas para cancelar."
+        : "No encuentro esa reserva. Estas son las tuyas:\n" + enumerarReservas(reservas);
   }
 
   private String enumerarReservas(List<ReservaDto> reservas) {
