@@ -82,10 +82,12 @@ public class SecurityConfig {
                     // SUPER_ADMIN en el propio controlador.
                     .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/tenants")
                     .permitAll()
-                    // Web pública del negocio (spec 020): solo lectura, sin sesión, con tope
-                    // por IP en RateLimitFilter.
+                    // Web pública del negocio (specs 020 y 026): solo lectura, sin sesión, con
+                    // tope por IP en RateLimitFilter. Nombradas una por una, sin comodín abierto.
                     .requestMatchers(
-                        org.springframework.http.HttpMethod.GET, "/api/v1/publico/negocios/*")
+                        org.springframework.http.HttpMethod.GET,
+                        "/api/v1/publico/negocios/*",
+                        "/api/v1/publico/negocios/*/horarios-libres")
                     .permitAll()
                     .anyRequest()
                     .authenticated())
