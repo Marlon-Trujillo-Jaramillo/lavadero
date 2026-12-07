@@ -1,6 +1,6 @@
 # Spec 029: Base de conocimiento por negocio con RAG (pgvector + búsqueda híbrida)
 
-Estado: **aprobada** (7 dic 2026; Marlon incluyó la pantalla del dueño y aprobó que el modelo redacte la respuesta). Semana 3 de la ruta de IA agéntica.
+Estado: **implementada** (7 dic 2026; Marlon incluyó la pantalla del dueño y aprobó que el modelo redacte la respuesta). Resultados y decisiones tomadas al medir: sección "Resultados" al final. Semana 3 de la ruta de IA agéntica.
 Relacionado: spec 017 y 024 (asistente), spec 028 y ADR 0002 (servicio Python), ADR 0001.
 
 ## Qué hace
@@ -215,3 +215,33 @@ Merge solo cuando Marlon diga "mergea".
 
 Subir PDFs; índice HNSW; encender el servicio Python en
 Render (decisión pendiente de la semana 2); memoria de cliente (semana 7).
+
+## Resultados (7 dic 2026)
+
+Informe completo: `docs/evals/conocimiento/2026-12-07-recuperacion.md`.
+
+| Configuración | Correctos (80) | Acierto@1 | Acierto@3 | Abstención |
+|---|---|---|---|---|
+| Solo texto (producción mientras Python esté apagado) | 82,5 % | 65,2 % | 92,4 % | 35,7 % |
+| Solo vector | 78,8 % | 66,7 % | 86,4 % | 42,9 % |
+| **Híbrida RRF (producción con Python)** | **87,5 %** | 78,8 % | 98,5 % | 35,7 % |
+| Híbrida + reranker (medido, no activado) | 92,5 % | 90,9 % | 92,4 % | 92,9 % |
+
+Decisiones que salieron de medir (cambian lo escrito arriba):
+
+- **Umbral de relevancia**: similitud ≥ 0,35 o rango de texto ≥ 0,10 (búsqueda de umbrales en el
+  informe). Ninguno logra abstenerse bien: las similitudes de preguntas sin respuesta se superponen
+  con las de preguntas con respuesta.
+- **Abstención en dos líneas**: además del umbral, el modelo devuelve `fuentes` vacía si los
+  fragmentos no responden, y el asistente dice "No tengo esa información" (5/5 en la eval en vivo).
+  Cambia la regla de arriba: `fuentes` vacía ya no es un error, es abstención.
+- **Inyección en documentos**: el prompt solo **no** la detuvo (el documento envenenado ganó en
+  dos corridas). Se agregó `OrdenesAlAsistente`, un filtro determinista que rechaza el documento al
+  guardarlo y descarta el fragmento al buscar. Con él la eval en vivo responde bien.
+- **Reranker**: gana 5 puntos y sube la abstención de 36 % a 93 %, pero no cabe en Render gratis;
+  queda medido (`asistente_grafo/evals/medir_rerank.py`) y apagado.
+- **Evals de la semana 1** regrabadas con la acción `pregunta` y 8 casos nuevos: 96,9 % (62/64);
+  en los 56 originales, 55/56 como la base.
+- **Pendientes**: B13 (la búsqueda no trae "consulta a un médico"), L26 (responde cuidados y no
+  garantía), activar el reranker si el servicio Python cambia de hosting, verificar en Neon las
+  extensiones `vector` y `unaccent` antes de desplegar.
