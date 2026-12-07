@@ -146,7 +146,11 @@ Sin llave de Groq, con cuota agotada o con Groq caído: `no_disponible` y el men
 usa la pestaña Reportes". No hay motor de reglas aquí: un respaldo de reglas para SQL sería
 otro producto.
 
-### Pantalla (`admin_web`, pestaña "Pregúntale a tus números" en Reportes)
+### Pantalla (`admin_web`, sección "Pregúntale a tus números" arriba de Reportes)
+
+*Cambio al implementar:* sección y no pestaña. Reportes no tiene pestañas, y su selector de
+rango de fechas no aplica a las preguntas (cada pregunta trae su periodo).
+
 
 Campo de texto + 4 preguntas de ejemplo como chips, resultado como número grande (1 fila × 1
 columna) o tabla, botón plegable "Ver consulta" con el SQL en monoespaciada. Estados con los
@@ -231,7 +235,7 @@ cada diff.
 | 4 | Ejecutor (capas 3–5), caso de uso, endpoint, cuota | Sesión principal (toca rol y sesión SQL) |
 | 5 | Prompt + cliente `json_schema` (reusa `ModeloCompatibleOpenAi`) + reintento | Sesión principal |
 | 6 | Evaluador (2 configuraciones) y `EvalTextoSqlGrabadoTest` | `kimi-k3.1-pro`; mide la sesión principal |
-| 7 | Pestaña en Reportes de `admin_web` | `kimi-k3.1-pro` → `flutter-reviewer` → navegador 1920/390 |
+| 7 | Sección en Reportes de `admin_web` | `kimi-k3.1-pro` → `flutter-reviewer` → navegador 1920/390 |
 | 8 | Revisión: `rls-guardian`, `architecture-guardian`, subagente `sonnet` de seguridad sobre el diff | Subagentes |
 | 9 | Neon, ruta, Ideas.md, memoria | Sesión principal |
 
