@@ -9,6 +9,7 @@
  */
 import { crearGrano } from './grano';
 import {
+  ANCHO_TIQUETE,
   BAJO,
   PRODUCTOS,
   X_LECTOR,
@@ -529,9 +530,10 @@ function pintarImpresora(c: CanvasRenderingContext2D, p: number, lineas: string[
   c.fill();
   tinta(c, 2);
   // Texto: cada renglón sube con el papel; la tinta térmica no carga igual en cada letra.
-  c.font = `600 11.5px ${MONO}`;
+  // Letra a la medida del papel: 24 caracteres caben sin montarse (la monoespaciada mide ~0,6 em).
+  const paso = (pw - 14) / ANCHO_TIQUETE;
+  c.font = `600 ${(paso / 0.62).toFixed(2)}px ${MONO}`;
   c.textAlign = 'left';
-  const paso = (pw - 14) / 24;
   lineas.forEach((linea, k) => {
     const y = top + 14 + (k + 1) * RENGLON - 4;
     if (y > base - 2) return;

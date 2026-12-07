@@ -32,8 +32,8 @@ export const X_LECTOR = 560;
 export const X_EMPAQUE = [760, 838, 950, 1062] as const;
 const X_ENTRA = -170;
 
-const INICIO = 0.03;
-const TRAMO = 0.18;
+const INICIO = 0.02;
+const TRAMO = 0.19;
 /** Dentro del tramo de un producto: llega al lector, se detiene, se escanea y sigue. */
 const LLEGA_LECTOR = 0.42;
 const ESCANEA = 0.5;
@@ -100,11 +100,11 @@ const CIERRE = 3;
  */
 export function avanceTiquete(p: number): number {
   const productos = PRODUCTOS.reduce((s, _, i) => s + tramo(tDe(i, p), ESCANEA, 0.7), 0);
-  return 2 + productos + tramo(p, 0.78, 0.9) * CIERRE;
+  return 2 + productos + tramo(p, 0.76, 0.84) * CIERRE;
 }
 
 /** 0..1: el borde rasgado, al final del todo. */
-export const rasgado = (p: number): number => tramo(p, 0.9, 0.94);
+export const rasgado = (p: number): number => tramo(p, 0.84, 0.88);
 
 /** p en que el producto i queda escaneado. */
 export const momentoEscaneo = (i: number): number => INICIO + (i + ESCANEA) * TRAMO;
