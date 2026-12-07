@@ -1,6 +1,6 @@
 # Spec 027: El asistente como grafo de LangGraph (semana 2 de la ruta de IA)
 
-Estado: **borrador, espera aprobación de Marlon.** Decisión estructural: ADR 0002.
+Estado: **aprobada (6 dic 2026), implementada.** Decisión estructural: ADR 0002.
 
 ## Por qué
 
@@ -25,7 +25,7 @@ misma API compatible con OpenAI y el mismo `json_schema` strict de la spec 024 (
 mensajes        conversación (system con el prompt que manda Spring + turnos)
 servicios       nombres del catálogo
 reservas        inicio (fecha y hora) de cada reserva próxima, en orden: #1, #2…
-hoy             fecha de hoy (America/Bogota), la manda Spring
+ahora           fecha y hora de Colombia ("2026-12-09T10:00"), la manda Spring
 intencion       la última intención leída (o null)
 errores         por qué no sirve (lista vacía = sirve)
 intentos        cuántas veces se llamó al modelo en este turno
@@ -45,7 +45,7 @@ START → entender ──► validar ──┬─ sirve y es CANCELAR con númer
 - `entender`: llama a Groq. **RetryPolicy** de LangGraph (máx. 2 intentos, solo errores de red,
   5xx y timeouts; un 429 no se reintenta: es la cuota gratuita). Si igual falla → `sin_intencion`.
 - `validar`: lo mismo que `ValidadorIntencion` en Java (servicio del catálogo, fecha AAAA-MM-DD
-  no pasada respecto a `hoy`, hora HH:MM, número de reserva entre 1 y cuántas `reservas` hay).
+  no pasada respecto a `ahora`, a lo sumo 60 días; hora de 05:00 a 22:00 y no pasada si es hoy, hora HH:MM, número de reserva entre 1 y cuántas `reservas` hay).
 - reintento: flecha condicional de vuelta a `entender`, con los errores como mensaje (igual que
   hoy). Es el **reintento semántico**; el RetryPolicy es el **técnico**.
 - `confirmar`: llama a `interrupt({"accion": "CANCELAR", "numeroReserva": n, "inicio": reservas[n-1]})`. El grafo se
@@ -62,7 +62,7 @@ START → entender ──► validar ──┬─ sirve y es CANCELAR con númer
 
 **API** (todas con cabecera `X-Grafo-Token`; sin ella o distinta → 401):
 
-- `POST /turno` → `{thread_id, mensajes, servicios, reservas, hoy}`. Si el `thread_id` tiene una
+- `POST /turno` → `{thread_id, mensajes, servicios, reservas, ahora}`. Si el `thread_id` tiene una
   confirmación pendiente y vigente, reanuda con el último mensaje; si no, empieza un turno nuevo.
   Responde:
   - `{"tipo": "intencion", "intencion": {...}, "uso": {...}}`
@@ -93,7 +93,7 @@ id estable por cliente, que no revela ids internos.
 
 ### 3. Render y CI
 
-- `render.yaml`: servicio `lavadero-demo-grafo` (`runtime: python`, `plan: free`, `rootDir:
+- `render.yaml`: servicio `lavadero-demo-grafo` **comentado (apagado)**: las 750 h gratis son por cuenta y el backend ya gasta ~744 con `demo-keepalive`; encenderlo puede suspender todo el demo. Se instala con `pip install -r requirements.txt` (exportado de `uv.lock`; el CI revisa que coincidan). Forma: (`runtime: python`, `plan: free`, `rootDir:
   asistente_grafo`, `healthCheckPath: /salud`). `GRAFO_TOKEN` con `generateValue: true`; el
   backend lo lee con `fromService`. `GROQ_API_KEY` con `sync: false`.
 - `.github/workflows/`: job `asistente-grafo` (`uv sync`, `ruff check`, `pytest`) con filtro de
@@ -170,7 +170,7 @@ delegada lleva sus archivos permitidos, su criterio de aceptación y "sin commit
 | 2 | FastAPI: `/turno`, `/salud`, token, cliente Groq con `httpx` + pruebas | `asistente_grafo/app/**`, `tests/` | `opencode … kimi-k3.1-pro` | pytest y ruff en verde |
 | 3 | Spring: puerto, adaptador con circuito, caso de uso, plantillas + pruebas | `backend/modules/assistant/**` | `opencode … kimi-k3.1-pro`; revisa `architecture-guardian` | `:modules:assistant:test` y ArchUnit en verde |
 | 4 | Arnés de evals `--grafo` + `confirmaciones.json` | `backend/modules/assistant/src/test/**`, `scripts/` | sesión principal (casos revisados por Marlon antes de medir) | corre contra el servicio local |
-| 5 | `render.yaml` + workflow de CI | `render.yaml`, `.github/workflows/` | `opencode … mimo-v2.6-flash` | CI verde en el PR |
+| 5 | `render.yaml` + workflow de CI | `render.yaml`, `.github/workflows/` | sesión principal (eran ~30 líneas; delegarlo costaba más que escribirlo) | CI verde en el PR |
 | 6 | Corrida en vivo, informe, ruta e `Ideas.md` | `docs/evals/`, ruta | sesión principal | cifras pegadas en el PR |
 | 7 | Despliegue en Render y prueba a mano en `demo` | panel de Render | Marlon (crea el servicio desde el Blueprint) | 3 mensajes en el simulador |
 

@@ -2,7 +2,7 @@
 
 ## Estado
 
-Propuesto (6 dic 2026). Spec: `docs/specs/027-asistente-grafo-langgraph.md`.
+Aceptado (6 dic 2026). Spec: `docs/specs/027-asistente-grafo-langgraph.md`.
 
 ## Contexto
 
@@ -59,6 +59,12 @@ Nada más. Fronteras:
   panel.
 - Spring lo llama por la URL pública `https://<servicio>.onrender.com` (la red privada de Render
   no recibe tráfico en servicios gratis; **verificar al desplegar**).
+- **Verificado al implementar (6 dic 2026):** las 750 horas gratis al mes son por cuenta, y
+  `demo-keepalive` ya mantiene despierto el backend (~744 h en diciembre). Si se pasa del límite,
+  Render suspende todos los servicios gratis hasta el mes siguiente. Por eso el servicio queda
+  **comentado en `render.yaml`** (apagado) y el backend usa el camino de Java. Para encenderlo
+  hay dos caminos: quitar el keepalive del backend, o desplegar el grafo en otra cuenta o en otro
+  proveedor gratis.
 - Costos y límites de la capa gratis (de la documentación de Render; verificar al desplegar):
   el servicio se duerme tras 15 min sin tráfico y despertar tarda del orden de un minuto; las
   horas gratis (750 al mes) son **por cuenta, compartidas** con el backend. Como solo despierta
