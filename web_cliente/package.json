@@ -8,7 +8,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "NEGOCIO_FIXTURES=1 NEXT_PUBLIC_HORARIOS_FIXTURE=1 NEXT_PUBLIC_NEGOCIO_WHATSAPP=573233075596 next build && playwright test"
+    "e2e": "NEGOCIO_FIXTURES=1 NEXT_PUBLIC_HORARIOS_FIXTURE=1 NEXT_PUBLIC_NEGOCIO_WHATSAPP=573233075596 next build && playwright test",
+    "escenas": "node scripts/escenas.mjs"
   },
   "dependencies": {
     "gsap": "3.15.1",
@@ -27,6 +28,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.0",
     "jsdom": "31.0.1",
