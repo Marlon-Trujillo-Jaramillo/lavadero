@@ -99,6 +99,10 @@ lavadero:
   # Groq en su capa gratuita. Sin llave responde solo el motor de reglas (sin IA y sin costo).
   # La llave NUNCA va aquí: viene de LAVADERO_ASISTENTE_IA_API_KEY.
   asistente:
+    # URL o token vacíos deshabilitan el grafo y se usa el camino actual de Java.
+    grafo:
+      url: ${LAVADERO_ASISTENTE_GRAFO_URL:}
+      token: ${LAVADERO_ASISTENTE_GRAFO_TOKEN:}
     ia:
       base-url: ${LAVADERO_ASISTENTE_IA_BASE_URL:https://api.groq.com/openai/v1}
       api-key: ${LAVADERO_ASISTENTE_IA_API_KEY:}

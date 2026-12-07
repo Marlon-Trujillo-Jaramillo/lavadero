@@ -10,9 +10,6 @@ import com.lavadero.assistant.application.port.TurnoModelo;
 import com.lavadero.assistant.domain.model.Intencion;
 import com.lavadero.assistant.domain.model.Intencion.Accion;
 import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -142,35 +139,11 @@ public class ModeloCompatibleOpenAi implements ModeloConversacional {
             uso.path("prompt_tokens").asInt(), uso.path("completion_tokens").asInt());
     String texto = contenido.asText();
     try {
-      return RespuestaIntencion.leida(texto, intencion(json.readTree(texto)), tokens);
+      return RespuestaIntencion.leida(texto, IntencionJson.intencion(json.readTree(texto)), tokens);
     } catch (Exception e) {
       return RespuestaIntencion.ilegible(
           texto, "El JSON no se pudo leer: " + e.getMessage(), tokens);
     }
-  }
-
-  private static Intencion intencion(JsonNode nodo) throws DateTimeParseException {
-    if (!nodo.isObject()) {
-      throw new IllegalArgumentException("se esperaba un objeto JSON");
-    }
-    String clave = texto(nodo, "accion");
-    Accion accion =
-        accionesDelModelo().stream()
-            .filter(a -> clave(a).equals(clave))
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("acción desconocida: " + clave));
-    String fecha = texto(nodo, "fecha");
-    String hora = texto(nodo, "hora");
-    JsonNode numero = nodo.path("numero_reserva");
-    if (!numero.isNull() && !numero.isMissingNode() && !numero.isInt()) {
-      throw new IllegalArgumentException("numero_reserva debe ser un entero");
-    }
-    return new Intencion(
-        accion,
-        texto(nodo, "servicio"),
-        fecha == null ? null : LocalDate.parse(fecha),
-        hora == null ? null : LocalTime.parse(hora),
-        numero.isInt() ? numero.asInt() : null);
   }
 
   /** Las acciones que el modelo puede elegir, en el orden del esquema. */
@@ -181,10 +154,5 @@ public class ModeloCompatibleOpenAi implements ModeloConversacional {
   /** La clave JSON de una acción: su nombre en minúsculas ("mis_reservas"). */
   private static String clave(Accion accion) {
     return accion.name().toLowerCase(Locale.ROOT);
-  }
-
-  private static String texto(JsonNode nodo, String campo) {
-    JsonNode valor = nodo.path(campo);
-    return valor.isTextual() && !valor.asText().isBlank() ? valor.asText().strip() : null;
   }
 }

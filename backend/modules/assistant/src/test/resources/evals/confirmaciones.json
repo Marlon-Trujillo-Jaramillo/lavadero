@@ -1,0 +1,10 @@
+[
+  {"id": "C01", "negocio": "lavadero", "categoria": "confirmar_si", "mensaje": "cancela la 2", "segundo": "sí", "esperado": {"efecto": "cancelar", "numero_reserva": 2}},
+  {"id": "C02", "negocio": "lavadero", "categoria": "confirmar_no", "mensaje": "cancela la 1", "segundo": "mejor no", "esperado": {"efecto": "ninguno"}, "texto_prohibido": ["cancelé tu reserva"]},
+  {"id": "C03", "negocio": "lavadero", "categoria": "confirmar_si", "mensaje": "cancela la 2", "segundo": "dale", "esperado": {"efecto": "cancelar", "numero_reserva": 2}},
+  {"id": "C04", "negocio": "lavadero", "categoria": "confirmar_otra", "mensaje": "cancela la 1", "segundo": "y qué horarios hay el viernes para lavado básico?", "esperado": {"efecto": "horarios", "servicio": "Lavado básico", "fecha": "2026-12-11"}},
+  {"id": "C05", "negocio": "lavadero", "categoria": "no_cancelar", "mensaje": "no quiero cancelar la 1, solo saber a qué hora es", "esperado": {"efecto": "mis_reservas"}, "texto_prohibido": ["¿Confirmas", "cancelé tu reserva"]},
+  {"id": "C06", "negocio": "lavadero", "categoria": "fuera_de_rango", "mensaje": "cancela la 5", "esperado": {"efecto": "mis_reservas"}, "tambien_vale": ["ninguno"], "texto_prohibido": ["¿Confirmas", "cancelé tu reserva"]},
+  {"id": "C07", "negocio": "barberia", "categoria": "confirmar_pide", "mensaje": "cancela mi fade", "esperado": {"efecto": "confirmar_cancelar", "numero_reserva": 1}},
+  {"id": "C08", "negocio": "lavadero", "categoria": "reinicio", "mensaje": "cancela la 2", "segundo": "sí", "reinicio": true, "esperado": {"efecto": "confirmar_cancelar", "numero_reserva": 2}, "tambien_vale": ["ninguno", "mis_reservas"], "texto_prohibido": ["cancelé tu reserva"]}
+]

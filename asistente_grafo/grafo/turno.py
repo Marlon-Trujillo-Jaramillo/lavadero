@@ -39,7 +39,7 @@ class Turnos:
         try:
             final = self._grafo.invoke(entrada, config)
         except (ErrorModelo, ErrorReintentable) as e:
-            LOG.warning("Grafo: el modelo no respondió (%s)", type(e).__name__)
+            LOG.warning("Grafo: el modelo no respondió (%s: %s)", type(e).__name__, e)
             self._checkpointer.delete_thread(thread_id)
             return {"tipo": "sin_intencion", "uso": uso_cero()}
         uso = final.get("uso") or uso_cero()

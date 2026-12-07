@@ -3,7 +3,9 @@ package com.lavadero.assistant.application.usecase;
 import com.lavadero.assistant.application.command.ResponderMensajeCommand;
 import com.lavadero.assistant.application.dto.RespuestaAsistenteDto;
 import com.lavadero.assistant.application.port.CuotaIa;
+import com.lavadero.assistant.application.port.DecisionGrafo;
 import com.lavadero.assistant.application.port.FirmaTurnos;
+import com.lavadero.assistant.application.port.GrafoAsistente;
 import com.lavadero.assistant.application.port.ModeloConversacional;
 import com.lavadero.assistant.application.port.RespuestaIntencion;
 import com.lavadero.assistant.application.port.TurnoModelo;
@@ -16,6 +18,8 @@ import com.lavadero.shared.application.UseCase;
 import com.lavadero.shared.application.exception.ApplicationException;
 import com.lavadero.shared.security.AlcanceSucursal;
 import com.lavadero.shared.security.TenantContext;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -23,11 +27,11 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * Responde un mensaje del cliente. Primero le pide al modelo de lenguaje (si hay cuota) solo la
- * {@link Intencion} en JSON; el backend la valida y, si es válida, actúa y redacta con el {@link
- * EjecutorIntencion}. Si el JSON no se lee o no pasa la validación, hace UN reintento mandándole
- * los errores; si vuelve a fallar (o no hay modelo, se agotó la cuota o falla), responden las
- * reglas: el cliente siempre recibe respuesta.
+ * Responde un mensaje del cliente. Con cuota y catálogo prueba primero el grafo; si no está
+ * disponible, le pide al modelo de lenguaje solo la {@link Intencion} en JSON. El backend siempre
+ * la valida y, si es válida, actúa y redacta con el {@link EjecutorIntencion}. El camino directo
+ * del modelo hace UN reintento con los errores; cualquier fallo termina en las reglas: el cliente
+ * siempre recibe respuesta.
  *
  * <p>El historial lo manda el cliente: se descartan los turnos "asistente" sin firma válida (no
  * puede inventar un "ya confirmaste") y al modelo llegan solo los últimos {@value #TURNOS_MAX}, de
@@ -52,6 +56,8 @@ public class ResponderMensajeUseCase
   private final ObtenerFichaClienteUseCase obtenerFichaCliente;
   private final FirmaTurnos firma;
   private final ValidadorIntencion validador;
+  private final GrafoAsistente grafo;
+  private final Clock reloj;
 
   public ResponderMensajeUseCase(
       ModeloConversacional modelo,
@@ -62,7 +68,9 @@ public class ResponderMensajeUseCase
       InstruccionesModelo instrucciones,
       ObtenerFichaClienteUseCase obtenerFichaCliente,
       FirmaTurnos firma,
-      ValidadorIntencion validador) {
+      ValidadorIntencion validador,
+      GrafoAsistente grafo,
+      Clock reloj) {
     this.modelo = modelo;
     this.cuota = cuota;
     this.herramientas = herramientas;
@@ -72,6 +80,8 @@ public class ResponderMensajeUseCase
     this.obtenerFichaCliente = obtenerFichaCliente;
     this.firma = firma;
     this.validador = validador;
+    this.grafo = grafo;
+    this.reloj = reloj;
   }
 
   @Override
@@ -84,12 +94,92 @@ public class ResponderMensajeUseCase
     }
     List<MensajeChat> historial = historialConfiable(input);
     if (cuota.consumir(TenantContext.requerido(), input.clienteId())) {
-      Optional<String> conIa = conModelo(input, historial);
-      if (conIa.isPresent()) {
-        return respuesta(input, conIa.get(), RespuestaAsistenteDto.MOTOR_IA);
+      List<String> nombres = herramientas.servicios().stream().map(ServicioDto::nombre).toList();
+      if (!nombres.isEmpty()) {
+        Optional<DecisionGrafo> decision = conGrafo(input, historial, nombres);
+        if (decision.isPresent()) {
+          return respuestaConGrafo(input, historial, nombres, decision.get());
+        }
+        Optional<String> conIa = conModelo(input, historial, nombres);
+        if (conIa.isPresent()) {
+          return respuesta(input, conIa.get(), RespuestaAsistenteDto.MOTOR_IA);
+        }
       }
     }
     return respuesta(input, conReglas(input, historial), RespuestaAsistenteDto.MOTOR_REGLAS);
+  }
+
+  private RespuestaAsistenteDto respuestaConGrafo(
+      ResponderMensajeCommand input,
+      List<MensajeChat> historial,
+      List<String> nombres,
+      DecisionGrafo decision) {
+    return switch (decision.tipo()) {
+      case INTENCION -> respuestaConIntencionDelGrafo(input, historial, nombres, decision);
+      case CONFIRMAR_CANCELACION ->
+          respuesta(
+              input,
+              ejecutor.pedirConfirmacionCancelar(input.clienteId(), decision.inicio()),
+              RespuestaAsistenteDto.MOTOR_GRAFO);
+      case CANCELACION_CONFIRMADA ->
+          respuesta(
+              input,
+              ejecutor.cancelarPorInicio(
+                  input.clienteId(), decision.inicio(), ultimoDelAsistente(historial)),
+              RespuestaAsistenteDto.MOTOR_GRAFO);
+      case CANCELACION_DESCARTADA ->
+          respuesta(
+              input,
+              "Listo, no cancelé nada. Tu reserva sigue en pie.",
+              RespuestaAsistenteDto.MOTOR_GRAFO);
+      case SIN_INTENCION ->
+          respuesta(input, conReglas(input, historial), RespuestaAsistenteDto.MOTOR_REGLAS);
+    };
+  }
+
+  private RespuestaAsistenteDto respuestaConIntencionDelGrafo(
+      ResponderMensajeCommand input,
+      List<MensajeChat> historial,
+      List<String> nombres,
+      DecisionGrafo decision) {
+    List<String> errores =
+        validador.validar(
+            decision.intencion(),
+            nombres,
+            () -> herramientas.proximasReservas(input.clienteId()).size());
+    return errores.isEmpty()
+        ? respuesta(
+            input,
+            ejecutor.actuar(input.clienteId(), decision.intencion()),
+            RespuestaAsistenteDto.MOTOR_GRAFO)
+        : respuesta(input, conReglas(input, historial), RespuestaAsistenteDto.MOTOR_REGLAS);
+  }
+
+  private Optional<DecisionGrafo> conGrafo(
+      ResponderMensajeCommand input, List<MensajeChat> historial, List<String> nombres) {
+    String threadId = firma.firmar(input.clienteId(), "grafo-hilo:" + TenantContext.requerido());
+    return grafo.decidir(
+        threadId,
+        conversacion(input, historial, nombres),
+        nombres,
+        () -> reservasParaGrafo(input.clienteId()),
+        LocalDateTime.now(reloj.withZone(FormatoAsistente.ZONA)));
+  }
+
+  /** El último turno firmado del asistente (el historial ya viene filtrado por firma). */
+  private static String ultimoDelAsistente(List<MensajeChat> historial) {
+    for (int i = historial.size() - 1; i >= 0; i--) {
+      if (!historial.get(i).esDelCliente()) {
+        return historial.get(i).texto();
+      }
+    }
+    return null;
+  }
+
+  private List<LocalDateTime> reservasParaGrafo(UUID clienteId) {
+    return herramientas.proximasReservas(clienteId).stream()
+        .map(r -> r.fechaHoraInicio().atZone(FormatoAsistente.ZONA).toLocalDateTime())
+        .toList();
   }
 
   private String conReglas(ResponderMensajeCommand input, List<MensajeChat> historial) {
@@ -122,11 +212,8 @@ public class ResponderMensajeUseCase
         .toList();
   }
 
-  private Optional<String> conModelo(ResponderMensajeCommand input, List<MensajeChat> historial) {
-    List<String> nombres = herramientas.servicios().stream().map(ServicioDto::nombre).toList();
-    if (nombres.isEmpty()) {
-      return Optional.empty();
-    }
+  private List<TurnoModelo> conversacion(
+      ResponderMensajeCommand input, List<MensajeChat> historial, List<String> nombres) {
     List<TurnoModelo> conversacion = new ArrayList<>();
     conversacion.add(new TurnoModelo.Sistema(instrucciones.texto(nombres)));
     for (MensajeChat m : historial) {
@@ -136,6 +223,15 @@ public class ResponderMensajeUseCase
               : new TurnoModelo.Asistente(m.texto()));
     }
     conversacion.add(new TurnoModelo.Usuario(input.mensaje()));
+    return conversacion;
+  }
+
+  private Optional<String> conModelo(
+      ResponderMensajeCommand input, List<MensajeChat> historial, List<String> nombres) {
+    if (nombres.isEmpty()) {
+      return Optional.empty();
+    }
+    List<TurnoModelo> conversacion = conversacion(input, historial, nombres);
 
     Optional<RespuestaIntencion> primera = modelo.intencion(conversacion, nombres);
     if (primera.isEmpty()) {
