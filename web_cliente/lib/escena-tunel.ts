@@ -1,10 +1,15 @@
 /**
  * Escena "El túnel" sin framework (spec 028, escena 2): un carro de perfil cruza el túnel de
  * lavado con el scroll. La cámara sigue al carro; el túnel pasa por detrás. La usan las landings
- * HTML (bundle IIFE de `npm run escenas`) y, más adelante, la web del lavadero.
+ * HTML (bundle IIFE de `npm run escenas`) y la web de cada lavadero.
+ *
+ * Para que no parezca hecha por IA (spec 028, escena 2.1): nada de destellos; el brillo es el
+ * reflejo de las lámparas en la pintura y del carro en el piso mojado, la espuma va en grumos que
+ * escurren, hay un cepillo de rodillo real, contorno a tinta y grano de papel.
  */
 import {
   ALTO_ARCO,
+  alturaCepillo,
   ESTACIONES,
   LARGO,
   NOMBRES,
@@ -54,7 +59,11 @@ function encuadreDe(w: number, h: number): Encuadre {
 const espumas = crearManchas(11, 90);
 const mugre = crearManchas(7, 46);
 const gotas = crearManchas(23, 60);
-const destellos = crearManchas(31, 7);
+/** Lámparas de tubo del techo: cada cuánto hay una y a qué altura. */
+const LAMPARAS = 360;
+const TECHO = -ALTO_ARCO - 70;
+/** El cepillo de rodillo cuelga del arco de espuma, un poco después de las boquillas. */
+const CEPILLO = { x: ESTACIONES[0] + 74, r: 38 };
 
 /** La silueta del carro, en coordenadas locales (cola en x = 0, piso en y = 0). */
 function carroceria(c: CanvasRenderingContext2D) {
@@ -96,13 +105,13 @@ function circulo(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
   c.arc(x, y, r, 0, Math.PI * 2);
 }
 
-/** Muro, piso, rodillos y la parte trasera de los arcos. */
-function pintarTunel(c: CanvasRenderingContext2D, desde: number, hasta: number, p: number) {
-  const muro = c.createLinearGradient(0, -ALTO_ARCO - 60, 0, 0);
-  muro.addColorStop(0, C.petrol);
+/** Muro, techo con lámparas, rótulo y la parte trasera de los arcos. */
+function pintarFondo(c: CanvasRenderingContext2D, desde: number, hasta: number, p: number, rotulo: string) {
+  const muro = c.createLinearGradient(0, TECHO, 0, 0);
+  muro.addColorStop(0, '#08232B');
   muro.addColorStop(1, C.muro);
   c.fillStyle = muro;
-  c.fillRect(desde, -ALTO_ARCO - 400, hasta - desde, ALTO_ARCO + 400);
+  c.fillRect(desde, TECHO - 400, hasta - desde, 400 - TECHO);
   // Juntas de las baldosas: se mueven con el túnel, así se lee que el carro avanza.
   c.strokeStyle = C.linea;
   c.lineWidth = 2;
@@ -115,20 +124,32 @@ function pintarTunel(c: CanvasRenderingContext2D, desde: number, hasta: number, 
   c.lineTo(hasta, -120);
   c.stroke();
 
-  c.fillStyle = C.piso;
-  c.fillRect(desde, 0, hasta - desde, 600);
-  c.fillStyle = 'rgba(23,182,198,0.35)';
-  c.fillRect(desde, 0, hasta - desde, 3);
-  // Rodillos del transportador.
-  const giro = giroRueda(p) * 2;
-  c.strokeStyle = 'rgba(159,194,196,0.35)';
-  c.lineWidth = 2;
-  for (let x = Math.floor(desde / 46) * 46; x < hasta; x += 46) {
-    c.beginPath();
-    circulo(c, x, 14, 9);
-    c.moveTo(x, 14);
-    c.lineTo(x + Math.cos(giro) * 9, 14 + Math.sin(giro) * 9);
-    c.stroke();
+  // El nombre del lavadero, pintado a mano en la pared cada tanto.
+  if (rotulo) {
+    c.save();
+    c.font = 'italic 500 64px "EB Garamond", Georgia, serif';
+    c.textAlign = 'left';
+    c.fillStyle = 'rgba(159,194,196,0.16)';
+    const paso = 1400;
+    for (let x = Math.floor((desde - 900) / paso) * paso + 1020; x < hasta; x += paso) {
+      c.fillText(rotulo, x, -190);
+    }
+    c.restore();
+  }
+
+  // Techo: viga y lámparas de tubo.
+  c.fillStyle = '#061C22';
+  c.fillRect(desde, TECHO - 400, hasta - desde, 400);
+  c.fillStyle = C.linea;
+  c.fillRect(desde, TECHO, hasta - desde, 4);
+  for (let x = Math.floor(desde / LAMPARAS) * LAMPARAS; x < hasta; x += LAMPARAS) {
+    const halo = c.createRadialGradient(x, TECHO + 10, 0, x, TECHO + 10, 120);
+    halo.addColorStop(0, 'rgba(214,244,246,0.16)');
+    halo.addColorStop(1, 'rgba(214,244,246,0)');
+    c.fillStyle = halo;
+    c.fillRect(x - 120, TECHO, 240, 130);
+    c.fillStyle = '#D6F4F6';
+    c.fillRect(x - 46, TECHO + 6, 92, 6);
   }
 
   ESTACIONES.forEach((x, i) => {
@@ -141,26 +162,36 @@ function pintarTunel(c: CanvasRenderingContext2D, desde: number, hasta: number, 
     c.font = '600 15px ui-sans-serif, system-ui, sans-serif';
     c.textAlign = 'center';
     c.fillText(NOMBRES[i]!.toUpperCase(), x, -ALTO_ARCO + 6);
-    // Barra de boquillas.
     c.fillStyle = C.linea;
     c.fillRect(x - 70, -ALTO_ARCO + 20, 140, 10);
     if (i === 3) {
-      const luz = 0.1 + 0.25 * cercania(x, p);
-      const cono = c.createLinearGradient(0, -ALTO_ARCO + 30, 0, 0);
-      cono.addColorStop(0, `rgba(23,182,198,${luz})`);
-      cono.addColorStop(1, 'rgba(23,182,198,0)');
-      c.fillStyle = cono;
-      c.beginPath();
-      c.moveTo(x - 60, -ALTO_ARCO + 30);
-      c.lineTo(x + 60, -ALTO_ARCO + 30);
-      c.lineTo(x + 130, 0);
-      c.lineTo(x - 130, 0);
-      c.closePath();
-      c.fill();
-      c.fillStyle = C.aqua;
-      c.fillRect(x - 70, -ALTO_ARCO + 20, 140, 10);
+      // Barra de luz: se enciende cuando llega el carro. Sin cono: la luz se ve en la pintura.
+      const luz = 0.35 + 0.65 * cercania(x, p);
+      c.fillStyle = `rgba(214,244,246,${luz})`;
+      c.fillRect(x - 70, -ALTO_ARCO + 22, 140, 6);
     }
   });
+}
+
+/** Piso: el reflejo ya pintado se apaga hacia abajo, y encima van la guía y los rodillos. */
+function pintarPiso(c: CanvasRenderingContext2D, desde: number, hasta: number, p: number) {
+  const agua = c.createLinearGradient(0, 0, 0, 150);
+  agua.addColorStop(0, 'rgba(7,33,42,0.72)');
+  agua.addColorStop(1, 'rgba(7,33,42,1)');
+  c.fillStyle = agua;
+  c.fillRect(desde, 0, hasta - desde, 600);
+  c.fillStyle = 'rgba(23,182,198,0.35)';
+  c.fillRect(desde, 0, hasta - desde, 3);
+  const giro = giroRueda(p) * 2;
+  c.strokeStyle = 'rgba(159,194,196,0.3)';
+  c.lineWidth = 2;
+  for (let x = Math.floor(desde / 46) * 46; x < hasta; x += 46) {
+    c.beginPath();
+    circulo(c, x, 14, 9);
+    c.moveTo(x, 14);
+    c.lineTo(x + Math.cos(giro) * 9, 14 + Math.sin(giro) * 9);
+    c.stroke();
+  }
 }
 
 /** Lo que cae de los arcos: espuma y agua, hasta el techo del carro o el piso. */
@@ -174,7 +205,7 @@ function pintarChorros(c: CanvasRenderingContext2D, p: number) {
     c.fillStyle = `rgba(245,246,241,${0.85 * espuma})`;
     c.beginPath();
     for (let i = 0; i < 44; i++) {
-      const x = ESTACIONES[0] - 64 + ruido(i, 3) * 128;
+      const x = ESTACIONES[0] - 70 + ruido(i, 3) * 100;
       const f = (ruido(i, 4) + cola / 170) % 1;
       circulo(c, x, arriba + (piso(x) - arriba) * f, 3 + ruido(i, 5) * 6);
     }
@@ -204,16 +235,18 @@ function pintarChorros(c: CanvasRenderingContext2D, p: number) {
   }
 }
 
-function pintarCarro(c: CanvasRenderingContext2D, p: number) {
+function pintarCarro(c: CanvasRenderingContext2D, p: number, reflejo = false) {
   const cola = carroX(p);
   c.save();
   c.translate(cola, 0);
 
+  if (!reflejo) {
   const sombra = c.createRadialGradient(LARGO / 2, 0, 10, LARGO / 2, 0, 300);
   sombra.addColorStop(0, 'rgba(0,0,0,0.45)');
   sombra.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = sombra;
   c.fillRect(0, -20, LARGO, 40);
+  }
 
   // Carrocería.
   const pintura = c.createLinearGradient(0, -180, 0, -30);
@@ -230,6 +263,15 @@ function pintarCarro(c: CanvasRenderingContext2D, p: number) {
   c.fillStyle = vidrio;
   ventanas(c);
   c.fill();
+  // Contorno a tinta: le quita el aire de vector plano.
+  c.strokeStyle = 'rgba(3,26,32,0.85)';
+  c.lineWidth = 3;
+  c.lineJoin = 'round';
+  carroceria(c);
+  c.stroke();
+  c.lineWidth = 2;
+  ventanas(c);
+  c.stroke();
   // Parante, puertas, manija, espejo, luces.
   c.fillStyle = '#085766';
   c.fillRect(282, -176, 9, 58);
@@ -284,14 +326,31 @@ function pintarCarro(c: CanvasRenderingContext2D, p: number) {
   }
   c.globalAlpha = 1;
 
-  // Ya limpio: un reflejo largo sobre la línea de cintura.
-  for (let x = 0; x < LARGO; x += 8) {
-    const a = estadoDe((x + 4) / LARGO, p).brillo;
+  // Ya limpio: las lámparas del techo se reflejan en la pintura y corren mientras avanza.
+  const primera = Math.floor((cola - 200) / LAMPARAS) * LAMPARAS;
+  for (let lx = primera; lx < cola + LARGO + 200; lx += LAMPARAS) {
+    // Sobre una superficie curva el reflejo se mueve más lento que la lámpara.
+    const x = (lx - cola) * 0.82 + LARGO * 0.09;
+    if (x < 20 || x > LARGO - 10) continue;
+    const a = estadoDe(x / LARGO, p).brillo;
     if (a <= 0) continue;
-    c.fillStyle = `rgba(234,244,240,${0.3 * a})`;
-    c.fillRect(x, -104, 8, 5);
-    c.fillStyle = `rgba(234,244,240,${0.12 * a})`;
-    c.fillRect(x, -96, 8, 14);
+    const y = techoDe(x) + 9;
+    const g = c.createRadialGradient(x, y, 0, x, y, 46);
+    g.addColorStop(0, `rgba(234,252,255,${0.55 * a})`);
+    g.addColorStop(1, 'rgba(234,252,255,0)');
+    c.fillStyle = g;
+    c.beginPath();
+    c.ellipse(x, y, 46, 7, Math.atan2(techoDe(x + 4) - techoDe(x - 4), 8), 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = `rgba(234,252,255,${0.22 * a})`;
+    c.fillRect(x - 30, -101, 60, 3);
+  }
+  // Y una línea fina de luz en el hombro, de punta a punta de lo que ya está limpio.
+  for (let x = 40; x < 500; x += 6) {
+    const a = estadoDe(x / LARGO, p).brillo;
+    if (a <= 0) continue;
+    c.fillStyle = `rgba(234,252,255,${0.32 * a})`;
+    c.fillRect(x, -103, 6, 1.6);
   }
   // La luz del último arco barre la carrocería.
   const bx = ESTACIONES[3] - cola;
@@ -305,35 +364,50 @@ function pintarCarro(c: CanvasRenderingContext2D, p: number) {
   }
   c.restore();
 
-  // Gotas del enjuague.
+  // Gotas del enjuague, de tamaños distintos.
   for (const g of gotas) {
     const a = estadoDe(g.x / LARGO, p).mojado;
     if (a <= 0) continue;
-    const y = g.y;
-    c.fillStyle = `rgba(200,240,246,${0.75 * a})`;
+    const t = g.r / 6;
+    c.fillStyle = `rgba(200,240,246,${0.7 * a})`;
     c.beginPath();
-    c.ellipse(g.x, y, 2.6, 3.8, 0, 0, Math.PI * 2);
+    c.ellipse(g.x, g.y, 1.4 * t, 2.1 * t, 0, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = `rgba(255,255,255,${0.9 * a})`;
+    c.fillStyle = `rgba(255,255,255,${0.85 * a})`;
     c.beginPath();
-    circulo(c, g.x - 0.8, y - 1.4, 1);
+    circulo(c, g.x - 0.4 * t, g.y - 0.8 * t, 0.5 * t);
     c.fill();
   }
 
-  // Espuma: sobre la carrocería y amontonada en el techo.
-  for (let i = 0; i < espumas.length; i++) {
+  // Espuma: una capa continua y abultada sobre el techo, y grumos irregulares en los lados.
+  c.fillStyle = 'rgba(245,246,241,0.96)';
+  for (let x = 34; x < 508; x += 7) {
+    const a = estadoDe(x / LARGO, p).espuma;
+    if (a <= 0) continue;
+    c.globalAlpha = a;
+    c.beginPath();
+    circulo(c, x, techoDe(x) - 1 + ruido(x, 81) * 4, 7 + ruido(x, 82) * 8);
+    c.fill();
+  }
+  for (let i = 0; i < espumas.length; i += 2) {
     const m = espumas[i]!;
     const a = estadoDe(m.x / LARGO, p).espuma;
     if (a <= 0) continue;
-    const y = i % 3 === 0 ? techoDe(m.x) - 2 : m.y;
-    c.fillStyle = `rgba(245,246,241,${0.95 * a})`;
+    c.globalAlpha = a;
+    c.fillStyle = 'rgba(214,232,233,0.9)';
     c.beginPath();
-    circulo(c, m.x, y, m.r * 1.3);
+    c.ellipse(m.x, m.y + m.r * 0.6, m.r * 0.22, m.r * (0.5 + 0.5 * ruido(i, 41)), 0, 0, Math.PI * 2);
     c.fill();
-    c.strokeStyle = `rgba(159,194,196,${0.6 * a})`;
-    c.lineWidth = 1;
-    c.stroke();
+    c.fillStyle = 'rgba(245,246,241,0.95)';
+    c.beginPath();
+    for (let k = 0; k < 4; k++) {
+      const ang = ruido(i, 42 + k) * Math.PI * 2;
+      const d = m.r * 0.6 * ruido(i, 47 + k);
+      circulo(c, m.x + Math.cos(ang) * d, m.y + Math.sin(ang) * d * 0.5, m.r * (0.4 + 0.45 * ruido(i, 52 + k)));
+    }
+    c.fill();
   }
+  c.globalAlpha = 1;
 
   // Ruedas: giran con la distancia recorrida.
   const giro = giroRueda(p);
@@ -361,22 +435,39 @@ function pintarCarro(c: CanvasRenderingContext2D, p: number) {
     c.fill();
   }
 
-  // Destellos del brillo final.
-  c.fillStyle = 'rgba(255,255,255,0.95)';
-  destellos.forEach((d, i) => {
-    const a = estadoDe(d.x / LARGO, p).brillo;
-    if (a <= 0) return;
-    const r = a * (5 + d.r * 0.6);
-    const y = i % 2 ? techoDe(d.x) + 6 : d.y;
-    c.beginPath();
-    c.moveTo(d.x, y - r * 2);
-    c.quadraticCurveTo(d.x, y, d.x + r * 2, y);
-    c.quadraticCurveTo(d.x, y, d.x, y + r * 2);
-    c.quadraticCurveTo(d.x, y, d.x - r * 2, y);
-    c.quadraticCurveTo(d.x, y, d.x, y - r * 2);
-    c.fill();
-  });
   c.restore();
+}
+
+/** Cepillo de rodillo del arco de espuma: gira con el avance y sigue el techo del carro. */
+function pintarCepillo(c: CanvasRenderingContext2D, p: number) {
+  const { x, r } = CEPILLO;
+  const y = alturaCepillo(x, p, r);
+  const giro = giroRueda(p) * 1.6;
+  c.strokeStyle = '#123F4B';
+  c.lineWidth = 8;
+  c.beginPath();
+  c.moveTo(x, -ALTO_ARCO + 30);
+  c.lineTo(x, y);
+  c.stroke();
+  c.fillStyle = 'rgba(12,110,130,0.55)';
+  c.beginPath();
+  circulo(c, x, y, r);
+  c.fill();
+  // Cerdas: trazos cortos alrededor del rodillo, de largo irregular.
+  c.strokeStyle = 'rgba(159,194,196,0.75)';
+  c.lineWidth = 2;
+  c.beginPath();
+  for (let k = 0; k < 28; k++) {
+    const t = giro + (k * Math.PI * 2) / 28;
+    const l = r * (0.55 + 0.45 * ruido(k, 61));
+    c.moveTo(x + Math.cos(t) * r * 0.3, y + Math.sin(t) * r * 0.3);
+    c.lineTo(x + Math.cos(t) * l, y + Math.sin(t) * l);
+  }
+  c.stroke();
+  c.fillStyle = '#123F4B';
+  c.beginPath();
+  circulo(c, x, y, 7);
+  c.fill();
 }
 
 /** Cortinas de microfibra del secado: cuelgan delante del carro y se arrastran sobre él. */
@@ -414,6 +505,8 @@ export interface OpcionesTunel {
   /** Caja que define el tamaño de la escena (el canvas la llena). */
   caja: HTMLElement;
   lienzo: HTMLCanvasElement;
+  /** Nombre que va pintado en la pared del túnel (por ejemplo, el del lavadero). */
+  rotulo?: string;
   /** Progreso con el que arranca, sin animar (por defecto 0). */
   progresoInicial?: number;
   /** Recibe el progreso suavizado en cada cuadro. */
@@ -426,6 +519,26 @@ export interface Tunel {
   destruir: () => void;
 }
 
+/** Un patrón de ruido fino (siempre el mismo) que da textura de papel. */
+function crearGrano(c: CanvasRenderingContext2D): CanvasPattern | null {
+  const lado = 160;
+  const cv = document.createElement('canvas');
+  cv.width = lado;
+  cv.height = lado;
+  const g = cv.getContext('2d');
+  if (!g) return null;
+  const img = g.createImageData(lado, lado);
+  for (let i = 0; i < lado * lado; i++) {
+    const v = ruido(i, 71) > 0.5 ? 255 : 0;
+    img.data[i * 4] = v;
+    img.data[i * 4 + 1] = v;
+    img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = Math.round(ruido(i, 73) * 14);
+  }
+  g.putImageData(img, 0, 0);
+  return c.createPattern(cv, 'repeat');
+}
+
 export function montarTunel(o: OpcionesTunel): Tunel {
   const c = o.lienzo.getContext('2d');
   let w = 0;
@@ -435,6 +548,7 @@ export function montarTunel(o: OpcionesTunel): Tunel {
   let objetivo = o.progresoInicial ?? 0;
   let actual = objetivo;
   let cuadro = 0;
+  const grano = c ? crearGrano(c) : null;
 
   const dibujar = () => {
     if (!c || !w) return;
@@ -446,10 +560,26 @@ export function montarTunel(o: OpcionesTunel): Tunel {
     c.fillRect(0, 0, w, h);
     c.setTransform(e.s * dpr, 0, 0, e.s * dpr, (e.ax - camara * e.s) * dpr, e.ay * dpr);
     c.lineCap = 'round';
-    pintarTunel(c, desde, hasta, actual);
+    pintarFondo(c, desde, hasta, actual, o.rotulo ?? '');
+    // El piso mojado refleja el carro, invertido y apagado.
+    c.save();
+    c.beginPath();
+    c.rect(desde, 0, hasta - desde, 400);
+    c.clip();
+    c.scale(1, -1);
+    pintarCarro(c, actual, true);
+    c.restore();
+    pintarPiso(c, desde, hasta, actual);
     pintarChorros(c, actual);
     pintarCarro(c, actual);
+    pintarCepillo(c, actual);
     pintarCortinas(c, actual);
+    // Grano de papel encima de todo, fijo en pantalla.
+    if (grano) {
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.fillStyle = grano;
+      c.fillRect(0, 0, w, h);
+    }
     o.alCambiar?.(actual);
   };
 

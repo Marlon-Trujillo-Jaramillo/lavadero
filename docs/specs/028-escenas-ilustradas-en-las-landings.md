@@ -41,3 +41,33 @@ Uno por sesión, en el orden de la lista: Navaja reutiliza la escena de la nuca;
 **Casos borde.** p fuera de 0..1 se satura. Al subir el scroll el lavado se deshace igual. En 390 px el carro ocupa ~85 % del ancho arriba y el texto va abajo con velo; en 1920 el texto va a la izquierda y el carro a la derecha.
 
 **Cómo se verifica.** `tests/tunel.test.ts` (capítulos, estados por punto del carro, p = 0 sucio y p = 1 limpio, perfil del techo), lint/typecheck/test de `web_cliente`, y en la landing: capturas a 1920 y 390 en cada fase, reduced motion y axe en 0.
+
+## Escena 2.1 · que no se vea hecha por IA (7 de diciembre de 2026)
+Marlon: "ojalá no se viera tan IA la animación, pero me gusta ese estilo de webs". Lo que delata a la IA y lo que lo reemplaza:
+| Hoy | Cambio |
+|---|---|
+| Destellos de 4 puntas en el brillo | Se quitan. El brillo es el reflejo de las lámparas del techo corriendo por la pintura limpia y el carro reflejado en el piso mojado |
+| Burbujas redondas iguales | Grumos irregulares de espuma (varios círculos solapados) que escurren hacia abajo |
+| Gotas iguales | Gotas de tamaños distintos |
+| Solo chorros | Un cepillo de rodillo en el arco de espuma, que gira con el avance y sube y baja siguiendo el techo del carro |
+| Techo vacío y cono de luz | Techo con lámparas de tubo; el arco de brillo es una barra de luz sin cono |
+| Todo plano | Contorno a tinta en el carro, el nombre del lavadero pintado en la pared (`rotulo`) y grano de papel encima |
+| Tarjetas con borde y píldoras en los eventos | Lista tipográfica: etiqueta en versalitas y una línea fina |
+
+Sigue siendo función pura de p: la altura del cepillo es `alturaCepillo(x, p, r)` en `lib/tunel.ts`, con pruebas.
+
+## Escena 3 · web del lavadero para sus clientes (7 de diciembre de 2026)
+`web_cliente`, ruta `/[slug]` con vertical `LAVADERO`, en `components/lavadero/`. Tema `data-tema="lavadero"` (paper, petrol, ocean, aqua; EB Garamond en titulares).
+1. **El túnel abre la página** (como en la landing): nombre del lavadero, titular y la escena con `rotulo` = nombre del negocio. Los cuatro capítulos hablan del lavado (espuma, enjuague, secado, brillo), no del software.
+2. **Servicios**: el componente `Servicios` de la barbería, con el tema del lavadero.
+3. **Reserva**: eliges un servicio y ves los horarios con `Horarios` (mismo flujo de WhatsApp que la barbería).
+4. **Visítanos**: el de la barbería.
+
+`generateStaticParams` genera ambas verticales; la página elige el componente por `negocio.vertical`. **Publicarla sigue siendo decisión aparte**: no se copia a ningún sitio.
+Verificación: lint, typecheck, test y e2e (`e2e/lavadero.spec.ts` sobre el fixture `demo`: la escena monta, los servicios salen con precio, reduced motion muestra los cuatro capítulos), y la revisión a 1920 y 390 con axe en 0.
+
+## App del cliente (Flutter, `mobile_app/lib/features/client/`)
+El mismo lenguaje en la app, sin romper las reglas del proyecto (cero `Color(0x…)` fuera de `design_tokens.dart`, textos desde el tema, sin codegen):
+- El inicio del cliente (`contenido_inicio.dart`) abre con el carro limpio de perfil dibujado con `CustomPainter` (estado final de la escena, quieto: en la app no hay scroll largo que lo justifique), en un encabezado petróleo con el nombre del lavadero.
+- El mismo carro, más pequeño, en la tarjeta de la próxima reserva.
+- Verificación: `flutter analyze` en 0, pruebas en verde (prueba de widget del encabezado) y revisión del flutter-reviewer.
