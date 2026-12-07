@@ -2,9 +2,9 @@ package com.lavadero.assistant.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.lavadero.assistant.application.port.Intencion;
-import com.lavadero.assistant.application.port.Intencion.Accion;
 import com.lavadero.assistant.application.usecase.ValidadorIntencion;
+import com.lavadero.assistant.domain.model.Intencion;
+import com.lavadero.assistant.domain.model.Intencion.Accion;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;

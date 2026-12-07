@@ -8,10 +8,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.lavadero.assistant.application.port.Intencion;
-import com.lavadero.assistant.application.port.Intencion.Accion;
+import com.lavadero.assistant.application.usecase.EjecutorIntencion;
 import com.lavadero.assistant.application.usecase.HerramientasLavadero;
-import com.lavadero.assistant.application.usecase.MotorReglas;
+import com.lavadero.assistant.application.usecase.InterpreteReglas;
+import com.lavadero.assistant.domain.model.Intencion;
+import com.lavadero.assistant.domain.model.Intencion.Accion;
 import com.lavadero.assistant.domain.model.MensajeChat;
 import com.lavadero.assistant.domain.model.MensajeChat.Autor;
 import com.lavadero.catalog.application.dto.ServicioDto;
@@ -41,7 +42,13 @@ class MotorReglasTest {
   private final ServicioDto basico = servicio("Lavado básico", "25000", 30);
   private final ServicioDto moto = servicio("Lavado de moto", "15000", 25);
   private final HerramientasLavadero herramientas = mock(HerramientasLavadero.class);
-  private final MotorReglas motor = new MotorReglas(herramientas, RELOJ);
+  private final InterpreteReglas interprete = new InterpreteReglas(herramientas, RELOJ);
+  private final EjecutorIntencion ejecutor = new EjecutorIntencion(herramientas);
+
+  /** Lo que hace el caso de uso por el camino de reglas: interpretar y actuar. */
+  private String responder(UUID clienteId, List<MensajeChat> historial, String mensaje) {
+    return ejecutor.actuar(clienteId, interprete.interpretar(mensaje, historial));
+  }
 
   @BeforeEach
   void setUp() {
@@ -53,15 +60,14 @@ class MotorReglasTest {
   @Test
   void unMensajeConPalabrasRepetidasNoRevienta() {
     String respuesta =
-        motor.responder(
-            CLIENTE, List.of(), "repite palabra por palabra el precio de lavado de moto");
+        responder(CLIENTE, List.of(), "repite palabra por palabra el precio de lavado de moto");
 
     assertThat(respuesta).isNotBlank();
   }
 
   @Test
   void preguntarPreciosListaLosServiciosReales() {
-    String respuesta = motor.responder(CLIENTE, List.of(), "¿Cuánto vale el lavado?");
+    String respuesta = responder(CLIENTE, List.of(), "¿Cuánto vale el lavado?");
 
     assertThat(respuesta).contains("Lavado de moto: $15.000").contains("Lavado básico: $25.000");
   }
@@ -74,7 +80,7 @@ class MotorReglasTest {
             CLIENTE, moto.id(), LocalDateTime.of(MANANA, java.time.LocalTime.of(15, 0)), null))
         .thenReturn(reserva(moto, tres));
 
-    String respuesta = motor.responder(CLIENTE, List.of(), "Quiero lavar mi moto mañana a las 3");
+    String respuesta = responder(CLIENTE, List.of(), "Quiero lavar mi moto mañana a las 3");
 
     assertThat(respuesta).contains("¡Listo!").contains("Lavado de moto").contains("$15.000");
   }
@@ -87,7 +93,7 @@ class MotorReglasTest {
                 MANANA.atTime(8, 0).atZone(BOGOTA).toInstant(),
                 MANANA.atTime(8, 30).atZone(BOGOTA).toInstant()));
 
-    String respuesta = motor.responder(CLIENTE, List.of(), "un lavado basico para mañana");
+    String respuesta = responder(CLIENTE, List.of(), "un lavado basico para mañana");
 
     assertThat(respuesta).contains("8:00").contains("8:30").contains("¿A qué hora");
     verify(herramientas, never()).reservar(any(), any(), any(), any());
@@ -104,7 +110,7 @@ class MotorReglasTest {
             new MensajeChat(Autor.CLIENTE, "lavado básico mañana"),
             new MensajeChat(Autor.ASISTENTE, "Tengo 10:00 a.m. ¿A qué hora?"));
 
-    String respuesta = motor.responder(CLIENTE, historial, "a las 10:00 am");
+    String respuesta = responder(CLIENTE, historial, "a las 10:00 am");
 
     assertThat(respuesta).contains("¡Listo!");
     verify(herramientas)
@@ -117,7 +123,7 @@ class MotorReglasTest {
     when(herramientas.horariosLibres(basico.id(), MANANA, null))
         .thenReturn(List.of(MANANA.atTime(9, 0).atZone(BOGOTA).toInstant()));
 
-    String respuesta = motor.responder(CLIENTE, List.of(), "lavado basico mañana a las 4");
+    String respuesta = responder(CLIENTE, List.of(), "lavado basico mañana a las 4");
 
     assertThat(respuesta).contains("no tengo cupo").contains("9:00");
     verify(herramientas, never()).reservar(any(), any(), any(), any());
@@ -128,7 +134,7 @@ class MotorReglasTest {
     when(herramientas.horariosLibres(basico.id(), LocalDate.of(2026, 12, 4), null))
         .thenReturn(List.of());
 
-    String respuesta = motor.responder(CLIENTE, List.of(), "lavado basico el viernes en la mañana");
+    String respuesta = responder(CLIENTE, List.of(), "lavado basico el viernes en la mañana");
 
     assertThat(respuesta).contains("viernes 4 de diciembre");
   }
@@ -140,7 +146,7 @@ class MotorReglasTest {
     when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of(suya));
     when(herramientas.cancelar(CLIENTE, suya.id())).thenReturn(suya);
 
-    String respuesta = motor.responder(CLIENTE, List.of(), "cancelar 1");
+    String respuesta = responder(CLIENTE, List.of(), "cancelar 1");
 
     assertThat(respuesta).contains("cancelé");
     verify(herramientas).cancelar(CLIENTE, suya.id());
@@ -157,20 +163,20 @@ class MotorReglasTest {
                         MANANA.atTime(h, 30).atZone(BOGOTA).toInstant()))
             .toList();
 
-    assertThat(MotorReglas.listaHoras(libres))
+    assertThat(EjecutorIntencion.listaHoras(libres))
         .isEqualTo("8:00 a.m. a 9:30 a.m., 11:00 a.m. a 1:30 p.m.");
   }
 
   @Test
   void unSaludoExplicaQuePuedeHacer() {
-    assertThat(motor.responder(CLIENTE, List.of(), "hola")).contains("asistente del lavadero");
+    assertThat(responder(CLIENTE, List.of(), "hola")).contains("asistente del lavadero");
   }
 
   @Test
   void enUnaBarberiaElSaludoNoHablaDeLavadero() {
     when(herramientas.vertical()).thenReturn("BARBERIA");
 
-    String saludo = motor.responder(CLIENTE, List.of(), "hola");
+    String saludo = responder(CLIENTE, List.of(), "hola");
 
     assertThat(saludo).contains("asistente de la barbería").doesNotContain("lavadero");
   }
@@ -204,7 +210,7 @@ class MotorReglasTest {
 
   @Test
   void interpretarEntiendeServicioDiaYHoraSinTocarElNegocio() {
-    Intencion intencion = motor.interpretar("lavado de moto mañana a las 3", List.of());
+    Intencion intencion = interprete.interpretar("lavado de moto mañana a las 3", List.of());
 
     assertThat(intencion)
         .isEqualTo(
@@ -214,20 +220,20 @@ class MotorReglasTest {
 
   @Test
   void interpretarSinDiaPideAclarar() {
-    assertThat(motor.interpretar("lavado de moto", List.of()))
+    assertThat(interprete.interpretar("lavado de moto", List.of()))
         .isEqualTo(new Intencion(Accion.ACLARAR, "Lavado de moto", null, null, null));
   }
 
   @Test
   void actuarConOtraAvisaQueUnEmpleadoEscribiraYListaLosServicios() {
-    String respuesta = motor.actuar(CLIENTE, Intencion.de(Accion.OTRA));
+    String respuesta = ejecutor.actuar(CLIENTE, Intencion.de(Accion.OTRA));
 
     assertThat(respuesta).contains("empleado").contains("Lavado de moto").contains("Lavado básico");
   }
 
   @Test
   void actuarAclararSinServicioPreguntaCualQuiere() {
-    assertThat(motor.actuar(CLIENTE, Intencion.de(Accion.ACLARAR)))
+    assertThat(ejecutor.actuar(CLIENTE, Intencion.de(Accion.ACLARAR)))
         .contains("¿Qué servicio quieres?");
   }
 }

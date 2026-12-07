@@ -1,5 +1,7 @@
 package com.lavadero.assistant.application.port;
 
+import com.lavadero.assistant.domain.model.Intencion;
+
 /**
  * Lo que devolvió el modelo al pedirle la intención: el texto crudo, la {@link Intencion} ya leída
  * (nula si el JSON no se pudo leer; entonces {@code problema} dice por qué) y los tokens de uso.

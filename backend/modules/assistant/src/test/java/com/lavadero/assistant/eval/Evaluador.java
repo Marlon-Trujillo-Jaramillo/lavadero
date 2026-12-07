@@ -10,8 +10,11 @@ import com.lavadero.assistant.application.port.FirmaTurnos;
 import com.lavadero.assistant.application.port.ModeloConversacional;
 import com.lavadero.assistant.application.port.RespuestaIntencion;
 import com.lavadero.assistant.application.port.TurnoModelo;
-import com.lavadero.assistant.application.usecase.MotorReglas;
+import com.lavadero.assistant.application.usecase.EjecutorIntencion;
+import com.lavadero.assistant.application.usecase.InstruccionesModelo;
+import com.lavadero.assistant.application.usecase.InterpreteReglas;
 import com.lavadero.assistant.application.usecase.ResponderMensajeUseCase;
+import com.lavadero.assistant.application.usecase.ValidadorIntencion;
 import com.lavadero.assistant.domain.model.MensajeChat;
 import com.lavadero.assistant.infrastructure.ia.AsistenteIaProperties;
 import com.lavadero.assistant.infrastructure.ia.ModeloCompatibleOpenAi;
@@ -84,10 +87,12 @@ final class Evaluador {
             modelo,
             (tenantId, usuarioId) -> true,
             negocio,
-            new MotorReglas(negocio, NegocioFalso.RELOJ),
+            new InterpreteReglas(negocio, NegocioFalso.RELOJ),
+            new EjecutorIntencion(negocio),
+            new InstruccionesModelo(negocio, NegocioFalso.RELOJ),
             mock(ObtenerFichaClienteUseCase.class),
             FIRMA,
-            NegocioFalso.RELOJ);
+            new ValidadorIntencion(NegocioFalso.RELOJ));
     UUID clienteId = uuid("cliente", caso.negocio());
     List<MensajeChat> historial = historial(caso, clienteId);
     TenantContext.set(uuid("tenant", caso.negocio()));
