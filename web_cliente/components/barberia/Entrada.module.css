@@ -1,0 +1,155 @@
+.entrada {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.medio,
+.velo {
+  position: absolute;
+  inset: 0;
+}
+
+.medio {
+  transform-origin: 50% 40%;
+  will-change: transform;
+}
+
+.poster,
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video {
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-suave);
+}
+
+.video[data-listo='true'] {
+  opacity: 1;
+}
+
+/* El video es claro: el velo oscuro garantiza contraste AA del texto crema y dorado. */
+.velo {
+  background:
+    linear-gradient(to top, var(--canvas) 0%, var(--velo-fuerte) 28%, transparent 62%),
+    linear-gradient(to right, var(--velo-fuerte) 0%, var(--velo-medio) 55%, var(--velo-suave) 100%);
+}
+
+.contenido {
+  position: relative;
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem) clamp(4.5rem, 12vh, 8rem);
+}
+
+.etiqueta {
+  margin: 0 0 var(--esp-5);
+  color: var(--dorado);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.titular {
+  margin: 0;
+  max-width: 14ch;
+  color: var(--texto);
+  font-family: var(--fuente-titular);
+  font-size: clamp(3.25rem, 10.5vw, 9.5rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+.mascara {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  vertical-align: top;
+}
+
+.palabra {
+  display: inline-block;
+}
+
+.bajada {
+  max-width: 34rem;
+  margin: var(--esp-6) 0 var(--esp-6);
+  color: var(--texto);
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.65;
+}
+
+.cta {
+  display: inline-block;
+  padding: 1.05rem 2.4rem;
+  border: 1px solid var(--dorado);
+  border-radius: 999px;
+  background: var(--dorado);
+  color: var(--sobre-dorado);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    transform 0.5s var(--ease-suave),
+    background-color 0.3s;
+}
+
+.cta:hover {
+  background: var(--dorado-claro);
+  transform: translateY(-2px);
+}
+
+.cta:active {
+  transform: scale(0.97);
+}
+
+.indicador {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: clamp(2.5rem, 7vh, 4.5rem);
+  background: linear-gradient(to bottom, transparent, var(--dorado));
+  transform-origin: top;
+  animation: baja 2.6s var(--ease-suave) infinite;
+}
+
+@keyframes baja {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  40% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1) translateY(30%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicador {
+    animation: none;
+  }
+
+  .cta {
+    transition: none;
+  }
+}

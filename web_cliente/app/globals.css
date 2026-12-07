@@ -36,3 +36,12 @@ a {
   outline: 3px solid var(--acento, #0c6e82);
   outline-offset: 3px;
 }
+
+/* Lenis maneja el scroll suave: sin scroll-behavior nativo encima. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}

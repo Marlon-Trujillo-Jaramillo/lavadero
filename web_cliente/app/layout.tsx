@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Cormorant_Garamond } from 'next/font/google';
 import localFont from 'next/font/local';
 import './globals.css';
 
@@ -6,6 +7,14 @@ const bebas = localFont({
   src: './fuentes/BebasNeue-Regular.ttf',
   weight: '400',
   variable: '--fuente-bebas',
+  display: 'swap',
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--fuente-serif',
   display: 'swap',
 });
 
@@ -27,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${bebas.variable} ${jakarta.variable}`}>
+    <html lang="es" className={`${bebas.variable} ${jakarta.variable} ${cormorant.variable}`}>
       <body>{children}</body>
     </html>
   );

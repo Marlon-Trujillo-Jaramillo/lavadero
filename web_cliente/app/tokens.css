@@ -50,3 +50,23 @@
   --titular-peso: 800;
   --titular-tracking: -0.01em;
 }
+
+/* Spec 026: paleta Navaja para la web de barbería v2. */
+[data-tema='navaja'] {
+  --canvas: #0e0d0b;
+  --superficie: #17150f;
+  --tarjeta: #211e17;
+  --linea: #3a3222;
+  --dorado: #d4af6a;
+  --dorado-claro: #e2c285;
+  --dorado-oscuro: #b08a45;
+  --texto: #ede6d8;
+  --texto-2: #b5ac9b;
+  --sobre-dorado: #0e0d0b;
+  --velo-fuerte: rgb(14 13 11 / 0.88);
+  --velo-medio: rgb(14 13 11 / 0.55);
+  --velo-suave: rgb(14 13 11 / 0.2);
+  --acento: var(--dorado);
+  --fuente-titular: var(--fuente-serif), 'Cormorant Garamond', Georgia, serif;
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,0 +1,240 @@
+.seccion {
+  padding: clamp(5rem, 12vw, 10rem) 0;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgb(212 175 106 / 0.08), transparent 55%),
+    var(--canvas);
+}
+
+.contenedor {
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+.cabecera {
+  max-width: 40rem;
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+
+.etiqueta {
+  margin: 0 0 var(--esp-4);
+  color: var(--dorado);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.cabecera h2 {
+  margin: 0 0 var(--esp-5);
+  color: var(--texto);
+  font-family: var(--fuente-titular);
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.bajada {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.rejilla {
+  display: grid;
+  gap: var(--esp-7);
+}
+
+.ayuda {
+  margin: var(--esp-3) 0 0;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-6);
+}
+
+.grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grupo legend {
+  padding: 0;
+  margin-bottom: var(--esp-3);
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.opcion {
+  position: relative;
+  display: inline-flex;
+}
+
+.opcion input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opcion span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  color: var(--texto);
+  font-size: 0.9375rem;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    transform 0.3s var(--ease-suave);
+}
+
+.opcion:hover span {
+  border-color: var(--dorado);
+}
+
+.opcion input:active + span {
+  transform: scale(0.96);
+}
+
+.opcion input:checked + span {
+  border-color: var(--dorado);
+  background: var(--dorado);
+  color: var(--sobre-dorado);
+  font-weight: 600;
+}
+
+.opcion input:focus-visible + span {
+  outline: 3px solid var(--dorado-claro);
+  outline-offset: 3px;
+}
+
+.resumen {
+  padding: var(--esp-6);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-lg);
+  background: var(--tarjeta);
+}
+
+.eleccion {
+  margin: 0 0 var(--esp-4);
+  color: var(--texto);
+  font-family: var(--fuente-titular);
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.detalle {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0 0 var(--esp-5);
+  padding: 0 0 var(--esp-5);
+  border-bottom: 1px solid var(--linea);
+  color: var(--texto-2);
+  list-style: none;
+}
+
+.detalle li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-4);
+}
+
+.totales {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-5);
+  color: var(--texto-2);
+}
+
+.totales strong {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.totales .precio {
+  color: var(--dorado);
+  font-family: var(--fuente-titular);
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.boton {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.9rem 1.5rem;
+  border: 1px solid var(--dorado);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dorado);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    transform 0.4s var(--ease-suave);
+}
+
+.boton:hover {
+  background: var(--dorado);
+  color: var(--sobre-dorado);
+}
+
+.boton:active {
+  transform: scale(0.98);
+}
+
+.reserva {
+  max-width: 44rem;
+  margin: var(--esp-7) auto 0;
+  padding: var(--esp-6);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-lg);
+  background: var(--superficie);
+}
+
+.reserva h3 {
+  margin: 0 0 var(--esp-5);
+  color: var(--texto);
+  font-family: var(--fuente-titular);
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+@media (min-width: 900px) {
+  .rejilla {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(3rem, 6vw, 6rem);
+    align-items: start;
+  }
+}
