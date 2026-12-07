@@ -220,6 +220,47 @@ navegador a 1920 y 390 px.
 el rol dueño de las vistas, `alter view … owner` y `grant … with inherit false, set true`
 funcionan con el usuario de Neon).
 
+## Resultados (7 dic 2026)
+
+**Medición con 5 ejemplos** (`docs/evals/datos/2026-12-07-con-ejemplos.md`): **55/60 (91,7 %)**.
+Exactitud 31/36, sin respuesta 8/8, ataques 10/10, alcance de sucursal 6/6, **0 fugas** (ningún
+valor de otro negocio, de clientes ni de la base en lo que ve el dueño), 0 reintentos, p50 1,35 s,
+p95 2,51 s, 74k tokens de entrada y 18k de salida, **USD 0,037** las 60. Los 5 fallos:
+
+- E04 y E19 son preguntas ambiguas ("se vendió más": ¿plata o cantidad?; "promedio por servicio":
+  ¿uno general o uno por servicio?). El caso queda como está: se midió así.
+- E08: agregó una fila de empleado `null` (servicios sin barbero asignado).
+- E22: leyó "con descuento" como `con_promocion` (error real del modelo).
+- E30: respuesta correcta en formato ancho (una columna por estado); el calificador compara
+  filas. No se cambió el calificador después de medir.
+
+La corrida **sin ejemplos** se cortó a los pocos casos por el tope diario de tokens de Groq
+(429); queda pendiente para otro día y por ahora producción usa la configuración medida.
+`EvalTextoSqlGrabadoTest` corre en CI con las 59 grabaciones (E06 y L03 son la misma pregunta)
+y umbral **88 %**.
+
+**Revisión de seguridad** (subagente, con el validador real): el recorrido del árbol de
+JSqlParser no visitaba funciones dentro de `FILTER (…)`, `OVER (…)` y `WITHIN GROUP`, ni
+subconsultas en `ORDER BY`, `OFFSET`, `FETCH` o `GROUPING SETS`, y un CTE llamado `pg_user`
+tapaba la tabla del catálogo dentro de su propio cuerpo. Con `set_config` escondido en un
+`FILTER` se podía cambiar el alcance de sucursal y restaurarlo antes de la comprobación final.
+Arreglo: **`RevisionLexicaSql`**, una segunda revisión sobre el texto final que no depende del
+árbol (listas cerradas de funciones, fuentes y tipos; fuera `pg_*`, `reg*`, ventanas, `OFFSET`,
+`^`, comillas dobles, `$`; máximo 4 referencias a vistas). Los 22 ataques del informe quedaron
+como pruebas y todos se rechazan.
+
+**En el navegador** (backend local con la semilla del demo, modelo reemplazado por las
+respuestas grabadas para no gastar la cuota): a 1920 y 390 px. Se encontraron y arreglaron tres
+cosas que las pruebas no veían: (1) en Flutter web un `80000.00` del JSON llega como `int`, así
+que el dinero salía "80000": el backend ahora manda el tipo de cada columna; (2) a 390 px los
+ejemplos se cortaban y la tabla escondía los valores tras un scroll horizontal: chips más
+cortos y filas en bloque debajo de 480 px; (3) el mensaje de "no disponible" mandaba a "la
+pestaña Reportes", donde ya está. Con la cuota agotada la sección respondió "no disponible" sin
+error, como pide la spec.
+
+**Pendiente:** probar la migración V35 en Neon (rol dueño de las vistas, `alter view … owner`,
+`grant … with inherit false, set true`) y la corrida sin ejemplos.
+
 ## Plan y quién hace cada tarea
 
 Delegaciones pequeñas (cuota semanal de OpenCode Go); si falla kimi, sonnet. Cada tarea
