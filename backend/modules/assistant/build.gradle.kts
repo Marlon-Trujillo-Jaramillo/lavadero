@@ -25,6 +25,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation("org.flywaydb:flyway-core")
     implementation("org.flywaydb:flyway-database-postgresql")
+    // Validador del SQL que escribe el modelo (spec 030). Apache-2.0 / LGPL-2.1.
+    implementation("com.github.jsqlparser:jsqlparser:5.3")
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
@@ -51,7 +53,7 @@ tasks.register<Test>("evalAsistente") {
     useJUnitPlatform {
         includeTags("eval-en-vivo")
     }
-    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida", "eval.conocimiento.respuestas").forEach { nombre ->
+    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida", "eval.conocimiento.respuestas", "eval.ejemplos").forEach { nombre ->
         providers.gradleProperty(nombre).orNull?.let { systemProperty(nombre, it) }
     }
     outputs.upToDateWhen { false }

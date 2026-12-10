@@ -5,6 +5,7 @@ import 'package:lavadero_core/lavadero_core.dart';
 import '../shared/widgets/admin_page.dart';
 import '../shared/widgets/resumen_ventas_view.dart';
 import 'widgets/comisiones_view.dart';
+import 'widgets/pregunta_datos_view.dart';
 import 'widgets/utilidad_view.dart';
 import 'application/reports_controller.dart';
 
@@ -143,6 +144,8 @@ class ReportsScreen extends ConsumerWidget {
                     bottom: LavaderoSpacing.xl,
                   ),
                   children: [
+                    const PreguntaDatosView(),
+                    const SizedBox(height: LavaderoSpacing.xl),
                     ResumenVentasView(resumen: resumen),
                     if (finanzas != null) ...[
                       const SizedBox(height: LavaderoSpacing.xl),
