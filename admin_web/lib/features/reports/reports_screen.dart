@@ -11,15 +11,19 @@ import 'application/reports_controller.dart';
 
 /// Rangos rápidos: últimos N días terminando hoy, o uno a medida.
 enum _Rango {
-  semana(7, '7 días'),
-  mes(30, '30 días'),
-  trimestre(90, '90 días'),
-  personalizado(null, 'Personalizado');
+  semana(7, '7 días', '7 d'),
+  mes(30, '30 días', '30 d'),
+  trimestre(90, '90 días', '90 d'),
+  personalizado(null, 'Personalizado', null);
 
-  const _Rango(this.dias, this.etiqueta);
+  const _Rango(this.dias, this.etiqueta, this.etiquetaCorta);
 
   final int? dias;
   final String etiqueta;
+
+  /// En pantallas angostas los segmentos miden lo mismo (~60 px a 390): con la etiqueta larga
+  /// "Personalizado" se partía letra por letra. Ahí va corta, y "Personalizado" solo con su ícono.
+  final String? etiquetaCorta;
 }
 
 /// Igual que `dashboard`, pero con selector de rango de fechas (por defecto, últimos 7 días).
@@ -83,6 +87,8 @@ class ReportsScreen extends ConsumerWidget {
     final state = ref.watch(reportsControllerProvider);
     final controller = ref.read(reportsControllerProvider.notifier);
     final seleccionado = _rangoActual(state);
+    final angosto =
+        MediaQuery.sizeOf(context).width < LavaderoBreakpoints.compact;
 
     return AdminPage(
       toolbar: PageToolbar(
@@ -94,7 +100,12 @@ class ReportsScreen extends ConsumerWidget {
               for (final rango in _Rango.values)
                 ButtonSegment(
                   value: rango,
-                  label: Text(rango.etiqueta),
+                  tooltip: angosto ? rango.etiqueta : null,
+                  label: angosto
+                      ? (rango.etiquetaCorta == null
+                            ? null
+                            : Text(rango.etiquetaCorta!))
+                      : Text(rango.etiqueta),
                   icon: rango == _Rango.personalizado
                       ? const Icon(
                           Icons.date_range_outlined,
