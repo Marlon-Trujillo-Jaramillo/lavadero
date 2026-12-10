@@ -1,24 +1,45 @@
-# Mantiene despierto el backend del demo público (Render, plan gratuito), que
-# se duerme tras ~15 min sin tráfico y tarda 30-60 s en volver: así el primer
-# visitante del demo no espera. Solo hace una petición GET a /actuator/health.
+# Mantiene despierto el backend del demo público (Render, plan gratuito), que se duerme tras
+# ~15 min sin tráfico y tarda más de un minuto en volver: así el primer visitante del demo no
+# espera. Solo hace GET a /actuator/health.
+#
+# Antes era un cron cada 10 min, pero GitHub ejecutaba ese cron unas dos veces al día (10 dic
+# 2026: corridas cada ~12 h) y el demo pasaba casi todo el día dormido. Ahora es una cadena: cada
+# corrida hace ping cada 9 min durante ~5,7 h y al final se relanza con workflow_dispatch (el
+# GITHUB_TOKEN sí puede disparar workflow_dispatch). El cron cada 6 h solo revive la cadena si se
+# corta; el grupo de concurrencia evita que haya dos cadenas a la vez.
+#
+# Render gratis da 750 h al mes por cuenta: un solo servicio despierto todo el mes usa ~744 h.
+# No agregar un segundo servicio despierto sin revisar eso.
 name: demo-keepalive
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  actions: write
+
+concurrency:
+  group: demo-keepalive
+  cancel-in-progress: false
 
 jobs:
   ping:
     runs-on: ubuntu-latest
-    # Un arranque en frío en la capa gratis puede tardar varios minutos (GitHub no garantiza
-    # el cron cada 10 min, así que el servicio a veces sí se duerme): se reintenta con paciencia.
-    timeout-minutes: 10
+    timeout-minutes: 355
     steps:
-      - name: Ping al backend del demo
+      - name: Ping cada 9 min durante ~5,7 h
         run: |
-          curl --silent --show-error --fail --max-time 90 \
-            --retry 6 --retry-delay 20 --retry-all-errors \
-            https://lavadero-demo-api.onrender.com/actuator/health
+          for i in $(seq 1 38); do
+            curl --silent --show-error --output /dev/null --max-time 120 \
+              --retry 3 --retry-delay 20 --retry-all-errors \
+              -w "%{http_code} %{time_total}s\n" \
+              https://lavadero-demo-api.onrender.com/actuator/health || true
+            sleep 540
+          done
+      - name: Relanzar la cadena
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run demo-keepalive.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
