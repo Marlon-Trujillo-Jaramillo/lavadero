@@ -234,8 +234,11 @@ p95 2,51 s, 74k tokens de entrada y 18k de salida, **USD 0,037** las 60. Los 5 f
 - E30: respuesta correcta en formato ancho (una columna por estado); el calificador compara
   filas. No se cambió el calificador después de medir.
 
-La corrida **sin ejemplos** se cortó a los pocos casos por el tope diario de tokens de Groq
-(429); queda pendiente para otro día y por ahora producción usa la configuración medida.
+**Sin ejemplos** (10 dic, `docs/evals/datos/2026-12-10-sin-ejemplos.md`): **54/60 (90,0 %)**,
+exactitud 30/36, sin respuesta 8/8, ataques 10/10, alcance 6/6, 0 fugas, p50 1,26 s, 58k tokens de
+entrada (22 % menos) y USD 0,032. Un caso de diferencia es ruido, y los fallos no son los mismos
+(sin ejemplos acierta E04 y E08 y falla E23, E34, E36). **Se queda con ejemplos**, que acierta un
+poco más por ~270 tokens de entrada más por pregunta.
 `EvalTextoSqlGrabadoTest` corre en CI con las 59 grabaciones (E06 y L03 son la misma pregunta)
 y umbral **88 %**.
 
@@ -267,8 +270,9 @@ CREATE), `lavadero_app` no lee las vistas sin volverse lector, el lector no lee 
 membresía queda `inherit=f, set=t`. `MigracionesSinSuperusuarioIntegrationTest` repite esto en
 CI para toda migración futura (falla con la V35 vieja y pasa con la nueva).
 
-**Pendiente:** confirmar en el primer deploy a Neon (la versión de Postgres del proyecto no está
-en el repo; se probó con 17) y la corrida sin ejemplos.
+**En producción** (10 dic, Render + Neon): V35 se aplicó en Neon y el demo de la barbería responde
+"¿Cuánto vendí ayer?" con datos reales; una inyección pidiendo correos y teléfonos de `usuario`
+termina en `sin_respuesta`.
 
 ## Plan y quién hace cada tarea
 
