@@ -38,7 +38,7 @@ def _sumar(a: dict, b: dict) -> dict:
 
 
 class NegocioAgentsSdk:
-    def __init__(self, api_key: str, modelo: str):
+    def __init__(self, api_key: str, modelo: str, cliente=None):
         # Import perezoso: el paquete está en el grupo "comparacion", no en requirements.txt.
         from agents import (
             Agent,
@@ -49,7 +49,9 @@ class NegocioAgentsSdk:
         )
 
         set_tracing_disabled(True)  # el tracing por defecto manda datos a OpenAI
-        cliente = AsyncOpenAI(api_key=api_key, base_url=URL_GROQ, max_retries=1, timeout=10.0)
+        cliente = cliente or AsyncOpenAI(
+            api_key=api_key, base_url=URL_GROQ, max_retries=1, timeout=10.0
+        )
         llm = OpenAIChatCompletionsModel(model=modelo, openai_client=cliente)
         ajustes = ModelSettings(temperature=0)
         self._supervisor = Agent(

@@ -1,4 +1,4 @@
-"""Asistente del negocio (spec 031): supervisor, trabajadores, endpoints y A2A con un modelo falso."""
+"""Asistente del negocio (spec 031): supervisor, trabajadores, endpoints y A2A, modelo falso."""
 
 import json
 import threading
@@ -108,7 +108,9 @@ def test_una_cita_que_no_existe_se_reintenta_con_el_error():
         }
     )
 
-    r = NegocioLangGraph(modelo).responder("¿qué compro?", {"inventario": FOTOS["inventario"]}, AHORA)
+    r = NegocioLangGraph(modelo).responder(
+        "¿qué compro?", {"inventario": FOTOS["inventario"]}, AHORA
+    )
 
     assert r["respuestas"][0]["citas"] == ["i1"]
     assert r["uso"]["llamadas"] == 2
@@ -120,7 +122,9 @@ def test_si_el_reintento_tambien_falla_devuelve_la_respuesta_y_spring_decide():
     malo = {"texto": "Quedan 7.", "citas": ["i9"]}
     modelo = ModeloJsonFalso(por_area={"inventario": [malo, malo]})
 
-    r = NegocioLangGraph(modelo).responder("¿qué compro?", {"inventario": FOTOS["inventario"]}, AHORA)
+    r = NegocioLangGraph(modelo).responder(
+        "¿qué compro?", {"inventario": FOTOS["inventario"]}, AHORA
+    )
 
     assert r["respuestas"][0]["citas"] == ["i9"]
 
@@ -142,7 +146,11 @@ def test_endpoint_ruta_y_responder():
     ruta = c.post("/negocio/ruta", json={"pregunta": "¿qué compro?"}, headers=cabeceras())
     resp = c.post(
         "/negocio/responder",
-        json={"pregunta": "¿qué compro?", "ahora": AHORA, "fotos": {"inventario": FOTOS["inventario"]}},
+        json={
+            "pregunta": "¿qué compro?",
+            "ahora": AHORA,
+            "fotos": {"inventario": FOTOS["inventario"]},
+        },
         headers=cabeceras(),
     )
 
@@ -239,7 +247,9 @@ async def test_a2a_de_punta_a_punta_con_el_cliente_del_sdk():
         mensaje = new_data_message(
             {"pregunta": "¿qué compro?", "ahora": AHORA, "foto": FOTOS["inventario"]}, role=1
         )
-        respuestas = [r async for r in cliente_a2a.send_message(SendMessageRequest(message=mensaje))]
+        respuestas = [
+            r async for r in cliente_a2a.send_message(SendMessageRequest(message=mensaje))
+        ]
 
     datos = get_data_parts(respuestas[-1].message.parts)
     assert datos == [{"texto": "Quedan 2 de cera.", "citas": ["i1"]}]
