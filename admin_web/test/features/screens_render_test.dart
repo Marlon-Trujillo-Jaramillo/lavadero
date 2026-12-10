@@ -396,6 +396,16 @@ void main() {
     }
   }
 
+  testWidgets('reportes a 390 px usa etiquetas cortas en el selector', (
+    tester,
+  ) async {
+    await pintar(tester, const ReportsScreen(), const Size(390, 1000));
+    expect(tester.takeException(), isNull);
+    expect(find.text('30 d'), findsOneWidget);
+    expect(find.text('Personalizado'), findsNothing);
+    expect(find.byTooltip('Personalizado'), findsOneWidget);
+  });
+
   for (final pantalla in pantallas.entries) {
     testWidgets('${pantalla.key} muestra su estado de carga sin errores', (
       tester,
