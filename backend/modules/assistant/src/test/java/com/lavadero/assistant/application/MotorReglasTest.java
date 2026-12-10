@@ -73,6 +73,36 @@ class MotorReglasTest {
   }
 
   @Test
+  void preguntarElPrecioDeUnServicioDaSoloEsePrecio() {
+    String respuesta = responder(CLIENTE, List.of(), "¿Cuánto cuesta el lavado de moto?");
+
+    assertThat(respuesta)
+        .contains("Lavado de moto cuesta $15.000 y toma 25 minutos")
+        .doesNotContain("$25.000");
+  }
+
+  @Test
+  void laIntencionServiciosConUnServicioDaSoloSuPrecio() {
+    String respuesta =
+        ejecutor.actuar(
+            CLIENTE,
+            new Intencion(Accion.SERVICIOS, "Lavado básico", null, null, null));
+
+    assertThat(respuesta)
+        .contains("Lavado básico cuesta $25.000 y toma 30 minutos")
+        .doesNotContain("$15.000");
+  }
+
+  @Test
+  void laIntencionServiciosConUnServicioQueNoExisteDaLaLista() {
+    String respuesta =
+        ejecutor.actuar(
+            CLIENTE, new Intencion(Accion.SERVICIOS, "Polichado", null, null, null));
+
+    assertThat(respuesta).contains("Lavado de moto: $15.000").contains("Lavado básico: $25.000");
+  }
+
+  @Test
   void conServicioDiaYHoraReservaEnHoraDeColombia() {
     Instant tres = MANANA.atTime(15, 0).atZone(BOGOTA).toInstant();
     when(herramientas.horariosLibres(moto.id(), MANANA, null)).thenReturn(List.of(tres));

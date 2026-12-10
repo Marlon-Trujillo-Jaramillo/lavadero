@@ -133,6 +133,11 @@ class ResponderMensajeUseCaseTest {
         .doesNotContain("carro");
   }
 
+  @Test
+  void elPromptPideElServicioCuandoPreguntanElPrecioDeUno() {
+    assertThat(promptDelSistema()).contains("de uno, pon ese servicio");
+  }
+
   private String promptDelSistema() {
     List<List<TurnoModelo>> vistas = new ArrayList<>();
     when(modelo.intencion(anyList(), anyList()))
