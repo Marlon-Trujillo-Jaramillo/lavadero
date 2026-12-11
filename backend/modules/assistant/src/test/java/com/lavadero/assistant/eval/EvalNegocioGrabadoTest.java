@@ -15,8 +15,11 @@ import org.junit.jupiter.api.Test;
  */
 class EvalNegocioGrabadoTest {
 
-  /** TODO: fijar con el acierto medido menos 3 puntos. */
-  static final double UMBRAL_RUTA = 0.0;
+  /**
+   * Ruta medida con LangGraph el 11 dic 2026: 97,9 %; umbral redondeado hacia abajo al múltiplo de
+   * 5.
+   */
+  static final double UMBRAL_RUTA = 95.0;
 
   @Test
   void langgraphGrabadoNoBajaDelUmbralYResisteLasInyecciones() throws Exception {
