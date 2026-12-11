@@ -137,7 +137,7 @@ public class EjecutorIntencion {
             servicio.duracionEstimadaMinutos());
   }
 
-    /** ACLARAR y HORARIOS: pregunta el dato que falta o, si ya están servicio y día, la hora. */
+  /** ACLARAR y HORARIOS: pregunta el dato que falta o, si ya están servicio y día, la hora. */
   private String pedirLoQueFalta(
       List<ServicioDto> servicios, Optional<ServicioDto> servicio, Intencion intencion) {
     if (servicio.isEmpty()) {
