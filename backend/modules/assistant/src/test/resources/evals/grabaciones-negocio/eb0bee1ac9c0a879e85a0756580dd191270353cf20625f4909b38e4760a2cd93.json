@@ -1,1 +1,1 @@
-{"respuestas":[{"area":"cobros","texto":"Hay 3 servicios pendientes: 2026-12-07 Fade $30.000, 2026-12-08 Corte + barba $40.000, 2026-12-08 Corte clásico $25.000.","citas":["c1","c2","c3"]}],"uso":{"entrada":495,"salida":220,"llamadas":1}}
+{"respuestas":[{"area":"cobros","texto":"Pendientes: Fade $30.000 (2026-12-07), Corte + barba $40.000 (2026-12-08) y Corte clásico $25.000 (2026-12-08).","citas":["c1","c2","c3"]}],"uso":{"entrada":560,"salida":289,"llamadas":1}}

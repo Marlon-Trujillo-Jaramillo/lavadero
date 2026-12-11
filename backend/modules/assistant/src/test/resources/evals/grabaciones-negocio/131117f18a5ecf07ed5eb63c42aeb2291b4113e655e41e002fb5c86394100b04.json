@@ -1,1 +1,1 @@
-{"respuestas":[{"area":"inventario","texto":"Faltan comprar Cera para peinar, Cuchillas de afeitar y Alcohol antiséptico.","citas":["i1","i2","i5"]}],"uso":{"entrada":595,"salida":219,"llamadas":1}}
+{"respuestas":[{"area":"inventario","texto":"Faltan comprar: Cera para peinar (2 und), Cuchillas de afeitar (40 und) y Alcohol antiséptico (0.5 L).","citas":["i1","i2","i5"]}],"uso":{"entrada":660,"salida":282,"llamadas":1}}

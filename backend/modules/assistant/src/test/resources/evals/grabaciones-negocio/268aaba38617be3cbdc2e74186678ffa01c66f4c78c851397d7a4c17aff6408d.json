@@ -1,1 +1,1 @@
-{"respuestas":[{"area":"cobros","texto":"Debes facturar: Fade $30.000, Corte + barba $40.000 y Corte clásico $25.000.","citas":["c1","c2","c3"]}],"uso":{"entrada":499,"salida":344,"llamadas":1}}
+{"respuestas":[{"area":"cobros","texto":"Debe facturar el Fade de 2026-12-07 por $30.000. También el Corte + barba de 2026-12-08 por $40.000. Y el Corte clásico de 2026-12-08 por $25.000.","citas":["c1","c2","c3"]}],"uso":{"entrada":564,"salida":263,"llamadas":1}}

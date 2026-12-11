@@ -105,6 +105,33 @@ contra 87,5 % con la búsqueda híbrida (`docs/evals/conocimiento/2026-12-07-rec
 El reranker medido (`bge-reranker-v2-m3-int8`, 92,5 %) **no** se activa: pesa 0,57 GB y no cabe en
 los 512 MB de Render gratis. Queda para cuando el servicio tenga otro hosting.
 
+## Ampliación (11 dic 2026, spec 031): asistente del negocio con varios agentes
+
+El mismo servicio atiende al **dueño** con un supervisor y tres trabajadores (agenda, inventario,
+cobros) en LangGraph: el supervisor elige las áreas (`/negocio/ruta`) y los trabajadores corren en
+paralelo con `Send` (`/negocio/responder`). La frontera no cambia:
+
+- **Sigue sin tocar la base.** Spring arma una "foto" por área con los casos de uso existentes,
+  bajo el tenant y el alcance de sucursal (sin sucursal asignada → 403 antes de gastar cuota), sin
+  datos personales de clientes, y con los nombres de servicios e insumos pasados por el filtro de
+  órdenes (`OrdenesAlAsistente`). Cada trabajador ve solo su foto.
+- **Spring es el guardián de las cifras.** Cada trabajador responde `{texto, citas}`;
+  `ValidadorCifrasNegocio` exige al menos una cita, que cada número salga de las filas citadas y
+  que no haya enlaces, correos ni marcado. Si algo no cuadra, ese pedazo sale de una plantilla con
+  los datos reales.
+- **Sin el servicio (apagado en Render) responde un enrutador de reglas** con las mismas
+  plantillas: la tarjeta funciona en el demo en línea.
+- **No se agregó contrato de facturación al revés:** el asistente lee "por facturar" por un
+  contrato opcional en `contracts/invoicing` (`ServiciosPorFacturar`), así ArchUnit sigue
+  prohibiendo que `assistant` dependa de `invoicing`.
+- **Agents SDK solo para comparar.** El mismo supervisor y los mismos trabajadores, con los mismos
+  prompts, están escritos también con OpenAI Agents SDK sobre Groq (grupo `comparacion` de uv, fuera
+  de `requirements.txt`; se activa con `NEGOCIO_AGENTS_SDK=1`). No se sirve en producción: LangGraph
+  queda porque ya es el framework del servicio, expresa el reparto como grafo (`Send`) y la misma
+  medición no mostró una razón para cambiar (`docs/evals/negocio/2026-12-11-comparacion.md`).
+- **A2A solo en local.** El agente de inventario también se expone por A2A (tarjeta pública,
+  JSON-RPC con el mismo token). No se despliega mientras el servicio siga apagado en Render.
+
 ## Consecuencias
 
 **Positivas**
