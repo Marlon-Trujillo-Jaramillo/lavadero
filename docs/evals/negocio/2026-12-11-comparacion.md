@@ -46,7 +46,7 @@ y el mismo validador de cifras en Spring. Informes de cada corrida en esta carpe
 
 | | LangGraph | OpenAI Agents SDK |
 |---|---|---|
-| Código (`negocio/`) | `con_langgraph.py` 177 líneas | `con_agents_sdk.py`      151 líneas (con el arreglo del esquema) |
+| Código (`negocio/`) | `con_langgraph.py` 177 líneas | `con_agents_sdk.py` 151 líneas (con el arreglo del esquema) |
 | Reparto a varios agentes | Grafo explícito: `Send` por área, estado tipado, `RetryPolicy` por nodo | `asyncio.gather` sobre `Runner.run`; no hace falta grafo |
 | Salida estructurada | `json_schema` a mano en la petición | `output_type` con Pydantic (más corto, pero fija el nombre del esquema) |
 | Reintento por cita inexistente | Arista condicional de vuelta al nodo | Bucle con `result.to_input_list()` + mensaje de errores |
