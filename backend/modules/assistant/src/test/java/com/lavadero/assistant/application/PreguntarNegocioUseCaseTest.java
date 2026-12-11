@@ -1,6 +1,7 @@
 package com.lavadero.assistant.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -25,7 +26,9 @@ import com.lavadero.assistant.domain.model.FilaAgenda;
 import com.lavadero.assistant.domain.model.FilaCobro;
 import com.lavadero.assistant.domain.model.FilaInventario;
 import com.lavadero.assistant.domain.model.FotoNegocio;
+import com.lavadero.shared.application.exception.ForbiddenException;
 import com.lavadero.shared.security.AlcanceSucursal;
+import com.lavadero.shared.security.PrincipalAutenticado;
 import com.lavadero.shared.security.TenantContext;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -223,6 +226,19 @@ class PreguntarNegocioUseCaseTest {
                 + "\n\n"
                 + PlantillasNegocio.texto(AreaNegocio.COBROS, f));
     assertThat(r.rechazadas()).isZero();
+  }
+
+  @Test
+  void sinSucursalAsignadaRechazaAntesDeGastarCuotaOLlamarAlModelo() {
+    AlcanceSucursal sinSucursal =
+        AlcanceSucursal.de(
+            new PrincipalAutenticado(USUARIO, TENANT, null, Set.of("ADMIN_SUCURSAL"), "jti"));
+
+    assertThatThrownBy(
+            () ->
+                useCase.execute(new PreguntarNegocioCommand(USUARIO, sinSucursal, "¿qué compro?")))
+        .isInstanceOf(ForbiddenException.class);
+    verifyNoInteractions(cuota, agentes, fotos);
   }
 
   private RespuestaNegocioDto preguntar(String pregunta) {

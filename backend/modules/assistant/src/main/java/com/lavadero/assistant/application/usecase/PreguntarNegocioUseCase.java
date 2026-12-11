@@ -57,6 +57,8 @@ public class PreguntarNegocioUseCase
   @Override
   public RespuestaNegocioDto execute(PreguntarNegocioCommand comando) {
     String pregunta = comando.pregunta().strip();
+    // Sin sucursal asignada, 403 antes de gastar cuota o mandar la pregunta al modelo.
+    comando.alcance().resolverFiltro(null);
     boolean conIa = cuota.consumir(TenantContext.requerido(), comando.usuarioId());
     Optional<RutaNegocio> ruta = conIa ? agentes.ruta(pregunta) : Optional.empty();
 

@@ -94,11 +94,33 @@ class ValidadorCifrasNegocioTest {
   }
 
   @Test
-  void aceptaTextoSinCifrasNiCitas() {
+  void rechazaTextoSinCitasCuandoElAreaTieneFilas() {
     assertThat(
             ValidadorCifrasNegocio.errores(
-                AreaNegocio.AGENDA, "Tienes reservas activas", List.of(), FOTO))
+                AreaNegocio.AGENDA, "Todo está en orden", List.of(), FOTO))
+        .isNotEmpty();
+  }
+
+  @Test
+  void aceptaTextoSinCifrasConCitas() {
+    assertThat(
+            ValidadorCifrasNegocio.errores(
+                AreaNegocio.AGENDA, "Tienes reservas activas", List.of("a5"), FOTO))
         .isEmpty();
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "Revisa https://x.co",
+        "Entra a www.x.co",
+        "Escribe a pagos@x.co",
+        "Mira <b>esto</b>",
+        "Mira [aquí](x)"
+      })
+  void rechazaEnlacesCorreosYMarcado(String texto) {
+    assertThat(ValidadorCifrasNegocio.errores(AreaNegocio.AGENDA, texto, List.of("a5"), FOTO))
+        .isNotEmpty();
   }
 
   @ParameterizedTest

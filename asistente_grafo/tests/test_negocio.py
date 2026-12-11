@@ -225,6 +225,14 @@ def test_a2a_sin_token_es_401():
     assert c.post("/a2a/jsonrpc", json={}).status_code == 401
 
 
+def test_a2a_con_token_no_ascii_es_401_no_500():
+    c = cliente(ModeloJsonFalso())
+
+    r = c.post("/a2a/jsonrpc", json={}, headers={"Authorization": "Bearer ñandú".encode()})
+
+    assert r.status_code == 401
+
+
 @pytest.mark.anyio
 async def test_a2a_de_punta_a_punta_con_el_cliente_del_sdk():
     from a2a.client import ClientConfig, ClientFactory

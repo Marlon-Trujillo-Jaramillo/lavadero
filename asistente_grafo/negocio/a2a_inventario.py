@@ -105,10 +105,19 @@ class EjecutorInventario(AgentExecutor):
                 )
             )
             return
-        resultado = await asyncio.to_thread(
-            self._negocio.responder, p.pregunta, {"inventario": p.foto.model_dump()}, p.ahora
-        )
-        r = resultado["respuestas"][0]
+        try:
+            resultado = await asyncio.to_thread(
+                self._negocio.responder, p.pregunta, {"inventario": p.foto.model_dump()}, p.ahora
+            )
+            r = resultado["respuestas"][0]
+        except Exception:  # modelo caído o sin respuesta: un mensaje claro, no un error opaco
+            await event_queue.enqueue_event(
+                new_text_message(
+                    "El agente de inventario no pudo responder ahora.",
+                    context_id=context.context_id,
+                )
+            )
+            return
         await event_queue.enqueue_event(
             new_message(
                 [
@@ -141,6 +150,9 @@ def montar(app: FastAPI, negocio, token: str, url_base: str) -> None:
         if request.url.path.startswith("/a2a/"):
             esperado = f"Bearer {token}"
             recibido = request.headers.get("authorization", "")
-            if not token or not hmac.compare_digest(recibido, esperado):
+            # En bytes: con str, una cabecera no ASCII lanza TypeError (500 en vez de 401).
+            if not token or not hmac.compare_digest(
+                recibido.encode("utf-8", "surrogateescape"), esperado.encode()
+            ):
                 return JSONResponse({"error": "no autorizado"}, status_code=401)
         return await call_next(request)

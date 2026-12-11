@@ -14,6 +14,9 @@ public final class ValidadorCifrasNegocio {
   private static final BigDecimal MIL = BigDecimal.valueOf(1000);
   private static final Pattern CIFRAS = Pattern.compile("\\d+(?:[.,:]\\d+)*");
   private static final Pattern MILES = Pattern.compile("\\d{1,3}(\\.\\d{3})+");
+  // El texto se muestra tal cual al dueño: nada de enlaces, correos ni marcado.
+  private static final Pattern ENLACE_O_MARCADO =
+      Pattern.compile("(?i)https?://|www\\.|@|<|\\]\\(");
 
   private ValidadorCifrasNegocio() {}
 
@@ -26,8 +29,15 @@ public final class ValidadorCifrasNegocio {
       errores.add("El texto supera 400 caracteres.");
     }
 
+    if (texto != null && ENLACE_O_MARCADO.matcher(texto).find()) {
+      errores.add("El texto trae enlaces, correos o marcado.");
+    }
+
     List<String> citasRecibidas = citas == null ? List.of() : citas;
     List<String> ids = foto.ids(area);
+    if (citasRecibidas.isEmpty() && !ids.isEmpty()) {
+      errores.add("La respuesta no cita ninguna fila.");
+    }
     List<String> citasValidas = citasRecibidas.stream().filter(ids::contains).toList();
     citasRecibidas.stream()
         .filter(cita -> !ids.contains(cita))
@@ -35,9 +45,6 @@ public final class ValidadorCifrasNegocio {
 
     List<String> tokens =
         CIFRAS.matcher(texto == null ? "" : texto).results().map(MatchResult::group).toList();
-    if (!tokens.isEmpty() && citasRecibidas.isEmpty()) {
-      errores.add("Hay cifras sin citas.");
-    }
 
     List<BigDecimal> permitidas = cifrasPermitidas(area, citasValidas, foto);
     List<FilaAgenda> agendaCitada = agendaCitada(foto, citasValidas);
