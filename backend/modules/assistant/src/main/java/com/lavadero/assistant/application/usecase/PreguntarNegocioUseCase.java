@@ -36,7 +36,8 @@ import org.springframework.stereotype.Service;
  * tener una conexión tomada; cada foto la arma un caso de uso de solo lectura.
  */
 @Service
-public class PreguntarNegocioUseCase implements UseCase<PreguntarNegocioCommand, RespuestaNegocioDto> {
+public class PreguntarNegocioUseCase
+    implements UseCase<PreguntarNegocioCommand, RespuestaNegocioDto> {
 
   private static final Logger LOG = LoggerFactory.getLogger(PreguntarNegocioUseCase.class);
 

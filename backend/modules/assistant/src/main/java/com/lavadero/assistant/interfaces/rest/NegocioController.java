@@ -31,8 +31,6 @@ public class NegocioController {
     return RespuestaNegocioResponse.de(
         preguntar.execute(
             new PreguntarNegocioCommand(
-                principal.usuarioId(),
-                AlcanceSucursal.de(principal),
-                request.pregunta().strip())));
+                principal.usuarioId(), AlcanceSucursal.de(principal), request.pregunta().strip())));
   }
 }

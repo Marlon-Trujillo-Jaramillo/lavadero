@@ -7,7 +7,9 @@ import com.lavadero.shared.security.AlcanceSucursal;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** Expone {@link ListarPorFacturarUseCase} por el contrato compartido, sin el nombre del cliente. */
+/**
+ * Expone {@link ListarPorFacturarUseCase} por el contrato compartido, sin el nombre del cliente.
+ */
 @Component
 class ServiciosPorFacturarAdapter implements ServiciosPorFacturar {
 

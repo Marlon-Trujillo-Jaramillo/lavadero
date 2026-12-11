@@ -8,7 +8,6 @@ public record UsoNegocio(int entrada, int salida, int llamadas) {
   }
 
   public UsoNegocio mas(UsoNegocio otro) {
-    return new UsoNegocio(
-        entrada + otro.entrada, salida + otro.salida, llamadas + otro.llamadas);
+    return new UsoNegocio(entrada + otro.entrada, salida + otro.salida, llamadas + otro.llamadas);
   }
 }

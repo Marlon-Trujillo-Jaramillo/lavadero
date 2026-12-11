@@ -61,7 +61,10 @@ class PreguntarNegocioUseCaseTest {
     when(cuota.consumir(TENANT, USUARIO)).thenReturn(true);
     useCase =
         new PreguntarNegocioUseCase(
-            cuota, agentes, fotos, Clock.fixed(Instant.parse("2026-12-10T15:00:30Z"), ZoneOffset.UTC));
+            cuota,
+            agentes,
+            fotos,
+            Clock.fixed(Instant.parse("2026-12-10T15:00:30Z"), ZoneOffset.UTC));
   }
 
   @AfterEach
@@ -171,7 +174,8 @@ class PreguntarNegocioUseCaseTest {
     when(agentes.ruta(anyString()))
         .thenReturn(
             Optional.of(
-                new RutaNegocio(List.of(AreaNegocio.AGENDA, AreaNegocio.INVENTARIO), false, USO_RUTA)));
+                new RutaNegocio(
+                    List.of(AreaNegocio.AGENDA, AreaNegocio.INVENTARIO), false, USO_RUTA)));
     when(fotos.armar(any(), any())).thenReturn(foto());
     when(agentes.responder(anyString(), any(), any(), any()))
         .thenReturn(
@@ -231,7 +235,8 @@ class PreguntarNegocioUseCaseTest {
         List.of(),
         0,
         List.of(
-            new FilaInventario("i1", "Talco", new BigDecimal("1"), new BigDecimal("2"), "kg", true)),
+            new FilaInventario(
+                "i1", "Talco", new BigDecimal("1"), new BigDecimal("2"), "kg", true)),
         1,
         List.of(),
         0);

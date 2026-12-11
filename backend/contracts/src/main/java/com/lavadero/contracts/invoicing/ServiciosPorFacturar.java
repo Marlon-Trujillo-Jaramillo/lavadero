@@ -7,8 +7,8 @@ import java.util.List;
 
 /**
  * Consulta que facturación ofrece a otros módulos sin que dependan de él (spec 031): el asistente
- * del negocio la recibe como opcional y, si facturación no está en el build, el área de cobros queda
- * vacía. Sin datos del cliente.
+ * del negocio la recibe como opcional y, si facturación no está en el build, el área de cobros
+ * queda vacía. Sin datos del cliente.
  */
 public interface ServiciosPorFacturar {
 

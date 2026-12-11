@@ -184,7 +184,8 @@ class AgentesNegocioHttpTest {
     servidor
         .expect(requestTo("https://grafo.test/negocio/ruta"))
         .andRespond(
-            withSuccess("{\"areas\":[\"agenda\"],\"fuera_de_alcance\":false}", MediaType.APPLICATION_JSON));
+            withSuccess(
+                "{\"areas\":[\"agenda\"],\"fuera_de_alcance\":false}", MediaType.APPLICATION_JSON));
     assertThat(agentes.ruta("hola")).isPresent();
   }
 

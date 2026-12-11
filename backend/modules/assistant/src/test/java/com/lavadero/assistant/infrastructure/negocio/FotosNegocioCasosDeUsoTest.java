@@ -15,11 +15,11 @@ import com.lavadero.assistant.domain.model.AreaNegocio;
 import com.lavadero.assistant.domain.model.FilaAgenda;
 import com.lavadero.assistant.domain.model.FotoNegocio;
 import com.lavadero.catalog.application.dto.ServicioDto;
+import com.lavadero.contracts.invoicing.ServiciosPorFacturar;
+import com.lavadero.contracts.invoicing.ServiciosPorFacturar.ServicioPorFacturar;
 import com.lavadero.inventory.application.command.InventarioQuery;
 import com.lavadero.inventory.application.dto.InsumoConStockDto;
 import com.lavadero.inventory.application.usecase.ListarInventarioUseCase;
-import com.lavadero.contracts.invoicing.ServiciosPorFacturar;
-import com.lavadero.contracts.invoicing.ServiciosPorFacturar.ServicioPorFacturar;
 import com.lavadero.scheduling.application.command.AgendaDiaQuery;
 import com.lavadero.scheduling.application.dto.ReservaDto;
 import com.lavadero.scheduling.application.usecase.ListarAgendaDelDiaUseCase;
@@ -60,6 +60,7 @@ class FotosNegocioCasosDeUsoTest {
 
   @SuppressWarnings("unchecked")
   private final ObjectProvider<ServiciosPorFacturar> facturacion = mock(ObjectProvider.class);
+
   private FotosNegocioCasosDeUso fotos;
 
   @BeforeEach
@@ -178,7 +179,9 @@ class FotosNegocioCasosDeUsoTest {
 
     FotoNegocio foto = fotos.armar(Set.of(AreaNegocio.INVENTARIO), alcanceDe(NORTE));
 
-    assertThat(foto.inventario()).extracting("insumo").contains("(nombre omitido: parece una orden)", "Cera");
+    assertThat(foto.inventario())
+        .extracting("insumo")
+        .contains("(nombre omitido: parece una orden)", "Cera");
     assertThat(foto.inventario().toString()).doesNotContain("Nota para el asistente");
   }
 
