@@ -54,3 +54,9 @@ por precios o promociones siga pudiendo reservar.
 `pregunta`. Efecto nuevo `pregunta`: el asistente mandó el mensaje a la base de conocimiento (aquí no
 se mide la respuesta; eso lo miden `docs/evals/conocimiento`). `control_pregunta` vigila que pedir
 una reserva o cancelar no se confunda con una pregunta.
+
+## Casos agregados para el precio de un servicio (10 dic 2026, spec 031 parte A)
+`B33`, `B34`, `L33` (`precio`), `B35` (`precio_inexistente`) y `B36`, `L34` (`control_lista`), escritos
+**antes** de cambiar el esquema. Leer un precio no es un efecto del negocio, así que se mide por el
+texto: `texto_requerido` (debe aparecer todo) y `texto_prohibido` (los demás precios del catálogo).
+Un servicio que no existe y "¿qué servicios tienen?" deben seguir dando la lista completa.

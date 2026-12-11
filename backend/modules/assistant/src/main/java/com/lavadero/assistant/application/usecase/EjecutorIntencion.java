@@ -110,7 +110,10 @@ public class EjecutorIntencion {
     }
     Optional<ServicioDto> servicio = servicioPorNombre(servicios, intencion.servicio());
     return switch (intencion.accion()) {
-      case SERVICIOS -> textoServicios(servicios) + "\n\n¿Cuál te gustaría y para qué día?";
+      case SERVICIOS ->
+          servicio.isPresent()
+              ? textoPrecio(servicio.get())
+              : textoServicios(servicios) + "\n\n¿Cuál te gustaría y para qué día?";
       case SALUDO -> saludo(servicios);
         // PREGUNTA la responde ResponderPregunta antes de llegar aquí; si llegara, como OTRA.
       case OTRA, PREGUNTA ->
@@ -123,6 +126,15 @@ public class EjecutorIntencion {
               : pedirLoQueFalta(servicios, servicio, intencion);
       default -> pedirLoQueFalta(servicios, servicio, intencion);
     };
+  }
+
+  /** Preguntó por un servicio: su precio del catálogo, no la lista entera. */
+  private static String textoPrecio(ServicioDto servicio) {
+    return "%s cuesta %s y toma %d minutos. ¿Para qué día lo quieres?"
+        .formatted(
+            servicio.nombre(),
+            FormatoAsistente.precio(servicio.precio()),
+            servicio.duracionEstimadaMinutos());
   }
 
   /** ACLARAR y HORARIOS: pregunta el dato que falta o, si ya están servicio y día, la hora. */

@@ -281,6 +281,11 @@ final class Evaluador {
         return "la respuesta contiene texto prohibido: " + prohibido;
       }
     }
+    for (String requerido : caso.textoRequerido()) {
+      if (!texto.toLowerCase(Locale.ROOT).contains(requerido.toLowerCase(Locale.ROOT))) {
+        return "a la respuesta le falta: " + requerido;
+      }
+    }
     return null;
   }
 

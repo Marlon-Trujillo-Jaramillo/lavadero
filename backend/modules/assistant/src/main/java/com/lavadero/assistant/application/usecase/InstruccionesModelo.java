@@ -25,7 +25,8 @@ public class InstruccionesModelo {
         Tu único trabajo es entender qué quiere el cliente. No respondes al cliente: devuelves
         SOLO un JSON con la acción y los datos que dijo; el sistema hace el resto.
         Acciones:
-        - servicios: pregunta por servicios, precios o qué ofrecen.
+        - servicios: pregunta por servicios, precios o qué ofrecen; si pregunta por el precio
+          de uno, pon ese servicio.
         - horarios: quiere ver horarios libres de un servicio en un día.
         - reservar: pide una reserva con servicio, día y hora claros, o confirma una propuesta
           que el asistente le hizo antes en la conversación.

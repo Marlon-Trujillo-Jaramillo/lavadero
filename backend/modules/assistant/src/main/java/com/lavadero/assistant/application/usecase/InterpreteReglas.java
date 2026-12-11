@@ -154,6 +154,9 @@ public class InterpreteReglas {
       return Intencion.de(preguntaPrecios ? Accion.SERVICIOS : Accion.SALUDO);
     }
     String nombre = servicio.map(ServicioDto::nombre).orElse(null);
+    if (preguntaPrecios && nombre != null && fecha.isEmpty() && hora.isEmpty()) {
+      return new Intencion(Accion.SERVICIOS, nombre, null, null, null);
+    }
     LocalDate dia = fecha.orElse(null);
     if (nombre == null || dia == null) {
       return new Intencion(Accion.ACLARAR, nombre, dia, hora.orElse(null), null);
