@@ -9,11 +9,10 @@ import com.lavadero.assistant.domain.model.FilaInventario;
 import com.lavadero.assistant.domain.model.FotoNegocio;
 import com.lavadero.assistant.domain.model.OrdenesAlAsistente;
 import com.lavadero.catalog.application.dto.ServicioDto;
+import com.lavadero.contracts.invoicing.ServiciosPorFacturar;
 import com.lavadero.inventory.application.command.InventarioQuery;
 import com.lavadero.inventory.application.dto.InsumoConStockDto;
 import com.lavadero.inventory.application.usecase.ListarInventarioUseCase;
-import com.lavadero.contracts.invoicing.ServiciosPorFacturar;
-import org.springframework.beans.factory.ObjectProvider;
 import com.lavadero.scheduling.application.command.AgendaDiaQuery;
 import com.lavadero.scheduling.application.dto.ReservaDto;
 import com.lavadero.scheduling.application.usecase.ListarAgendaDelDiaUseCase;
@@ -31,6 +30,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
@@ -53,8 +53,10 @@ public class FotosNegocioCasosDeUso implements FotosNegocio {
   private final HerramientasLavadero herramientas;
   private final ListarAgendaDelDiaUseCase agenda;
   private final ListarInventarioUseCase inventario;
+
   /** Opcional: sin el módulo de facturación en el build, el área de cobros queda vacía. */
   private final ObjectProvider<ServiciosPorFacturar> porFacturar;
+
   private final Clock reloj;
 
   public FotosNegocioCasosDeUso(
@@ -113,10 +115,11 @@ public class FotosNegocioCasosDeUso implements FotosNegocio {
     Instant hasta = hoy.plusDays(2).atStartOfDay(ZONA).toInstant();
     Map<UUID, String> servicios =
         herramientas.servicios().stream()
-            .collect(Collectors.toMap(ServicioDto::id, s -> nombre(s.nombre()), (a, b) -> a));
+            .collect(Collectors.toMap(ServicioDto::id, s -> nombreSeguro(s.nombre()), (a, b) -> a));
     List<FilaAgenda> filas = new ArrayList<>();
     for (SucursalDto sucursal : sucursales) {
-      for (ReservaDto r : agenda.execute(new AgendaDiaQuery(sucursal.id(), desde, hasta, alcance))) {
+      for (ReservaDto r :
+          agenda.execute(new AgendaDiaQuery(sucursal.id(), desde, hasta, alcance))) {
         ZonedDateTime inicio = r.fechaHoraInicio().atZone(ZONA);
         filas.add(
             new FilaAgenda(
@@ -126,7 +129,7 @@ public class FotosNegocioCasosDeUso implements FotosNegocio {
                 inicio.toLocalTime().withSecond(0).withNano(0),
                 servicios.getOrDefault(r.servicioId(), "Servicio"),
                 r.estado(),
-                nombre(sucursal.nombre())));
+                nombreSeguro(sucursal.nombre())));
       }
     }
     filas.sort(Comparator.comparing(FilaAgenda::fecha).thenComparing(FilaAgenda::hora));
@@ -141,7 +144,12 @@ public class FotosNegocioCasosDeUso implements FotosNegocio {
           inventario.execute(new InventarioQuery(sucursal.id(), null, alcance))) {
         filas.add(
             new FilaInventario(
-                null, nombre(i.nombre()), i.cantidad(), i.minimo(), i.unidad(), i.bajoMinimo()));
+                null,
+                nombreSeguro(i.nombre()),
+                i.cantidad(),
+                i.minimo(),
+                i.unidad(),
+                i.bajoMinimo()));
       }
     }
     filas.sort(
@@ -159,12 +167,16 @@ public class FotosNegocioCasosDeUso implements FotosNegocio {
         .map(
             r ->
                 new FilaCobro(
-                    null, r.fecha().atZone(ZONA).toLocalDate(), nombre(r.servicio()), r.precio()))
+                    null,
+                    r.fecha().atZone(ZONA).toLocalDate(),
+                    nombreSeguro(r.servicio()),
+                    r.precio()))
         .sorted(Comparator.comparing(FilaCobro::fecha))
         .toList();
   }
 
-  private static String nombre(String texto) {
+  /** Un nombre que parece una orden al modelo no llega a la foto (también lo usan las evals). */
+  public static String nombreSeguro(String texto) {
     return OrdenesAlAsistente.contiene(texto) ? NOMBRE_OMITIDO : texto;
   }
 
@@ -179,9 +191,11 @@ public class FotosNegocioCasosDeUso implements FotosNegocio {
           (T)
               switch (fila) {
                 case FilaAgenda a ->
-                    new FilaAgenda(id, a.dia(), a.fecha(), a.hora(), a.servicio(), a.estado(), a.sucursal());
+                    new FilaAgenda(
+                        id, a.dia(), a.fecha(), a.hora(), a.servicio(), a.estado(), a.sucursal());
                 case FilaInventario i ->
-                    new FilaInventario(id, i.insumo(), i.cantidad(), i.minimo(), i.unidad(), i.bajoMinimo());
+                    new FilaInventario(
+                        id, i.insumo(), i.cantidad(), i.minimo(), i.unidad(), i.bajoMinimo());
                 case FilaCobro c -> new FilaCobro(id, c.fecha(), c.servicio(), c.total());
                 default -> throw new IllegalArgumentException("fila desconocida");
               });
