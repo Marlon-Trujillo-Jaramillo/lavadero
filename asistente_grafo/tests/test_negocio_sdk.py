@@ -10,7 +10,7 @@ pytest.importorskip("agents")
 from openai import AsyncOpenAI  # noqa: E402
 
 from negocio import prompts  # noqa: E402
-from negocio.con_agents_sdk import NegocioAgentsSdk  # noqa: E402
+from negocio.con_agents_sdk import NegocioAgentsSdk, TransporteGroq  # noqa: E402
 
 FOTO = {"filas": [{"id": "i1", "insumo": "Cera", "cantidad": 2}], "total": 1}
 
@@ -41,7 +41,7 @@ def groq_simulado(respuestas: list[dict], vistos: list[dict]) -> AsyncOpenAI:
     return AsyncOpenAI(
         api_key="x",
         base_url="https://groq.simulado/v1",
-        http_client=httpx.AsyncClient(transport=httpx.MockTransport(responder)),
+        http_client=httpx.AsyncClient(transport=TransporteGroq(httpx.MockTransport(responder))),
     )
 
 
@@ -75,3 +75,16 @@ def test_trabajador_del_sdk_reintenta_una_cita_inexistente():
     assert r["respuestas"] == [{"area": "inventario", "texto": "Quedan 2.", "citas": ["i1"]}]
     assert r["uso"]["llamadas"] == 2
     assert "i9" in vistos[1]["messages"][-1]["content"]
+
+
+def test_el_esquema_no_se_llama_final_output_porque_groq_gpt_oss_lo_rechaza():
+    # Medido el 11 dic 2026: Groq + gpt-oss responde 400 json_validate_failed con el nombre
+    # "final_output" que fija el SDK, y 200 con cualquier otro nombre.
+    vistos: list[dict] = []
+    sdk = NegocioAgentsSdk(
+        "x", "modelo", groq_simulado([{"areas": ["cobros"], "fuera_de_alcance": False}], vistos)
+    )
+
+    sdk.ruta("¿qué falta facturar?")
+
+    assert vistos[0]["response_format"]["json_schema"]["name"] == "Ruta"

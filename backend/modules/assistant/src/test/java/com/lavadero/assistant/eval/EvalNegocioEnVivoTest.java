@@ -1,5 +1,8 @@
 package com.lavadero.assistant.eval;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.lavadero.assistant.application.dto.RespuestaNegocioDto;
 import com.lavadero.assistant.eval.EvaluadorNegocio.Resultado;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -34,6 +37,17 @@ class EvalNegocioEnVivoTest {
             precioEntrada,
             precioSalida,
             resultados);
+    if (modo != ModoEval.REGLAS) {
+      // El 11 dic 2026 el Agents SDK falló en todas las llamadas (503) y la corrida "pasó" con el
+      // enrutador de reglas de respaldo. Si casi ningún caso usó el modelo, la medición no vale.
+      long conModelo =
+          resultados.stream()
+              .filter(r -> RespuestaNegocioDto.MOTOR_GRAFO.equals(r.motor()))
+              .count();
+      assertThat(conModelo)
+          .as("casos que respondió el motor %s (y no las reglas de respaldo)", motor)
+          .isGreaterThanOrEqualTo(resultados.size() * 9L / 10);
+    }
     long ruta = resultados.stream().filter(Resultado::aciertoRuta).count();
     long total = resultados.stream().filter(Resultado::aciertoTotal).count();
     System.out.println(
