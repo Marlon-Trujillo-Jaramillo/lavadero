@@ -42,6 +42,11 @@ class PreguntaNegocioController
       state = PreguntaNegocioState(respuesta: respuesta);
     } on ApiException catch (e) {
       state = PreguntaNegocioState(errorMessage: e.message);
+    } catch (_) {
+      // Una respuesta mal formada no debe dejar el botón cargando para siempre.
+      state = const PreguntaNegocioState(
+        errorMessage: 'No pudimos consultar el negocio. Intenta de nuevo.',
+      );
     }
   }
 }

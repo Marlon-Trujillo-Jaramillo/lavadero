@@ -6,10 +6,11 @@ import '../application/pregunta_negocio_controller.dart';
 
 const _maxPregunta = 300;
 
+// Etiqueta corta (a 390 px un chip no debe partir su texto) y la pregunta completa que se envía.
 const _ejemplos = [
-  '¿Cómo va la agenda de mañana?',
-  '¿Qué me falta comprar?',
-  '¿Qué me falta por facturar?',
+  ('Agenda de mañana', '¿Cómo va la agenda de mañana?'),
+  ('Qué comprar', '¿Qué me falta comprar?'),
+  ('Qué facturar', '¿Qué me falta por facturar?'),
 ];
 
 /// Pregunta en lenguaje natural sobre el negocio (spec 031).
@@ -72,10 +73,11 @@ class _PreguntaNegocioViewState extends ConsumerState<PreguntaNegocioView> {
             spacing: LavaderoSpacing.sm,
             runSpacing: LavaderoSpacing.sm,
             children: [
-              for (final ejemplo in _ejemplos)
+              for (final (etiqueta, pregunta) in _ejemplos)
                 ActionChip(
-                  label: Text(ejemplo),
-                  onPressed: state.isLoading ? null : () => _ejemplo(ejemplo),
+                  label: Text(etiqueta),
+                  tooltip: pregunta,
+                  onPressed: state.isLoading ? null : () => _ejemplo(pregunta),
                 ),
             ],
           ),

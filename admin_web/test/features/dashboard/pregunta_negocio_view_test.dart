@@ -83,7 +83,7 @@ void main() {
     );
     await montar(tester);
 
-    await tester.tap(find.text(pregunta));
+    await tester.tap(find.text('Qué comprar'));
     await tester.pumpAndSettle();
 
     expect(
@@ -271,35 +271,44 @@ void main() {
     expect(find.textContaining('Respondió el asistente'), findsNothing);
   });
 
-  testWidgets('a 390 px los chips hacen wrap y el botón queda debajo', (
+  testWidgets('un error inesperado también se muestra y libera el botón', (
+    tester,
+  ) async {
+    when(() => repo.preguntar(any())).thenThrow(const FormatException('x'));
+    await montar(tester);
+    await tester.enterText(find.byType(TextField), '¿Qué hay mañana?');
+
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ErrorBanner), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('a 390 px cada chip cabe en una línea y el botón queda debajo', (
     tester,
   ) async {
     await montar(tester);
 
     final campo = tester.getRect(find.byType(TextField));
     final boton = tester.getRect(find.byType(LoadingButton));
-    expect(find.byType(Wrap), findsOneWidget);
     expect(boton.top, greaterThanOrEqualTo(campo.bottom));
-    expect(
-      tester
-          .getTopLeft(
-            find.descendant(
-              of: find.byType(ActionChip),
-              matching: find.text('¿Qué me falta por facturar?'),
-            ),
-          )
-          .dy,
-      greaterThan(
+    final alturas = {
+      for (final etiqueta in [
+        'Agenda de mañana',
+        'Qué comprar',
+        'Qué facturar',
+      ])
         tester
-            .getTopLeft(
+            .getSize(
               find.descendant(
                 of: find.byType(ActionChip),
-                matching: find.text('¿Cómo va la agenda de mañana?'),
+                matching: find.text(etiqueta),
               ),
             )
-            .dy,
-      ),
-    );
+            .height,
+    };
+    expect(alturas, hasLength(1), reason: 'ningún chip parte su texto');
     expect(tester.takeException(), isNull);
   });
 }

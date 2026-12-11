@@ -34,11 +34,11 @@ class DashboardScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const PreguntaNegocioView(),
-                const SizedBox(height: LavaderoSpacing.lg),
                 _Saludo(fecha: hoy, terminos: ref.watch(terminosProvider)),
                 const SizedBox(height: LavaderoSpacing.lg),
                 _contenido(state, controller),
+                const SizedBox(height: LavaderoSpacing.lg),
+                const PreguntaNegocioView(),
               ],
             ),
           ),
