@@ -40,12 +40,31 @@ class _PreguntaNegocioViewState extends ConsumerState<PreguntaNegocioView> {
     _preguntar();
   }
 
+  /// La tarjeta va al final del Dashboard: sin esto la respuesta aparece fuera
+  /// de la pantalla y parece que el botón no hizo nada.
+  void _mostrarRespuesta() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : LavaderoMotion.normal,
+        curve: LavaderoMotion.standard,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    ref.listen(preguntaNegocioControllerProvider, (_, actual) {
+      if (!actual.isLoading) _mostrarRespuesta();
+    });
     final state = ref.watch(preguntaNegocioControllerProvider);
     final respuesta = state.respuesta;
     return LavaderoCard(
+      padding: const EdgeInsets.all(LavaderoSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

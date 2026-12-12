@@ -34,6 +34,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -132,6 +133,22 @@ class FotosNegocioCasosDeUsoTest {
     assertThat(foto.cobros().get(0).servicio()).isEqualTo("Corte");
     assertThat(foto.cobros().get(1).total()).isEqualByComparingTo("25000");
     verify(porFacturar).listar(any(), eq(30));
+  }
+
+  @Test
+  void laSumaDeCobrosIncluyeLosQueNoCabenEnLaLista() {
+    when(porFacturar.listar(any(), anyInt()))
+        .thenReturn(
+            Collections.nCopies(
+                60,
+                new ServicioPorFacturar(
+                    Instant.parse("2026-12-09T20:00:00Z"), "Fade", new BigDecimal("25000"))));
+
+    FotoNegocio foto = fotos.armar(Set.of(AreaNegocio.COBROS), AlcanceSucursal.todoElTenant());
+
+    assertThat(foto.cobros()).hasSize(50);
+    assertThat(foto.totalCobros()).isEqualTo(60);
+    assertThat(foto.sumaCobros()).isEqualByComparingTo("1500000");
   }
 
   @Test

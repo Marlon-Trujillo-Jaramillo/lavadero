@@ -15,8 +15,13 @@ void main() {
 
   setUp(() => repo = MockNegocioRepository());
 
-  Future<void> montar(WidgetTester tester, {double ancho = 390}) async {
-    tester.view.physicalSize = Size(ancho, 1200);
+  Future<void> montar(
+    WidgetTester tester, {
+    double ancho = 390,
+    double alto = 1200,
+    double espacioArriba = 0,
+  }) async {
+    tester.view.physicalSize = Size(ancho, alto);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -25,8 +30,15 @@ void main() {
         overrides: [negocioRepositoryProvider.overrideWithValue(repo)],
         child: MaterialApp(
           theme: LavaderoTheme.light(),
-          home: const Scaffold(
-            body: SingleChildScrollView(child: PreguntaNegocioView()),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  SizedBox(height: espacioArriba),
+                  const PreguntaNegocioView(),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -92,6 +104,34 @@ void main() {
     );
     expect(find.text('Debes comprar shampoo.'), findsOneWidget);
     verify(() => repo.preguntar(pregunta)).called(1);
+  });
+
+  testWidgets('al responder, la tarjeta sube para que se vea la respuesta', (
+    tester,
+  ) async {
+    when(() => repo.preguntar(any())).thenAnswer(
+      (_) async => const RespuestaNegocio(
+        texto: 'Debes comprar shampoo.',
+        areas: ['inventario'],
+        motor: 'reglas',
+        fueraDeAlcance: false,
+      ),
+    );
+    // Como en el Dashboard: la tarjeta es lo último de una página larga.
+    await montar(tester, alto: 600, espacioArriba: 900);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -2000),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Qué comprar'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getBottomLeft(find.text('Debes comprar shampoo.')).dy,
+      lessThanOrEqualTo(600),
+    );
   });
 
   testWidgets('Enter envía la pregunta escrita', (tester) async {

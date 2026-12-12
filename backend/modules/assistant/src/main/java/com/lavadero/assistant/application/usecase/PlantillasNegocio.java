@@ -15,6 +15,9 @@ public final class PlantillasNegocio {
       "Eso no lo sé responder aquí. Para ventas, reservas o gastos por periodo,"
           + " usa Pregúntale a tus números.";
 
+  /** Con más filas la tarjeta se vuelve una lista larga; el detalle está en Facturación. */
+  private static final int MAX_COBROS = 10;
+
   private static final Locale ESPANOL = Locale.forLanguageTag("es-CO");
   private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
   private static final DateTimeFormatter DIA_Y_MES =
@@ -46,7 +49,7 @@ public final class PlantillasNegocio {
         new StringBuilder(
             "Agenda: hoy tienes "
                 + activas(foto, "hoy")
-                + " reservas activas y mañana "
+                + " reservas y mañana "
                 + activas(foto, "mañana")
                 + ".");
     foto.agenda().stream()
@@ -102,16 +105,15 @@ public final class PlantillasNegocio {
     if (foto.cobros().isEmpty()) {
       return "No tienes servicios pendientes por facturar.";
     }
-    BigDecimal suma =
-        foto.cobros().stream().map(fila -> fila.total()).reduce(BigDecimal.ZERO, BigDecimal::add);
     StringBuilder texto =
         new StringBuilder(
             "Por facturar: "
                 + foto.totalCobros()
                 + " servicios por "
-                + FormatoAsistente.precio(suma)
+                + FormatoAsistente.precio(foto.sumaCobros())
                 + ".");
-    foto.cobros()
+    foto.cobros().stream()
+        .limit(MAX_COBROS)
         .forEach(
             fila ->
                 texto
@@ -121,6 +123,10 @@ public final class PlantillasNegocio {
                     .append(fila.servicio())
                     .append(": ")
                     .append(FormatoAsistente.precio(fila.total())));
+    int mostrados = Math.min(foto.cobros().size(), MAX_COBROS);
+    if (foto.totalCobros() > mostrados) {
+      texto.append("\n…y ").append(foto.totalCobros() - mostrados).append(" más.");
+    }
     return texto.toString();
   }
 

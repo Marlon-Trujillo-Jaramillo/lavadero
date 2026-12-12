@@ -18,6 +18,7 @@ import com.lavadero.scheduling.application.dto.ReservaDto;
 import com.lavadero.scheduling.application.usecase.ListarAgendaDelDiaUseCase;
 import com.lavadero.shared.security.AlcanceSucursal;
 import com.lavadero.tenant.application.dto.SucursalDto;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -100,13 +101,21 @@ public class FotosNegocioCasosDeUso implements FotosNegocio {
     }
     List<FilaCobro> filasCobros = List.of();
     int totalCobros = 0;
+    BigDecimal sumaCobros = BigDecimal.ZERO;
     if (areas.contains(AreaNegocio.COBROS)) {
       List<FilaCobro> todas = filasCobros(alcance);
       totalCobros = todas.size();
+      sumaCobros = todas.stream().map(FilaCobro::total).reduce(BigDecimal.ZERO, BigDecimal::add);
       filasCobros = conIds(todas.stream().limit(MAX_FILAS).toList(), "c");
     }
     return new FotoNegocio(
-        filasAgenda, totalAgenda, filasInventario, totalInventario, filasCobros, totalCobros);
+        filasAgenda,
+        totalAgenda,
+        filasInventario,
+        totalInventario,
+        filasCobros,
+        totalCobros,
+        sumaCobros);
   }
 
   private List<FilaAgenda> filasAgenda(List<SucursalDto> sucursales, AlcanceSucursal alcance) {

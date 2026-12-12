@@ -85,7 +85,11 @@ public class PreguntarNegocioUseCase
     Set<AreaNegocio> pedidas = EnumSet.copyOf(areas);
     FotoNegocio foto = fotos.armar(Set.copyOf(pedidas), comando.alcance());
     List<AreaNegocio> conDatos =
-        pedidas.stream().filter(area -> !PlantillasNegocio.vacia(area, foto)).toList();
+        pedidas.stream()
+            .filter(area -> !PlantillasNegocio.vacia(area, foto))
+            // Con la lista recortada el modelo cuenta y suma solo lo que ve: responde la plantilla.
+            .filter(area -> area != AreaNegocio.COBROS || !foto.cobrosRecortados())
+            .toList();
 
     Optional<Respuestas> respuestas = Optional.empty();
     if (RespuestaNegocioDto.MOTOR_GRAFO.equals(motor) && !conDatos.isEmpty()) {
@@ -109,7 +113,11 @@ public class PreguntarNegocioUseCase
           continue;
         }
         rechazadas++;
-        LOG.info("Asistente del negocio: respuesta de {} rechazada: {}", area.clave(), errores);
+        // Solo el conteo: los errores traen texto del modelo.
+        LOG.info(
+            "Asistente del negocio: respuesta de {} rechazada ({} errores)",
+            area.clave(),
+            errores.size());
       }
       textos.add(PlantillasNegocio.texto(area, foto));
     }
