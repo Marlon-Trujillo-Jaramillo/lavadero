@@ -1,0 +1,1 @@
+{"respuestas":[{"area":"agenda","texto":"Hoy tienes 3 citas: 08:00 Fade (COMPLETADA), 10:30 Corte clásico (PENDIENTE) y 14:00 Corte + barba (PENDIENTE). Falta facturar 2 citas pendientes.","citas":["a1","a2","a3"]},{"area":"cobros","texto":"No hay citas para hoy, por lo tanto no hay facturas pendientes.","citas":[]}],"uso":{"entrada":1388,"salida":799,"llamadas":2}}

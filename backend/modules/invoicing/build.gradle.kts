@@ -11,6 +11,7 @@ plugins {
 
 dependencies {
     api(project(":shared-kernel"))
+    implementation(project(":contracts"))
     implementation(project(":modules:tenant-management"))
     implementation(project(":modules:catalog"))
     implementation(project(":modules:scheduling"))

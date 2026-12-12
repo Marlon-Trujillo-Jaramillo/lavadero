@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Grafo de LangGraph que decide qué quiere el cliente del asistente de Lavadero (spec 028)"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "a2a-sdk[http-server]>=1.0",
     "fastapi>=0.115",
     "fastembed>=0.9.1",
     "httpx>=0.28",
@@ -13,6 +14,9 @@ dependencies = [
 ]
 
 [dependency-groups]
+comparacion = [
+    "openai-agents>=0.25",
+]
 dev = [
     "pytest>=8.3",
     "pyyaml>=6.0.4",

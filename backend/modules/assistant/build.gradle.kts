@@ -18,6 +18,8 @@ dependencies {
     implementation(project(":modules:tenant-management"))
     implementation(project(":modules:catalog"))
     implementation(project(":modules:scheduling"))
+    implementation(project(":modules:inventory"))
+    implementation(project(":contracts"))
 
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-security")
@@ -35,7 +37,6 @@ dependencies {
     testImplementation("org.yaml:snakeyaml")
     // Todas las migraciones que arrastra scheduling (usuario, inventario), igual que sus pruebas.
     testRuntimeOnly(project(":modules:identity-access"))
-    testRuntimeOnly(project(":modules:inventory"))
 }
 
 tasks.named<Test>("test") {
@@ -53,7 +54,7 @@ tasks.register<Test>("evalAsistente") {
     useJUnitPlatform {
         includeTags("eval-en-vivo")
     }
-    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida", "eval.conocimiento.respuestas", "eval.ejemplos").forEach { nombre ->
+    listOf("eval.modo", "eval.etiqueta", "eval.precioEntrada", "eval.precioSalida", "eval.conocimiento.respuestas", "eval.ejemplos", "eval.motor").forEach { nombre ->
         providers.gradleProperty(nombre).orNull?.let { systemProperty(nombre, it) }
     }
     outputs.upToDateWhen { false }

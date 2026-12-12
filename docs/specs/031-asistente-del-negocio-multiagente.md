@@ -88,6 +88,8 @@ Costo: más llamadas al modelo por pregunta; eso también se mide.
 - Solo se arma la foto de las áreas que eligió el supervisor (se llama al grafo dos veces: primero
   decide, después responden los trabajadores; ver "Flujo"). Con reglas, igual.
 - Más filas que el máximo → se manda el máximo y el total real; la plantilla dice "y N más".
+  Los cobros recortados no van al modelo (contaba las 50 filas que veía como si fueran todas):
+  responde la plantilla con el conteo y la suma reales, y muestra 10 filas.
 
 ### Flujo con IA
 
@@ -100,7 +102,7 @@ POST /api/asistente/negocio  (ADMIN, cuota del tenant)
 ```
 
 - Dos llamadas al servicio para no mandar fotos que no se usan. En el grafo: nodo `supervisor`
-  (`json_schema` strict: `areas` ⊆ {agenda, inventario, cobros}, máx. 2; `fuera_de_alcance` bool)
+  (`json_schema` strict: `areas` ⊆ {agenda, inventario, cobros} (las tres si pide un resumen de todo); `fuera_de_alcance` bool)
   y, en la segunda llamada, los trabajadores en paralelo (`Send` de LangGraph) y un nodo que junta.
 - Cada trabajador: prompt propio de pocas líneas, solo su foto, `json_schema` strict
   `{texto ≤ 400 caracteres, citas: [id]}`. Un reintento semántico si las citas no existen en su foto.
@@ -223,6 +225,21 @@ Solo corridas en la capa gratuita; si aparece un 429 sostenido o un cobro, se pa
 
 Delegación según la tabla de `~/.claude/CLAUDE.md` (OpenCode Go si hay cuota; si no, Sonnet). Cada
 tarea delegada lleva archivos permitidos, criterio de aceptación y "sin commits".
+
+## Cambios al implementar (10 dic 2026)
+
+- **Parte A, grafo:** `asistente_grafo` no cambió: el prompt lo arma Spring y el esquema ya
+  aceptaba un servicio con cualquier acción.
+- **Parte A, cuidados:** el documento "Cuidados después del corte" ya estaba en
+  `demo/conocimiento/barberia.yaml` y en producción (verificado el 10 dic con el login del demo:
+  9 documentos, y el simulador responde "¿qué cuidados debo tener después del corte?" citándolo).
+  No hubo nada que agregar.
+- **Parte A, "antes":** en producción, "¿cuánto vale un fade?" devolvía los 8 servicios (motor ia).
+  Con reglas ya respondía un solo precio (por el camino de reservar); el único fallo de reglas en los
+  casos nuevos es `B35` ("corte con tinte" se confunde con "Corte niño").
+- **Supervisor:** hasta 3 áreas, no 2 (el caso N26 pide un resumen de todo).
+- **Pregunta mixta** (algo de un agente + algo de ventas): el supervisor no devuelve "parte fuera de
+  alcance"; responde las áreas que tocan. La nota de "Pregúntale a tus números" queda para la semana 7.
 
 ## Fuera de alcance
 

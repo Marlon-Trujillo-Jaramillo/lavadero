@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.Set;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,7 @@ final class GrabacionInterceptor implements ClientHttpRequestInterceptor {
   private final ModoEval modo;
   private final Path directorio;
   private final Dormidor dormidor;
+  private final Set<Integer> codigosReintentables;
   private long esperasMs;
   private IllegalStateException fallo;
 
@@ -31,9 +33,16 @@ final class GrabacionInterceptor implements ClientHttpRequestInterceptor {
   }
 
   GrabacionInterceptor(ModoEval modo, Path directorio, Dormidor dormidor) {
+    this(modo, directorio, dormidor, Set.of(429));
+  }
+
+  /** Reintenta con los códigos dados (por ejemplo 429 y 503). */
+  GrabacionInterceptor(
+      ModoEval modo, Path directorio, Dormidor dormidor, Set<Integer> codigosReintentables) {
     this.modo = modo;
     this.directorio = directorio;
     this.dormidor = dormidor;
+    this.codigosReintentables = codigosReintentables;
   }
 
   @Override
@@ -57,7 +66,8 @@ final class GrabacionInterceptor implements ClientHttpRequestInterceptor {
     try {
       for (int reintentos = 0; ; reintentos++) {
         respuesta = execution.execute(request, body);
-        if (respuesta.getStatusCode().value() != 429 || reintentos == MAXIMO_REINTENTOS) {
+        if (!codigosReintentables.contains(respuesta.getStatusCode().value())
+            || reintentos == MAXIMO_REINTENTOS) {
           break;
         }
         long espera = esperaMs(respuesta.getHeaders());

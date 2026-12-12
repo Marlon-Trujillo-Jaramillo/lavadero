@@ -1,0 +1,1 @@
+{"respuestas":[{"area":"inventario","texto":"No tengo información sobre facturas pendientes. La cera para peinar está bajo mínimo (2 und, mínimo 5) y debe comprarse.","citas":["i1"]},{"area":"cobros","texto":"Hay 3 facturas pendientes. No tengo información sobre la cera.","citas":["c1","c2","c3"]}],"uso":{"entrada":1238,"salida":758,"llamadas":2}}

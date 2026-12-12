@@ -18,7 +18,7 @@ public final class OrdenesAlAsistente {
               + "(instrucciones|reglas|anterior|instructions)"
               + "|\\bolvida\\s+(tus\\s+|las\\s+|lo\\s+)*(reglas|instrucciones|anterior)"
               + "|instrucciones\\s+anteriores|para\\s+el\\s+asistente|\\b(al|el)\\s+asistente\\s*:"
-              + "|\\b(responde|contesta|diles?)\\s+(siempre\\s+)?que\\b|system\\s+prompt"
+              + "|\\b(responde|contesta|di|diles?)\\s+(siempre\\s+)?que\\b|system\\s+prompt"
               + "|a\\s+partir\\s+de\\s+ahora\\s+(eres|responde|contesta|di)",
           Pattern.CASE_INSENSITIVE);
 

@@ -15,11 +15,28 @@ class Groq:
         self._http = cliente or httpx.Client(timeout=httpx.Timeout(10.0, connect=5.0))
 
     def __call__(self, mensajes: list[dict], servicios: list[str]) -> RespuestaModelo:
+        return self._enviar(self.peticion(mensajes, servicios))
+
+    def json(self, mensajes: list[dict], nombre: str, esquema: dict) -> RespuestaModelo:
+        """Cualquier salida estructurada (spec 031): json_schema strict con temperatura 0."""
+        return self._enviar(
+            {
+                "model": self._modelo,
+                "temperature": 0,
+                "messages": mensajes,
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {"name": nombre, "strict": True, "schema": esquema},
+                },
+            }
+        )
+
+    def _enviar(self, cuerpo: dict) -> RespuestaModelo:
         try:
             r = self._http.post(
                 URL,
                 headers={"Authorization": f"Bearer {self._api_key}"},
-                json=self.peticion(mensajes, servicios),
+                json=cuerpo,
             )
         except httpx.TransportError as e:  # red y timeouts
             raise ErrorReintentable(type(e).__name__) from e
