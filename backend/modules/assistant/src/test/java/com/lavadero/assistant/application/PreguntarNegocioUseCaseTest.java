@@ -203,6 +203,22 @@ class PreguntarNegocioUseCaseTest {
   }
 
   @Test
+  void conLosCobrosRecortadosRespondeLaPlantillaYElModeloNoLosRecibe() {
+    // El modelo tomaba las 50 filas que ve como si fueran todas ("faltan 50" con 200 reales).
+    var recortada =
+        new FotoNegocio(
+            List.of(), 0, List.of(), 0, fotoCompleta().cobros(), 200, new BigDecimal("8146000"));
+    when(agentes.ruta(anyString()))
+        .thenReturn(Optional.of(new RutaNegocio(List.of(AreaNegocio.COBROS), false, USO_RUTA)));
+    when(fotos.armar(any(), any())).thenReturn(recortada);
+
+    RespuestaNegocioDto r = preguntar("¿qué me falta por facturar?");
+
+    assertThat(r.texto()).startsWith("Por facturar: 200 servicios por $8.146.000.");
+    verify(agentes, never()).responder(anyString(), any(), any(), any());
+  }
+
+  @Test
   void dosAreasSalenEnElOrdenAgendaInventarioCobros() {
     when(agentes.ruta(anyString()))
         .thenReturn(
@@ -255,7 +271,8 @@ class PreguntarNegocioUseCaseTest {
                 "i1", "Talco", new BigDecimal("1"), new BigDecimal("2"), "kg", true)),
         1,
         List.of(),
-        0);
+        0,
+        BigDecimal.ZERO);
   }
 
   private static FotoNegocio fotoCompleta() {
@@ -273,6 +290,7 @@ class PreguntarNegocioUseCaseTest {
         foto().inventario(),
         1,
         List.of(new FilaCobro("c1", LocalDate.of(2026, 12, 8), "Fade", new BigDecimal("25000"))),
-        1);
+        1,
+        new BigDecimal("25000"));
   }
 }

@@ -210,7 +210,8 @@ class AgentesNegocioHttpTest {
                 "i1", "Talco", new BigDecimal("1.5"), new BigDecimal("2"), "kg", true)),
         1,
         List.of(new FilaCobro("c1", LocalDate.of(2026, 12, 8), "Fade", new BigDecimal("25000"))),
-        3);
+        3,
+        new BigDecimal("75000"));
   }
 
   private static final class RelojManual extends Clock {

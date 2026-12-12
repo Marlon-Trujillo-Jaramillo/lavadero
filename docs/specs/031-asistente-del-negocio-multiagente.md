@@ -88,6 +88,8 @@ Costo: más llamadas al modelo por pregunta; eso también se mide.
 - Solo se arma la foto de las áreas que eligió el supervisor (se llama al grafo dos veces: primero
   decide, después responden los trabajadores; ver "Flujo"). Con reglas, igual.
 - Más filas que el máximo → se manda el máximo y el total real; la plantilla dice "y N más".
+  Los cobros recortados no van al modelo (contaba las 50 filas que veía como si fueran todas):
+  responde la plantilla con el conteo y la suma reales, y muestra 10 filas.
 
 ### Flujo con IA
 

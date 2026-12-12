@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class PlantillasNegocioTest {
@@ -27,7 +28,13 @@ class PlantillasNegocioTest {
   void respondeLasTresAreasVacias() {
     var foto =
         new FotoNegocio(
-            List.of(), 0, List.of(insumo("i1", "Talco", "1.5", "1", false)), 1, List.of(), 0);
+            List.of(),
+            0,
+            List.of(insumo("i1", "Talco", "1.5", "1", false)),
+            1,
+            List.of(),
+            0,
+            BigDecimal.ZERO);
 
     assertThat(PlantillasNegocio.vacia(AreaNegocio.AGENDA, foto)).isTrue();
     assertThat(PlantillasNegocio.vacia(AreaNegocio.INVENTARIO, foto)).isTrue();
@@ -57,7 +64,8 @@ class PlantillasNegocioTest {
             List.of(),
             0,
             List.of(),
-            0);
+            0,
+            BigDecimal.ZERO);
 
     assertThat(PlantillasNegocio.vacia(AreaNegocio.AGENDA, foto)).isTrue();
     assertThat(PlantillasNegocio.texto(AreaNegocio.AGENDA, foto))
@@ -77,12 +85,13 @@ class PlantillasNegocioTest {
             List.of(),
             0,
             List.of(),
-            0);
+            0,
+            BigDecimal.ZERO);
 
     assertThat(PlantillasNegocio.vacia(AreaNegocio.AGENDA, foto)).isFalse();
     assertThat(PlantillasNegocio.texto(AreaNegocio.AGENDA, foto))
         .isEqualTo(
-            "Agenda: hoy tienes 2 reservas activas y mañana 1.\n"
+            "Agenda: hoy tienes 2 reservas y mañana 1.\n"
                 + "• Hoy 08:00 — Fade (completada)\n"
                 + "• Hoy 10:30 — Corte clásico (en progreso)\n"
                 + "• Mañana 09:00 — Perfilado de barba (pendiente)\n"
@@ -103,7 +112,8 @@ class PlantillasNegocioTest {
                 insumo("i5", "Toallas desechables", "300", "100", false)),
             5,
             List.of(),
-            0);
+            0,
+            BigDecimal.ZERO);
 
     assertThat(PlantillasNegocio.vacia(AreaNegocio.INVENTARIO, foto)).isFalse();
     assertThat(PlantillasNegocio.texto(AreaNegocio.INVENTARIO, foto))
@@ -116,7 +126,7 @@ class PlantillasNegocioTest {
   }
 
   @Test
-  void cobrosSumaLasFilasUsaElTotalRealYFormateaFechasYMoneda() {
+  void cobrosUsaElConteoYLaSumaRealesAunqueLaListaVengaRecortada() {
     var foto =
         new FotoNegocio(
             List.of(),
@@ -127,15 +137,31 @@ class PlantillasNegocioTest {
                 cobro("c1", "2026-12-07", "Fade", "30000"),
                 cobro("c2", "2026-12-08", "Corte + barba", "40000"),
                 cobro("c3", "2026-12-08", "Corte clásico", "25000")),
-            8);
+            8,
+            new BigDecimal("255000"));
 
     assertThat(PlantillasNegocio.vacia(AreaNegocio.COBROS, foto)).isFalse();
     assertThat(PlantillasNegocio.texto(AreaNegocio.COBROS, foto))
         .isEqualTo(
-            "Por facturar: 8 servicios por $95.000.\n"
+            "Por facturar: 8 servicios por $255.000.\n"
                 + "• 7 de diciembre — Fade: $30.000\n"
                 + "• 8 de diciembre — Corte + barba: $40.000\n"
-                + "• 8 de diciembre — Corte clásico: $25.000");
+                + "• 8 de diciembre — Corte clásico: $25.000\n"
+                + "…y 5 más.");
+  }
+
+  @Test
+  void cobrosMuestraPocasFilasYDiceCuantasFaltan() {
+    var cobros =
+        IntStream.rangeClosed(1, 12)
+            .mapToObj(i -> cobro("c" + i, "2026-12-07", "Fade", "30000"))
+            .toList();
+    var foto = new FotoNegocio(List.of(), 0, List.of(), 0, cobros, 12, new BigDecimal("360000"));
+
+    assertThat(PlantillasNegocio.texto(AreaNegocio.COBROS, foto))
+        .startsWith("Por facturar: 12 servicios por $360.000.\n")
+        .endsWith("\n…y 2 más.")
+        .hasLineCount(12);
   }
 
   private static FilaAgenda agenda(

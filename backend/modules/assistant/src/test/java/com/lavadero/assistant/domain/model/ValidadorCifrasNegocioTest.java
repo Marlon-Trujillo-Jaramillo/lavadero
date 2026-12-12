@@ -190,7 +190,7 @@ class ValidadorCifrasNegocioTest {
     var agenda = new ArrayList<>(List.of(FOTO.agenda().get(0)));
     var inventario = new ArrayList<>(List.of(FOTO.inventario().get(0)));
     var cobros = new ArrayList<>(List.of(FOTO.cobros().get(0)));
-    var foto = new FotoNegocio(agenda, 7, inventario, 5, cobros, 3);
+    var foto = new FotoNegocio(agenda, 7, inventario, 5, cobros, 3, new BigDecimal("255000"));
 
     agenda.clear();
     inventario.clear();
@@ -208,7 +208,7 @@ class ValidadorCifrasNegocioTest {
 
   @Test
   void laFotoConvierteListasNulasEnVaciasSinPerderLosTotales() {
-    var foto = new FotoNegocio(null, 7, null, 5, null, 3);
+    var foto = new FotoNegocio(null, 7, null, 5, null, 3, BigDecimal.ZERO);
 
     assertThat(foto.agenda()).isEmpty();
     assertThat(foto.inventario()).isEmpty();
@@ -311,6 +311,7 @@ class ValidadorCifrasNegocioTest {
                 "c2", LocalDate.of(2026, 12, 8), "Corte + barba", new BigDecimal("40000")),
             new FilaCobro(
                 "c3", LocalDate.of(2026, 12, 8), "Corte clásico", new BigDecimal("25000"))),
-        3);
+        3,
+        new BigDecimal("95000"));
   }
 }

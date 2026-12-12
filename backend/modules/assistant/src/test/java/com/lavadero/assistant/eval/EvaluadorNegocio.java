@@ -248,7 +248,13 @@ final class EvaluadorNegocio {
               .toList();
     }
     return new FotoNegocio(
-        agenda, agenda.size(), inventario, inventario.size(), cobros, cobros.size());
+        agenda,
+        agenda.size(),
+        inventario,
+        inventario.size(),
+        cobros,
+        cobros.size(),
+        cobros.stream().map(FilaCobro::total).reduce(BigDecimal.ZERO, BigDecimal::add));
   }
 
   private static String texto(Map<String, Object> fila, String clave) {
