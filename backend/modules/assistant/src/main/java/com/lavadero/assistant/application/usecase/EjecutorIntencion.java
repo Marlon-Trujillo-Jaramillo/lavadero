@@ -86,7 +86,7 @@ public class EjecutorIntencion {
   }
 
   public static String sinCompletar(ApplicationException e) {
-    return "No pude completar eso: " + e.getMessage() + ". ¿Probamos con otro horario?";
+    return "Disculpa, no pude completar eso: " + e.getMessage() + ". ¿Probamos con otro horario?";
   }
 
   private String actuarSinErrores(UUID clienteId, Intencion intencion) {
@@ -100,7 +100,7 @@ public class EjecutorIntencion {
         return textoMisReservas(clienteId);
       }
       case GRACIAS -> {
-        return "¡Con gusto! Si necesitas algo más, aquí estoy.";
+        return "¡Con mucho gusto! Aquí estoy para lo que necesites.";
       }
       default -> {
         // Las demás acciones usan el catálogo.
@@ -108,8 +108,8 @@ public class EjecutorIntencion {
     }
     List<ServicioDto> servicios = herramientas.servicios();
     if (servicios.isEmpty()) {
-      return "En este momento no tenemos servicios disponibles para reservar. Un empleado te"
-          + " escribirá pronto.";
+      return "Qué pena, en este momento no tenemos servicios disponibles para reservar. Alguien del"
+          + " equipo te escribirá muy pronto.";
     }
     Optional<ServicioDto> servicio = servicioPorNombre(servicios, intencion.servicio());
     return switch (intencion.accion()) {
@@ -120,8 +120,8 @@ public class EjecutorIntencion {
       case SALUDO -> saludo(servicios);
         // PREGUNTA la responde ResponderPregunta antes de llegar aquí; si llegara, como OTRA.
       case OTRA, PREGUNTA ->
-          "Eso lo ve un empleado: te escribirá pronto. Mientras tanto, estos son nuestros"
-              + " servicios:\n"
+          "Eso prefiero que lo vea alguien del equipo; te escribirá muy pronto. Mientras tanto, te"
+              + " cuento nuestros servicios:\n"
               + textoServicios(servicios);
       case RESERVAR ->
           servicio.isPresent() && intencion.fecha() != null && intencion.hora() != null
@@ -133,7 +133,7 @@ public class EjecutorIntencion {
 
   /** Preguntó por un servicio: su precio del catálogo, no la lista entera. */
   private static String textoPrecio(ServicioDto servicio) {
-    return "%s cuesta %s y toma %d minutos. ¿Para qué día lo quieres?"
+    return "%s cuesta %s y toma unos %d minutos. ¿Para qué día te gustaría?"
         .formatted(
             servicio.nombre(),
             FormatoAsistente.precio(servicio.precio()),
@@ -144,10 +144,11 @@ public class EjecutorIntencion {
   private String pedirLoQueFalta(
       List<ServicioDto> servicios, Optional<ServicioDto> servicio, Intencion intencion) {
     if (servicio.isEmpty()) {
-      return "¡Con gusto te agendo! ¿Qué servicio quieres?\n\n" + textoServicios(servicios);
+      return "¡Con mucho gusto te agendo! ¿Qué servicio te gustaría?\n\n"
+          + textoServicios(servicios);
     }
     if (intencion.fecha() == null) {
-      return "Perfecto, %s (%s). ¿Para qué día? Puedes decirme \"hoy\", \"mañana\" o un día de la semana."
+      return "Perfecto, %s (%s). ¿Qué día te queda bien? Puedes decirme \"hoy\", \"mañana\" o un día de la semana."
           .formatted(servicio.get().nombre(), FormatoAsistente.precio(servicio.get().precio()));
     }
     return textoHorarios(servicio.get(), intencion.fecha());
@@ -172,24 +173,26 @@ public class EjecutorIntencion {
               .filter(r -> r.fechaHoraInicio().equals(pedido))
               .findFirst();
       if (yaLaTiene.isPresent()) {
-        return "Ya quedaste agendado ✅\n%s\n%s\nPrecio: %s\n\nTe esperamos."
+        return "No te preocupes, ya quedaste agendado:\n%s\n%s\nPrecio: %s\n\nTe esperamos."
             .formatted(
                 servicio.nombre(),
                 capitalizar(FormatoAsistente.diaYHora(yaLaTiene.get().fechaHoraInicio())),
                 FormatoAsistente.precio(yaLaTiene.get().precio()));
       }
-      return "A las %s no tengo cupo para %s el %s. %s"
+      return "Qué pena, a las %s no tengo cupo para %s el %s. %s"
           .formatted(
               FormatoAsistente.hora(pedido),
               servicio.nombre(),
               FormatoAsistente.dia(fecha),
               libres.isEmpty()
-                  ? "Ese día ya no quedan horarios. ¿Probamos otro día?"
-                  : "Estos sí están libres:\n" + listaHoras(libres) + "\n¿Cuál te sirve?");
+                  ? "Ese día ya no quedan horarios. ¿Te sirve otro día?"
+                  : "Estos horarios sí están libres:\n"
+                      + listaHoras(libres)
+                      + "\n¿Cuál te queda mejor?");
     }
     ReservaDto reserva =
         herramientas.reservar(clienteId, servicio.id(), LocalDateTime.of(fecha, hora), null);
-    return "¡Listo! Quedaste agendado ✅\n%s\n%s\nPrecio: %s\n\nSi necesitas cancelar, escríbeme \"cancelar\"."
+    return "¡Listo! Quedaste agendado:\n%s\n%s\nPrecio: %s\n\nTe esperamos. Si necesitas cancelar, solo escríbeme \"cancelar\"."
         .formatted(
             servicio.nombre(),
             capitalizar(FormatoAsistente.diaYHora(reserva.fechaHoraInicio())),
@@ -199,19 +202,19 @@ public class EjecutorIntencion {
   private String textoHorarios(ServicioDto servicio, LocalDate fecha) {
     List<Instant> libres = herramientas.horariosLibres(servicio.id(), fecha, null);
     if (libres.isEmpty()) {
-      return "El %s ya no tengo horarios para %s. ¿Te sirve otro día?"
+      return "Qué pena, el %s ya no tengo horarios para %s. ¿Te sirve otro día?"
           .formatted(FormatoAsistente.dia(fecha), servicio.nombre());
     }
-    return "Para %s el %s tengo libre:\n%s\n¿A qué hora te agendo?"
+    return "Para %s el %s tengo libre:\n%s\n¿A qué hora te gustaría?"
         .formatted(servicio.nombre(), FormatoAsistente.dia(fecha), listaHoras(libres));
   }
 
   private String textoMisReservas(UUID clienteId) {
     List<ReservaDto> reservas = herramientas.proximasReservas(clienteId);
     if (reservas.isEmpty()) {
-      return "No tienes reservas próximas. ¿Quieres agendar una?";
+      return "Por ahora no tienes reservas próximas. ¿Te gustaría agendar una?";
     }
-    return "Tus próximas reservas:\n" + enumerarReservas(reservas);
+    return "Estas son tus próximas reservas:\n" + enumerarReservas(reservas);
   }
 
   private String listarParaCancelar(UUID clienteId) {
@@ -219,7 +222,7 @@ public class EjecutorIntencion {
     if (reservas.isEmpty()) {
       return "No tienes reservas próximas para cancelar.";
     }
-    return "¿Cuál quieres cancelar? Escríbeme \"cancelar\" y el número:\n"
+    return "Claro. ¿Cuál quieres cancelar? Escríbeme \"cancelar\" y el número:\n"
         + enumerarReservas(reservas);
   }
 
@@ -258,8 +261,8 @@ public class EjecutorIntencion {
   }
 
   private String saludo(List<ServicioDto> servicios) {
-    return ("¡Hola! 👋 Soy el asistente %s. Puedo darte precios, buscarte un horario y"
-            + " agendarte. Por ejemplo: \"quiero un %s mañana a las 3\".")
+    return ("¡Hola! Qué gusto saludarte. Soy el asistente %s: puedo darte precios, buscarte un"
+            + " horario y agendarte. Por ejemplo: \"quiero un %s mañana a las 3\".")
         .formatted(
             FormatoAsistente.delNegocio(herramientas.vertical()),
             servicios.getFirst().nombre().toLowerCase());

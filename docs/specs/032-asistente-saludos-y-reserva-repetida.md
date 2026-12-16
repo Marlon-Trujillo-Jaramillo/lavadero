@@ -37,3 +37,9 @@
 Pruebas unitarias primero en rojo: detector de cortesía (`InterpreteReglas`), caso de uso (no
 llama al modelo ni consume cuota) y ejecutor (reserva repetida). `./gradlew spotlessApply check`
 en verde. Después del deploy, repetir en producción la conversación del problema.
+
+## Tono (pedido de Marlon, 2026-12-16)
+Sin emojis en los mensajes del asistente (se quitaron 👋 y ✅), pero cordial y agradable: "Qué
+gusto saludarte", "¿Para qué día te gustaría?", "Qué pena, a las 3 no tengo cupo…", "Te
+esperamos". No cambia "Responde sí o no." en la confirmación de cancelar, porque ese texto se valida contra el
+historial firmado. "Quedaste agendado" se mantiene: de esa frase depende la regla del "sí".

@@ -23,7 +23,7 @@ public class RespondedorPreguntas implements ResponderPregunta {
 
   static final int RESPUESTA_MAX = 600;
   static final String SIN_INFORMACION =
-      "No tengo esa información. Escríbele directamente al negocio y te responden.";
+      "Qué pena, no tengo esa información. Escríbele directamente al negocio y con gusto te responden.";
 
   private final BuscarConocimientoUseCase buscar;
   private final RedactorRespuestas redactor;

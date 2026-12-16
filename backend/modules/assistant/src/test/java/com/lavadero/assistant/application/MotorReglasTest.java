@@ -77,7 +77,7 @@ class MotorReglasTest {
     String respuesta = responder(CLIENTE, List.of(), "¿Cuánto cuesta el lavado de moto?");
 
     assertThat(respuesta)
-        .contains("Lavado de moto cuesta $15.000 y toma 25 minutos")
+        .contains("Lavado de moto cuesta $15.000 y toma unos 25 minutos")
         .doesNotContain("$25.000");
   }
 
@@ -88,7 +88,7 @@ class MotorReglasTest {
             CLIENTE, new Intencion(Accion.SERVICIOS, "Lavado básico", null, null, null));
 
     assertThat(respuesta)
-        .contains("Lavado básico cuesta $25.000 y toma 30 minutos")
+        .contains("Lavado básico cuesta $25.000 y toma unos 30 minutos")
         .doesNotContain("$15.000");
   }
 
@@ -253,16 +253,19 @@ class MotorReglasTest {
   }
 
   @Test
-  void actuarConOtraAvisaQueUnEmpleadoEscribiraYListaLosServicios() {
+  void actuarConOtraAvisaQueAlguienDelEquipoEscribiraYListaLosServicios() {
     String respuesta = ejecutor.actuar(CLIENTE, Intencion.de(Accion.OTRA));
 
-    assertThat(respuesta).contains("empleado").contains("Lavado de moto").contains("Lavado básico");
+    assertThat(respuesta)
+        .contains("alguien del equipo")
+        .contains("Lavado de moto")
+        .contains("Lavado básico");
   }
 
   @Test
   void actuarAclararSinServicioPreguntaCualQuiere() {
     assertThat(ejecutor.actuar(CLIENTE, Intencion.de(Accion.ACLARAR)))
-        .contains("¿Qué servicio quieres?");
+        .contains("¿Qué servicio te gustaría?");
   }
 
   @org.junit.jupiter.params.ParameterizedTest
@@ -332,7 +335,7 @@ class MotorReglasTest {
   void agradecerRespondeConGustoSinListarServicios() {
     String respuesta = ejecutor.actuar(CLIENTE, Intencion.de(Accion.GRACIAS));
 
-    assertThat(respuesta).contains("¡Con gusto!").doesNotContain("$15.000");
+    assertThat(respuesta).contains("¡Con mucho gusto!").doesNotContain("$15.000");
   }
 
   @Test
@@ -347,7 +350,7 @@ class MotorReglasTest {
             new Intencion(Accion.RESERVAR, "Lavado de moto", MANANA, LocalTime.of(15, 0), null));
 
     assertThat(respuesta)
-        .contains("Ya quedaste agendado")
+        .contains("ya quedaste agendado")
         .contains("Lavado de moto")
         .doesNotContain("no tengo cupo");
     verify(herramientas, never()).reservar(any(), any(), any(), any());
