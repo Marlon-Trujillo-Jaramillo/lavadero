@@ -22,7 +22,7 @@ The demo panel talks to a demo API deployed on Render's free tier from [`render.
 
 ## Highlights
 
-- **Modular monolith with DDD bounded contexts**: `tenant-management`, `identity-access`, `catalog` and `scheduling` are separate Gradle modules, each with Clean Architecture layers (`domain → application → infrastructure → interfaces`). The [ADR](docs/adr/0001-modular-monolith.md) explains why this beats microservices for a one-person team.
+- **Modular monolith with DDD bounded contexts**: `tenant-management`, `identity-access`, `catalog`, `scheduling`, `inventory`, `invoicing` and `assistant` are separate Gradle modules, each with Clean Architecture layers (`domain → application → infrastructure → interfaces`). The [ADR](docs/adr/0001-modular-monolith.md) explains why this beats microservices for a one-person team.
 - **Architecture enforced by tests**: ArchUnit checks layer dependencies and module boundaries on every build, so the architecture can't silently decay.
 - **Tenant isolation in the database**: every tenant-scoped table uses PostgreSQL **Row-Level Security** (`FORCE ROW LEVEL SECURITY`) on top of Hibernate filters. Integration tests run against a real Postgres with **Testcontainers** to prove that one tenant can never read another's data.
 - **Payments**: subscription plans charged through **Wompi** (Colombian payment gateway), with integrity signatures and an idempotent webhook (a unique external transaction id per payment).
@@ -40,17 +40,24 @@ flowchart LR
     M["mobile_app (Flutter)<br/>customer + employee"]
     W["admin_web (Flutter Web)<br/>owner + platform admin"]
     C["lavadero_core<br/>shared design system, API client, models"]
+    WC["web_cliente (Next.js)<br/>public barbershop pages"]
   end
   subgraph Backend["Spring Boot modular monolith (Java 21)"]
     B[bootstrap] --> TM[tenant-management]
     B --> IA[identity-access]
     B --> CA[catalog]
     B --> SC[scheduling]
-    SK[shared-kernel] -.-> TM & IA & CA & SC
+    B --> IN[inventory]
+    B --> FA[invoicing]
+    B --> AS[assistant]
+    SK["shared-kernel, contracts,<br/>messaging (outbox)"] -.-> TM & IA & CA & SC & IN & FA & AS
   end
   M & W --> C
   C -- "REST + JWT" --> B
-  TM & IA & CA & SC --> DB[("PostgreSQL 16<br/>Row-Level Security")]
+  WC -- "public REST" --> B
+  TM & IA & CA & SC & IN & FA & AS --> DB[("PostgreSQL 16<br/>Row-Level Security + pgvector")]
+  AS -- "HTTP + token" --> G["asistente_grafo<br/>(Python, FastAPI + LangGraph)"]
+  G & AS -.-> LLM[Groq LLM]
   TM -- "checkout + webhook" --> WP[Wompi]
   B -.-> S[Sentry]
 ```
@@ -104,14 +111,21 @@ Each feature has a written spec in [`docs/specs/`](docs/specs) describing scope,
 ```
 backend/            Spring Boot modular monolith (Gradle multi-project)
   bootstrap/          application entry point and configuration
-  modules/            bounded contexts: tenant-management, identity-access, catalog, scheduling
+  modules/            bounded contexts: tenant-management, identity-access, catalog, scheduling,
+                      inventory, invoicing, assistant
   shared-kernel/      cross-module building blocks
+  contracts/          integration events shared between modules
+  messaging/          transactional outbox and relay (local transport or Kafka)
+  platform/           dependency versions (Gradle platform)
   architecture-tests/ ArchUnit rules
 mobile_app/         Flutter app for customers and employees (dev / staging / prod flavors)
 admin_web/          Flutter Web app for owners and the platform admin
 packages/lavadero_core/  shared Flutter package: design system, API client, models
+web_cliente/        Next.js static site: public page per barbershop with booking by WhatsApp
+asistente_grafo/    Python service (FastAPI + LangGraph) that runs the assistant's decision flow
 infra/              docker-compose for local development
-docs/               ADRs, feature specs and the local development guide
+scripts/            helper scripts (assistant evals, etc.)
+docs/               ADRs, feature specs, the demo and the local development guide
 ```
 
 ## Running locally
