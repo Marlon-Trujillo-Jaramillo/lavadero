@@ -283,4 +283,115 @@ class MotorReglasTest {
     assertThat(interprete.interpretar(mensaje, List.of()).accion())
         .isNotEqualTo(Intencion.Accion.PREGUNTA);
   }
+
+  // ---- Spec 032: cortesía sin modelo y reserva repetida ----
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "hola",
+        "Hola buenas",
+        "¡Hola! 👋",
+        "buenas tardes",
+        "hola, ¿cómo estás?",
+        "Buen día"
+      })
+  void soloUnSaludoEsCortesiaDeSaludo(String mensaje) {
+    assertThat(interprete.cortesia(mensaje, List.of())).contains(Intencion.de(Accion.SALUDO));
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "gracias",
+        "Mil gracias!",
+        "listo, gracias",
+        "muchas gracias, muy amable",
+        "ok gracias 🙌"
+      })
+  void soloUnAgradecimientoEsCortesiaDeGracias(String mensaje) {
+    assertThat(interprete.cortesia(mensaje, List.of())).contains(Intencion.de(Accion.GRACIAS));
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "hola, quiero lavar el carro",
+        "buenas, cuánto vale el lavado",
+        "gracias, pero cancela mi reserva",
+        "hola mañana a las 3",
+        "si",
+        "ok",
+        ""
+      })
+  void unMensajeConAlgoMasNoEsCortesia(String mensaje) {
+    assertThat(interprete.cortesia(mensaje, List.of())).isEmpty();
+  }
+
+  @Test
+  void agradecerRespondeConGustoSinListarServicios() {
+    String respuesta = ejecutor.actuar(CLIENTE, Intencion.de(Accion.GRACIAS));
+
+    assertThat(respuesta).contains("¡Con gusto!").doesNotContain("$15.000");
+  }
+
+  @Test
+  void pedirOtraVezLaReservaQueYaTieneConfirmaSinReservarDeNuevo() {
+    Instant tres = MANANA.atTime(15, 0).atZone(BOGOTA).toInstant();
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of(reserva(moto, tres)));
+    when(herramientas.horariosLibres(moto.id(), MANANA, null)).thenReturn(List.of());
+
+    String respuesta =
+        ejecutor.actuar(
+            CLIENTE,
+            new Intencion(Accion.RESERVAR, "Lavado de moto", MANANA, LocalTime.of(15, 0), null));
+
+    assertThat(respuesta)
+        .contains("Ya quedaste agendado")
+        .contains("Lavado de moto")
+        .doesNotContain("no tengo cupo");
+    verify(herramientas, never()).reservar(any(), any(), any(), any());
+  }
+
+  @Test
+  void otraReservaALaMismaHoraPeroDeOtroServicioNoCuentaComoLaMisma() {
+    Instant tres = MANANA.atTime(15, 0).atZone(BOGOTA).toInstant();
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of(reserva(moto, tres)));
+    when(herramientas.horariosLibres(basico.id(), MANANA, null)).thenReturn(List.of());
+
+    String respuesta =
+        ejecutor.actuar(
+            CLIENTE,
+            new Intencion(Accion.RESERVAR, "Lavado básico", MANANA, LocalTime.of(15, 0), null));
+
+    assertThat(respuesta).contains("no tengo cupo");
+  }
+
+  private static final List<MensajeChat> RECIEN_AGENDADO =
+      List.of(
+          new MensajeChat(Autor.CLIENTE, "a la 1 entonces"),
+          new MensajeChat(
+              Autor.ASISTENTE,
+              "¡Listo! Quedaste agendado ✅\nLavado completo\nJueves 17 de diciembre a las 1:00 p.m."));
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"si", "Sí!", "ok", "dale", "listo", "de acuerdo"})
+  void unSiJustoDespuesDeAgendarEsUnCierreAmable(String mensaje) {
+    assertThat(interprete.cortesia(mensaje, RECIEN_AGENDADO))
+        .contains(Intencion.de(Accion.GRACIAS));
+  }
+
+  @Test
+  void unSiSinUnaReservaRecienConfirmadaNoEsCortesia() {
+    List<MensajeChat> ofrecioHorarios =
+        List.of(new MensajeChat(Autor.ASISTENTE, "Para Lavado completo tengo libre: 1:00 p.m."));
+
+    assertThat(interprete.cortesia("si", ofrecioHorarios)).isEmpty();
+  }
+
+  @Test
+  void unSiConOtroPedidoDespuesDeAgendarNoEsCortesia() {
+    assertThat(interprete.cortesia("si, y otro para el sábado", RECIEN_AGENDADO)).isEmpty();
+  }
 }

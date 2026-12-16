@@ -99,6 +99,9 @@ public class EjecutorIntencion {
       case MIS_RESERVAS -> {
         return textoMisReservas(clienteId);
       }
+      case GRACIAS -> {
+        return "¡Con gusto! Si necesitas algo más, aquí estoy.";
+      }
       default -> {
         // Las demás acciones usan el catálogo.
       }
@@ -161,6 +164,20 @@ public class EjecutorIntencion {
     List<Instant> libres = herramientas.horariosLibres(servicio.id(), fecha, null);
     Instant pedido = fecha.atTime(hora).atZone(FormatoAsistente.ZONA).toInstant();
     if (!libres.contains(pedido)) {
+      // Un "sí" después de "¡Listo! Quedaste agendado" vuelve a pedir lo mismo: ese cupo lo ocupa
+      // su propia reserva, así que se confirma en vez de decir que no hay cupo (spec 032).
+      Optional<ReservaDto> yaLaTiene =
+          herramientas.proximasReservas(clienteId).stream()
+              .filter(r -> r.servicioId().equals(servicio.id()))
+              .filter(r -> r.fechaHoraInicio().equals(pedido))
+              .findFirst();
+      if (yaLaTiene.isPresent()) {
+        return "Ya quedaste agendado ✅\n%s\n%s\nPrecio: %s\n\nTe esperamos."
+            .formatted(
+                servicio.nombre(),
+                capitalizar(FormatoAsistente.diaYHora(yaLaTiene.get().fechaHoraInicio())),
+                FormatoAsistente.precio(yaLaTiene.get().precio()));
+      }
       return "A las %s no tengo cupo para %s el %s. %s"
           .formatted(
               FormatoAsistente.hora(pedido),
