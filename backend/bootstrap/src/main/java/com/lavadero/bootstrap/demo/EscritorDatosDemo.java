@@ -24,6 +24,9 @@ public class EscritorDatosDemo {
     "delete from movimiento_inventario where tenant_id = ?",
     "delete from consumo_servicio where tenant_id = ?",
     "delete from stock_insumo where tenant_id = ?",
+    // Antes que reserva, vehiculo y servicio: tienen FK a ellos (spec 035).
+    "delete from lectura_kilometraje where tenant_id = ?",
+    "delete from plan_mantenimiento where tenant_id = ?",
     // Antes que reserva: la factura tiene FK a la reserva que factura.
     "delete from factura where tenant_id = ?",
     "delete from reserva where tenant_id = ?",
