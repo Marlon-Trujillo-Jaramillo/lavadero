@@ -1,6 +1,7 @@
 package com.lavadero.bootstrap.demo;
 
 import com.lavadero.bootstrap.demo.DatosDemo.ContextoDemo;
+import com.lavadero.messaging.ActividadReciente;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -11,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,8 +52,13 @@ public class RefrescoDatosDemo implements ApplicationRunner {
   private final Clock reloj;
   private final GeneradorDatosDemo generador;
   private final EscritorDatosDemo escritor;
+  private final ActividadReciente actividad;
   private final List<DemoDefinicion> demos;
   private final Duration edadMaxima;
+  // Lo que se sabe de la base sin consultarla: la marca de cada demo (por slug) y cuando se reviso
+  // por ultima vez con exito.
+  private final Map<String, Instant> marcas = new ConcurrentHashMap<>();
+  private volatile Instant ultimaRevision;
 
   // Constructor de Spring: el demo del lavadero (claves lavadero.demo.*) y el de la barberia
   // (lavadero.demo.barberia.*).
@@ -63,6 +70,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
       Clock reloj,
       GeneradorDatosDemo generador,
       EscritorDatosDemo escritor,
+      ActividadReciente actividad,
       @Value("${lavadero.demo.slug:demo}") String slug,
       @Value("${lavadero.demo.admin-email:demo@lavadero.app}") String correoAdmin,
       @Value("${lavadero.demo.admin-password:}") String claveAdmin,
@@ -77,6 +85,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
         reloj,
         generador,
         escritor,
+        actividad,
         List.of(
             DemoDefinicion.lavadero(slug, correoAdmin, claveAdmin),
             DemoDefinicion.barberia(slugBarberia, correoBarberia, claveBarberia)),
@@ -91,6 +100,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
       Clock reloj,
       GeneradorDatosDemo generador,
       EscritorDatosDemo escritor,
+      ActividadReciente actividad,
       String slug,
       String correoAdmin,
       String claveAdmin,
@@ -102,6 +112,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
         reloj,
         generador,
         escritor,
+        actividad,
         List.of(DemoDefinicion.lavadero(slug, correoAdmin, claveAdmin)),
         edadMaximaHoras);
   }
@@ -113,6 +124,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
       Clock reloj,
       GeneradorDatosDemo generador,
       EscritorDatosDemo escritor,
+      ActividadReciente actividad,
       List<DemoDefinicion> demos,
       long edadMaximaHoras) {
     this.jdbc = jdbc;
@@ -121,6 +133,7 @@ public class RefrescoDatosDemo implements ApplicationRunner {
     this.reloj = reloj;
     this.generador = generador;
     this.escritor = escritor;
+    this.actividad = actividad;
     this.demos = demos;
     this.edadMaxima = Duration.ofHours(edadMaximaHoras);
   }
@@ -134,6 +147,11 @@ public class RefrescoDatosDemo implements ApplicationRunner {
       initialDelayString = "${lavadero.demo.revision:PT30M}",
       fixedDelayString = "${lavadero.demo.revision:PT30M}")
   public void revisar() {
+    Instant ahora = reloj.instant();
+    if (!haceFaltaRevisar(ahora)) {
+      return;
+    }
+    boolean completa = true;
     // Cada demo va en su propia transaccion y su propio try: si uno falla, el otro sigue.
     for (DemoDefinicion demo : demos) {
       try {
@@ -143,8 +161,18 @@ public class RefrescoDatosDemo implements ApplicationRunner {
       } catch (RuntimeException e) {
         // Un fallo del demo nunca debe tumbar el servicio.
         LOG.error("No se pudieron regenerar los datos del demo '{}'", demo.slug(), e);
+        completa = false;
       }
     }
+    ultimaRevision = completa ? ahora : null;
+  }
+
+  // Sin visitas y con los datos vigentes no hay nada que corregir, y consultar despertaria la base
+  // (spec 034).
+  private boolean haceFaltaRevisar(Instant ahora) {
+    return ultimaRevision == null
+        || actividad.huboDesde(ultimaRevision)
+        || demos.stream().anyMatch(d -> desactualizado(marcas.get(d.slug()), ahora, edadMaxima));
   }
 
   // Devuelve true si regeneró algun demo.
@@ -168,7 +196,9 @@ public class RefrescoDatosDemo implements ApplicationRunner {
               ContextoDemo ctx = asegurarBase(demo, tenantId);
               escritor.asegurarFacturacion(ctx, demo.razonSocial());
               Instant ahora = reloj.instant();
-              if (!desactualizado(marcaDeGeneracion(tenantId), ahora, edadMaxima)) {
+              Instant marca = marcaDeGeneracion(tenantId);
+              if (!desactualizado(marca, ahora, edadMaxima)) {
+                marcas.put(demo.slug(), marca);
                 return false;
               }
               DatosDemo datos = generador.generar(ctx, demo.catalogo());
@@ -176,7 +206,11 @@ public class RefrescoDatosDemo implements ApplicationRunner {
               escritor.reemplazar(ctx, datos, hash, demo.razonSocial(), demo.vertical());
               return true;
             });
-    return Boolean.TRUE.equals(regenerado);
+    if (Boolean.TRUE.equals(regenerado)) {
+      marcas.put(demo.slug(), reloj.instant());
+      return true;
+    }
+    return false;
   }
 
   public Instant marca() {

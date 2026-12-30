@@ -1,7 +1,10 @@
 package com.lavadero.bootstrap.demo;
 
 import com.lavadero.assistant.application.usecase.RevectorizarConocimientoUseCase;
+import com.lavadero.messaging.ActividadReciente;
 import com.lavadero.shared.security.TenantContext;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -26,20 +29,33 @@ public class VectoresDemo {
 
   private final JdbcTemplate jdbc;
   private final RevectorizarConocimientoUseCase revectorizar;
+  private final ActividadReciente actividad;
+  private final Clock reloj;
   private final List<String> slugs;
+  private volatile Instant ultimaRevision;
 
   public VectoresDemo(
       JdbcTemplate jdbc,
       RevectorizarConocimientoUseCase revectorizar,
+      ActividadReciente actividad,
+      Clock reloj,
       @Value("${lavadero.demo.slug:demo}") String slug,
       @Value("${lavadero.demo.barberia.slug:demo-barberia}") String slugBarberia) {
     this.jdbc = jdbc;
     this.revectorizar = revectorizar;
+    this.actividad = actividad;
+    this.reloj = reloj;
     this.slugs = List.of(slug, slugBarberia);
   }
 
   @Scheduled(initialDelayString = "PT2M", fixedDelayString = "${lavadero.demo.revision:PT30M}")
   public void completar() {
+    // Sin visitas desde la última pasada no hay textos nuevos y consultar despertaría la base.
+    if (ultimaRevision != null && !actividad.huboDesde(ultimaRevision)) {
+      return;
+    }
+    Instant ahora = reloj.instant();
+    boolean completa = true;
     for (String slug : slugs) {
       List<UUID> ids = jdbc.queryForList("select id from tenant where slug = ?", UUID.class, slug);
       if (ids.isEmpty()) {
@@ -53,9 +69,11 @@ public class VectoresDemo {
         }
       } catch (RuntimeException e) {
         LOG.warn("Demo '{}': no se pudieron completar los vectores", slug, e);
+        completa = false;
       } finally {
         TenantContext.clear();
       }
     }
+    ultimaRevision = completa ? ahora : null;
   }
 }

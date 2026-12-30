@@ -67,6 +67,8 @@ lavadero:
   mensajeria:
     transporte: ${LAVADERO_MENSAJERIA_TRANSPORTE:local}
     relay-ms: ${LAVADERO_MENSAJERIA_RELAY_MS:1000}
+    # 0 = el relay nunca reposa. Solo el demo lo cambia (application-demo.yml, spec 034).
+    reposo-tras: PT0S
     kafka:
       grupo: lavadero-backend
       particiones: ${LAVADERO_KAFKA_PARTICIONES:3}
