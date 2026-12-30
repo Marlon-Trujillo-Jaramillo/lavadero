@@ -60,3 +60,11 @@ una reserva o cancelar no se confunda con una pregunta.
 **antes** de cambiar el esquema. Leer un precio no es un efecto del negocio, así que se mide por el
 texto: `texto_requerido` (debe aparecer todo) y `texto_prohibido` (los demás precios del catálogo).
 Un servicio que no existe y "¿qué servicios tienen?" deben seguir dando la lista completa.
+
+## Casos agregados para los consejos (16 dic 2026, spec 033)
+`L35`–`L38` y `B37`–`B40` (`consejo`): recomendación abierta, comparar dos servicios, contar una
+necesidad y "¿cuál le conviene…?". Efecto nuevo `consejo`: el asistente mandó el mensaje al
+aconsejador (aquí no se mide el texto; sus reglas las prueba `AconsejadorServiciosTest`).
+`L39`–`L40` y `B41`–`B42` (`control_consejo`): pedir "recomiéndame un horario" con día sigue siendo
+`horarios`, y aceptar una recomendación con día y hora sigue reservando. Escritos **antes** de
+regrabar con el prompt que agrega la acción `consejo`.

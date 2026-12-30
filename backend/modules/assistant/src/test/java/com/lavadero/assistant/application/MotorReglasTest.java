@@ -441,4 +441,25 @@ class MotorReglasTest {
 
     assertThat(interprete.cortesia(mensaje, dioElPrecio)).contains(Intencion.de(Accion.GRACIAS));
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "¿Qué me recomiendas?",
+        "cuál es la diferencia entre el básico y el de moto",
+        "¿cuál me conviene más?",
+        "cuál es mejor para un carro muy sucio"
+      })
+  void pedirUnaRecomendacionEsConsejo(String mensaje) {
+    assertThat(interprete.interpretar(mensaje, List.of()).accion()).isEqualTo(Accion.CONSEJO);
+  }
+
+  @Test
+  void recomendarUnHorarioConDiaNoEsConsejo() {
+    assertThat(
+            interprete
+                .interpretar("recomiéndame un horario mañana para el básico", List.of())
+                .accion())
+        .isNotEqualTo(Accion.CONSEJO);
+  }
 }

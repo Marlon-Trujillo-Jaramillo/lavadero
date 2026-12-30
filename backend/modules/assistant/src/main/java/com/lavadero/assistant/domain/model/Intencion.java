@@ -19,6 +19,11 @@ public record Intencion(
     ACLARAR,
     /** Pregunta sobre políticas, pagos o cuidados: se responde con la base de conocimiento. */
     PREGUNTA,
+    /**
+     * Pide una recomendación o cuenta qué necesita: lo redacta el modelo con el catálogo (spec
+     * 033).
+     */
+    CONSEJO,
     OTRA,
     /** Solo del motor de reglas (un saludo); el modelo no la tiene en su esquema. */
     SALUDO,

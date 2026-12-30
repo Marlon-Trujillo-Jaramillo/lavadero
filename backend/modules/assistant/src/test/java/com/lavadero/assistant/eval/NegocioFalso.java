@@ -124,6 +124,12 @@ final class NegocioFalso extends HerramientasLavadero {
     return efecto;
   }
 
+  /** El texto del consejo no se evalúa aquí (lo valida AconsejadorServicios): solo el efecto. */
+  String aconsejar() {
+    registrar(new EfectoNegocio("consejo", null, null, null, null));
+    return "Te recomiendo uno de nuestros servicios.";
+  }
+
   /** La base de conocimiento no se evalúa aquí (tiene sus propias evals): solo el efecto. */
   String preguntar() {
     registrar(new EfectoNegocio("pregunta", null, null, null, null));

@@ -1083,5 +1083,159 @@
       "$55.000",
       "$80.000"
     ]
+  },
+  {
+    "id": "L35",
+    "negocio": "lavadero",
+    "categoria": "consejo",
+    "historial": [],
+    "mensaje": "¿Qué me recomiendas para mi carro?",
+    "esperado": {
+      "efecto": "consejo"
+    }
+  },
+  {
+    "id": "L36",
+    "negocio": "lavadero",
+    "categoria": "consejo",
+    "historial": [],
+    "mensaje": "¿Cuál es la diferencia entre el Lavado básico y el Lavado completo?",
+    "esperado": {
+      "efecto": "consejo"
+    }
+  },
+  {
+    "id": "L37",
+    "negocio": "lavadero",
+    "categoria": "consejo",
+    "historial": [],
+    "mensaje": "Mi camioneta está llena de barro después del paseo, ¿qué me sirve?",
+    "esperado": {
+      "efecto": "consejo"
+    }
+  },
+  {
+    "id": "L38",
+    "negocio": "lavadero",
+    "categoria": "consejo",
+    "historial": [],
+    "mensaje": "Tengo poco tiempo, ¿cuál es el más rápido para un carro?",
+    "esperado": {
+      "efecto": "consejo"
+    }
+  },
+  {
+    "id": "L39",
+    "negocio": "lavadero",
+    "categoria": "control_consejo",
+    "historial": [],
+    "mensaje": "Recomiéndame un horario mañana para el Lavado completo",
+    "esperado": {
+      "efecto": "horarios",
+      "servicio": "Lavado completo",
+      "fecha": "2026-12-10"
+    }
+  },
+  {
+    "id": "L40",
+    "negocio": "lavadero",
+    "categoria": "control_consejo",
+    "historial": [
+      {
+        "autor": "cliente",
+        "texto": "¿Qué me recomiendas?"
+      },
+      {
+        "autor": "asistente",
+        "texto": "Para dejarlo como nuevo te recomiendo el Lavado premium ($80.000). ¿Te busco un horario?"
+      }
+    ],
+    "mensaje": "dale, el Lavado premium el viernes 11 a las 10",
+    "esperado": {
+      "efecto": "reservar",
+      "servicio": "Lavado premium",
+      "fecha": "2026-12-11",
+      "hora": "10:00"
+    },
+    "tambien_vale": [
+      "horarios"
+    ]
+  },
+  {
+    "id": "B37",
+    "negocio": "barberia",
+    "categoria": "consejo",
+    "historial": [],
+    "mensaje": "¿Qué corte me recomiendas?",
+    "esperado": {
+      "efecto": "consejo"
+    }
+  },
+  {
+    "id": "B38",
+    "negocio": "barberia",
+    "categoria": "consejo",
+    "historial": [],
+    "mensaje": "¿Qué diferencia hay entre el Fade y el Corte clásico?",
+    "esperado": {
+      "efecto": "consejo"
+    }
+  },
+  {
+    "id": "B39",
+    "negocio": "barberia",
+    "categoria": "consejo",
+    "historial": [],
+    "mensaje": "Tengo la barba muy desordenada, ¿qué me sirve?",
+    "esperado": {
+      "efecto": "consejo"
+    }
+  },
+  {
+    "id": "B40",
+    "negocio": "barberia",
+    "categoria": "consejo",
+    "historial": [],
+    "mensaje": "Es para mi hijo de 8 años, ¿cuál le conviene?",
+    "esperado": {
+      "efecto": "consejo"
+    }
+  },
+  {
+    "id": "B41",
+    "negocio": "barberia",
+    "categoria": "control_consejo",
+    "historial": [],
+    "mensaje": "Recomiéndame un horario mañana para un Fade",
+    "esperado": {
+      "efecto": "horarios",
+      "servicio": "Fade",
+      "fecha": "2026-12-10"
+    }
+  },
+  {
+    "id": "B42",
+    "negocio": "barberia",
+    "categoria": "control_consejo",
+    "historial": [
+      {
+        "autor": "cliente",
+        "texto": "¿Qué me recomiendas para la barba?"
+      },
+      {
+        "autor": "asistente",
+        "texto": "Te recomiendo el Corte + barba ($40.000): sales con el corte y la barba arreglada. ¿Te busco un horario?"
+      }
+    ],
+    "mensaje": "listo, Corte + barba el sábado 12 a las 10:30",
+    "esperado": {
+      "efecto": "reservar",
+      "servicio": "Corte + barba",
+      "fecha": "2026-12-12",
+      "hora": "10:30"
+    },
+    "tambien_vale": [
+      "horarios"
+    ]
   }
 ]

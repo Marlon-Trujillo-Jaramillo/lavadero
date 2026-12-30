@@ -109,6 +109,7 @@ final class Evaluador {
             new ValidadorIntencion(NegocioFalso.RELOJ),
             grafo,
             (pregunta, conIa) -> negocio.preguntar(),
+            (mensaje, historial, conIa) -> negocio.aconsejar(),
             NegocioFalso.RELOJ);
     UUID clienteId = uuid("cliente", caso.negocio());
     List<MensajeChat> historial = historial(caso, clienteId);

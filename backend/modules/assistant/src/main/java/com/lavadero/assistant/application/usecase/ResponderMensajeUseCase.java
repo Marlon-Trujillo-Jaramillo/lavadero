@@ -62,6 +62,7 @@ public class ResponderMensajeUseCase
   private final ValidadorIntencion validador;
   private final GrafoAsistente grafo;
   private final ResponderPregunta preguntas;
+  private final Aconsejar aconsejar;
   private final Clock reloj;
 
   public ResponderMensajeUseCase(
@@ -76,6 +77,7 @@ public class ResponderMensajeUseCase
       ValidadorIntencion validador,
       GrafoAsistente grafo,
       ResponderPregunta preguntas,
+      Aconsejar aconsejar,
       Clock reloj) {
     this.modelo = modelo;
     this.cuota = cuota;
@@ -88,6 +90,7 @@ public class ResponderMensajeUseCase
     this.validador = validador;
     this.grafo = grafo;
     this.preguntas = preguntas;
+    this.aconsejar = aconsejar;
     this.reloj = reloj;
   }
 
@@ -164,7 +167,9 @@ public class ResponderMensajeUseCase
             () -> herramientas.proximasReservas(input.clienteId()).size());
     return errores.isEmpty()
         ? respuesta(
-            input, actuar(input, decision.intencion(), true), RespuestaAsistenteDto.MOTOR_GRAFO)
+            input,
+            actuar(input, historial, decision.intencion(), true),
+            RespuestaAsistenteDto.MOTOR_GRAFO)
         : respuesta(input, conReglas(input, historial), RespuestaAsistenteDto.MOTOR_REGLAS);
   }
 
@@ -197,18 +202,29 @@ public class ResponderMensajeUseCase
 
   private String conReglas(ResponderMensajeCommand input, List<MensajeChat> historial) {
     try {
-      return actuar(input, interprete.interpretar(input.mensaje(), historial), false);
+      return actuar(input, historial, interprete.interpretar(input.mensaje(), historial), false);
     } catch (ApplicationException e) {
       return EjecutorIntencion.sinCompletar(e);
     }
   }
 
   /**
-   * Una pregunta se responde con la base de conocimiento; lo demás, con el ejecutor. Redactar con
-   * el modelo es otra llamada a Groq, así que consume cuota; sin cuota se responde con el fragmento
-   * tal cual. Si la base falla, la pregunta recibe la respuesta de "otra": el chat nunca da 500.
+   * Una pregunta se responde con la base de conocimiento; un consejo, con el aconsejador (spec 033,
+   * redacta con el catálogo); lo demás, con el ejecutor. Redactar con el modelo es otra llamada a
+   * Groq, así que consume cuota; sin cuota se responde con el fragmento tal cual. Si la base falla,
+   * la pregunta recibe la respuesta de "otra": el chat nunca da 500.
    */
-  private String actuar(ResponderMensajeCommand input, Intencion intencion, boolean conIa) {
+  private String actuar(
+      ResponderMensajeCommand input,
+      List<MensajeChat> historial,
+      Intencion intencion,
+      boolean conIa) {
+    if (intencion.accion() == Intencion.Accion.CONSEJO) {
+      return aconsejar.aconsejar(
+          input.mensaje(),
+          historial,
+          conIa && cuota.consumir(TenantContext.requerido(), input.clienteId()));
+    }
     if (intencion.accion() != Intencion.Accion.PREGUNTA) {
       return ejecutor.actuar(input.clienteId(), intencion);
     }
@@ -270,7 +286,7 @@ public class ResponderMensajeUseCase
     }
     List<String> errores = errores(primera.get(), nombres, input.clienteId());
     if (errores.isEmpty()) {
-      return Optional.of(actuar(input, primera.get().intencion(), true));
+      return Optional.of(actuar(input, historial, primera.get().intencion(), true));
     }
     conversacion.add(new TurnoModelo.Asistente(primera.get().texto()));
     conversacion.add(
@@ -280,7 +296,7 @@ public class ResponderMensajeUseCase
                 + "\nResponde de nuevo solo el JSON, corregido."));
     Optional<RespuestaIntencion> segunda = modelo.intencion(conversacion, nombres);
     if (segunda.isPresent() && errores(segunda.get(), nombres, input.clienteId()).isEmpty()) {
-      return Optional.of(actuar(input, segunda.get().intencion(), true));
+      return Optional.of(actuar(input, historial, segunda.get().intencion(), true));
     }
     return Optional.empty();
   }

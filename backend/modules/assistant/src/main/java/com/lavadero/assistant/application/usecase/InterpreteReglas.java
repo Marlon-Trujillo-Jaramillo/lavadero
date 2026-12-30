@@ -202,6 +202,17 @@ public class InterpreteReglas {
           "dale",
           "bueno");
 
+  /** Pide una recomendación (spec 033); con día u hora es un pedido de horario. */
+  static final String[] PALABRAS_CONSEJO = {
+    "recomien",
+    "conviene",
+    "cual es mejor",
+    "cual seria mejor",
+    "diferencia",
+    "que me sirve",
+    "aconse"
+  };
+
   public Intencion interpretar(String mensaje, List<MensajeChat> historial) {
     String actual = normalizar(mensaje);
     List<String> anteriores = mensajesAnterioresDelCliente(historial);
@@ -220,6 +231,11 @@ public class InterpreteReglas {
     }
     if (actual.contains("cancel")) {
       return Intencion.de(Accion.CANCELAR);
+    }
+    if (contieneAlguna(actual, PALABRAS_CONSEJO)
+        && fechaMencionada(actual).isEmpty()
+        && horaMencionada(actual).isEmpty()) {
+      return Intencion.de(Accion.CONSEJO);
     }
     if (actual.contains("mis reservas")
         || actual.contains("mi reserva")

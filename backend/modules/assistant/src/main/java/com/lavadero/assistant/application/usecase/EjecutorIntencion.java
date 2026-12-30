@@ -118,6 +118,7 @@ public class EjecutorIntencion {
               ? textoPrecio(servicio.get())
               : textoServicios(servicios) + "\n\n¿Cuál te gustaría y para qué día?";
       case SALUDO -> saludo(servicios);
+      case CONSEJO -> AconsejadorServicios.plantilla(servicios);
         // PREGUNTA la responde ResponderPregunta antes de llegar aquí; si llegara, como OTRA.
       case OTRA, PREGUNTA ->
           "Eso prefiero que lo vea alguien del equipo; te escribirá muy pronto. Mientras tanto, te"

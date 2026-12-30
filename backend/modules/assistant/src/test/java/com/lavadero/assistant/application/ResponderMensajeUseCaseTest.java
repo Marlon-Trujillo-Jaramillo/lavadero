@@ -21,6 +21,7 @@ import com.lavadero.assistant.application.port.GrafoAsistente;
 import com.lavadero.assistant.application.port.ModeloConversacional;
 import com.lavadero.assistant.application.port.RespuestaIntencion;
 import com.lavadero.assistant.application.port.TurnoModelo;
+import com.lavadero.assistant.application.usecase.Aconsejar;
 import com.lavadero.assistant.application.usecase.EjecutorIntencion;
 import com.lavadero.assistant.application.usecase.HerramientasLavadero;
 import com.lavadero.assistant.application.usecase.InstruccionesModelo;
@@ -61,6 +62,7 @@ class ResponderMensajeUseCaseTest {
   private final ModeloConversacional modelo = mock(ModeloConversacional.class);
   private final GrafoAsistente grafo = mock(GrafoAsistente.class);
   private final ResponderPregunta preguntas = mock(ResponderPregunta.class);
+  private final Aconsejar aconsejar = mock(Aconsejar.class);
   private final CuotaIa cuota = mock(CuotaIa.class);
   private final HerramientasLavadero herramientas = mock(HerramientasLavadero.class);
   private final InterpreteReglas interprete = mock(InterpreteReglas.class);
@@ -100,6 +102,7 @@ class ResponderMensajeUseCaseTest {
           new ValidadorIntencion(RELOJ),
           grafo,
           preguntas,
+          aconsejar,
           RELOJ);
 
   @BeforeEach
@@ -660,6 +663,7 @@ class ResponderMensajeUseCaseTest {
         new ValidadorIntencion(RELOJ),
         grafo,
         preguntas,
+        aconsejar,
         RELOJ);
   }
 
@@ -711,5 +715,44 @@ class ResponderMensajeUseCaseTest {
     verify(cuota, never()).consumir(any(), any());
     verify(modelo, never()).intencion(anyList(), anyList());
     verify(grafo, never()).decidir(any(), anyList(), anyList(), any(), any());
+  }
+
+  // ---- Spec 033: consejos ----
+
+  @Test
+  void unConsejoLoRedactaElAconsejadorConIaYElHistorial() {
+    when(modelo.intencion(anyList(), anyList()))
+        .thenReturn(Optional.of(valida(Intencion.de(Accion.CONSEJO))));
+    when(aconsejar.aconsejar(any(), anyList(), org.mockito.ArgumentMatchers.anyBoolean()))
+        .thenReturn("Te recomiendo el Lavado premium.");
+    List<MensajeChat> historial =
+        List.of(new MensajeChat(MensajeChat.Autor.CLIENTE, "tengo perros"));
+
+    RespuestaAsistenteDto respuesta =
+        useCase.execute(
+            new ResponderMensajeCommand(CLIENTE, historial, "¿qué me recomiendas?", false));
+
+    assertThat(respuesta.texto()).isEqualTo("Te recomiendo el Lavado premium.");
+    assertThat(respuesta.motor()).isEqualTo(RespuestaAsistenteDto.MOTOR_IA);
+    verify(aconsejar).aconsejar("¿qué me recomiendas?", historial, true);
+    verify(ejecutor, never()).actuar(any(), eq(Intencion.de(Accion.CONSEJO)));
+  }
+
+  @Test
+  void unConsejoSinCuotaParaRedactarUsaLaPlantillaDelAconsejador() {
+    when(modelo.intencion(anyList(), anyList()))
+        .thenReturn(Optional.of(valida(Intencion.de(Accion.CONSEJO))));
+    when(aconsejar.aconsejar(any(), anyList(), org.mockito.ArgumentMatchers.anyBoolean()))
+        .thenReturn("plantilla");
+    when(cuota.consumir(any(), any())).thenReturn(true, false);
+
+    useCase.execute(comando("¿cuál me conviene?", false));
+
+    verify(aconsejar).aconsejar("¿cuál me conviene?", List.of(), false);
+  }
+
+  @Test
+  void elPromptExplicaLaAccionConsejo() {
+    assertThat(promptDelSistema()).contains("- consejo:");
   }
 }
