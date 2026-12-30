@@ -32,7 +32,7 @@ fi
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$RAIZ/backend"
-./gradlew :modules:assistant:evalAsistente \
+./gradlew :modules:assistant:evalAsistente --tests '*EvalAsistenteEnVivoTest' \
   -Peval.modo="$MODO" \
   -Peval.etiqueta="$ETIQUETA" \
   -Peval.precioEntrada="$PRECIO_ENTRADA" \
