@@ -47,8 +47,10 @@ public class AconsejadorServicios implements Aconsejar {
       return "Qué pena, en este momento no tenemos servicios disponibles. Alguien del equipo te"
           + " escribirá muy pronto.";
     }
-    if (conIa && !OrdenesAlAsistente.contiene(mensaje)) {
-      Optional<String> redactado = redactado(pregunta(mensaje, historial), servicios);
+    // Se revisa todo lo que llega al modelo: también los mensajes anteriores del cliente.
+    String pregunta = pregunta(mensaje, historial);
+    if (conIa && !OrdenesAlAsistente.contiene(pregunta)) {
+      Optional<String> redactado = redactado(pregunta, servicios);
       if (redactado.isPresent()) {
         return redactado.get();
       }
