@@ -100,6 +100,14 @@ public class ResponderMensajeUseCase
           new FichaClienteQuery(input.clienteId(), null, AlcanceSucursal.todoElTenant()));
     }
     List<MensajeChat> historial = historialConfiable(input);
+    // Un "hola" o un "gracias" solos no gastan cuota ni pasan por el modelo (spec 032).
+    Optional<Intencion> cortesia = interprete.cortesia(input.mensaje(), historial);
+    if (cortesia.isPresent()) {
+      return respuesta(
+          input,
+          ejecutor.actuar(input.clienteId(), cortesia.get()),
+          RespuestaAsistenteDto.MOTOR_REGLAS);
+    }
     if (cuota.consumir(TenantContext.requerido(), input.clienteId())) {
       List<String> nombres = herramientas.servicios().stream().map(ServicioDto::nombre).toList();
       if (!nombres.isEmpty()) {

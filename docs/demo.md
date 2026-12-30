@@ -2,7 +2,7 @@
 
 El demo (`admin_web` en GitHub Pages + backend en Render, ver `render.yaml`) usa el tenant
 `demo` (login `demo@lavadero.app`). Sus datos NO viven en una migración ni en un script: los
-genera el backend al arrancar y luego cada 30 minutos, relativos a la fecha y hora actuales en
+genera el backend al arrancar y los revisa cada 30 minutos, relativos a la fecha y hora actuales en
 America/Bogota.
 
 ## Segundo demo: barbería
@@ -42,6 +42,12 @@ una transacción con `app.current_tenant_id` fijado (RLS) y un bloqueo asesor. S
 servicios, clientes (usuarios con solo rol `CLIENTE`), vehículos, reservas, checklist, incidencias,
 promociones, insumos, kardex y gastos del tenant demo; el admin y los empleados no se tocan. Si el
 tenant, su sucursal, el admin o un empleado no existen (base vacía), se crean.
+
+Para dejar dormir la base (Neon gratis: 100 CU-horas al mes), cada revisión consulta solo si los
+datos ya vencieron, si hubo visitas desde la anterior o si la anterior falló. Por lo mismo,
+`/actuator/health` no comprueba la base y el relay del outbox reposa tras 5 min sin peticiones a
+`/api/**` (spec 034). Antes de agregar otro trabajo de fondo al demo, revisar que no consulte la
+base sin visitas.
 
 Una falla del refresco se registra en el log y nunca tumba el servicio.
 

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import com.lavadero.assistant.application.usecase.RevectorizarConocimientoUseCase;
+import com.lavadero.messaging.ActividadReciente;
 import java.lang.reflect.Modifier;
 import java.time.Clock;
 import java.util.List;
@@ -35,6 +36,7 @@ class ProteccionPerfilDemoTest {
         .withBean(Clock.class, Clock::systemUTC)
         .withBean(JdbcTemplate.class, () -> new JdbcTemplate(mock(DataSource.class)))
         .withBean(PlatformTransactionManager.class, () -> mock(PlatformTransactionManager.class))
+        .withBean(ActividadReciente.class, () -> mock(ActividadReciente.class))
         .withBean(PasswordEncoder.class, () -> mock(PasswordEncoder.class))
         .withBean(
             RevectorizarConocimientoUseCase.class,

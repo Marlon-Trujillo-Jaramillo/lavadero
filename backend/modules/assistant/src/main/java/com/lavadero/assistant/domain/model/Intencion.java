@@ -21,7 +21,14 @@ public record Intencion(
     PREGUNTA,
     OTRA,
     /** Solo del motor de reglas (un saludo); el modelo no la tiene en su esquema. */
-    SALUDO
+    SALUDO,
+    /** Solo del motor de reglas ("gracias"), como {@link #SALUDO}. */
+    GRACIAS;
+
+    /** Las que entiende solo el motor de reglas: fuera del esquema JSON del modelo. */
+    public boolean soloDeReglas() {
+      return this == SALUDO || this == GRACIAS;
+    }
   }
 
   public static Intencion de(Accion accion) {

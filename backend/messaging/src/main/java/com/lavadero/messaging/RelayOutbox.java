@@ -36,22 +36,28 @@ public class RelayOutbox {
   private final TransactionTemplate tx;
   private final TransporteEventos transporte;
   private final Clock reloj;
+  private final ActividadReciente actividad;
 
   public RelayOutbox(
       JdbcTemplate jdbc,
       PlatformTransactionManager transactionManager,
       TransporteEventos transporte,
-      Clock reloj) {
+      Clock reloj,
+      ActividadReciente actividad) {
     this.jdbc = jdbc;
     this.tx = new TransactionTemplate(transactionManager);
     this.transporte = transporte;
     this.reloj = reloj;
+    this.actividad = actividad;
   }
 
   @Scheduled(
       fixedDelayString = "${lavadero.mensajeria.relay-ms:1000}",
       initialDelayString = "${lavadero.mensajeria.relay-ms:1000}")
   public void programado() {
+    if (actividad.enReposo()) {
+      return; // Lo pendiente sale con la próxima visita.
+    }
     try {
       publicarPendientes();
     } catch (RuntimeException e) {

@@ -90,6 +90,118 @@ public class InterpreteReglas {
     "anticipo"
   };
 
+  /**
+   * Un mensaje que es SOLO un saludo ("hola, buenas tardes") o SOLO un agradecimiento ("listo, mil
+   * gracias") no necesita al modelo (spec 032): sin la acción de saludo en su esquema, lo
+   * clasificaba como "otra". Basta una palabra fuera de estas listas para que no sea cortesía.
+   */
+  public Optional<Intencion> cortesia(String mensaje, List<MensajeChat> historial) {
+    List<String> palabras =
+        Arrays.stream(normalizar(mensaje).split("[^\\p{L}]+")).filter(p -> !p.isEmpty()).toList();
+    if (palabras.isEmpty()) {
+      return Optional.empty();
+    }
+    // "sí" / "ok" justo después de "¡Listo! Quedaste agendado": cierre, no un pedido nuevo. El
+    // modelo lo tomaba como reservar otra vez o como volver a empezar.
+    if (AFIRMACION.containsAll(palabras) && recienAgendado(historial)) {
+      return Optional.of(Intencion.de(Accion.GRACIAS));
+    }
+    if (!PALABRAS_CORTESIA.containsAll(palabras)) {
+      return Optional.empty();
+    }
+    if (palabras.contains("gracias")) {
+      // "listo, gracias" a "¿Confirmas que cancelo…?" es un sí, no una despedida: lo resuelve el
+      // camino normal. Un "gracias" a secas sí es cortesía aunque haya una pregunta pendiente.
+      if (!SOLO_GRACIAS.containsAll(palabras) && ultimoDelAsistente(historial).contains("?")) {
+        return Optional.empty();
+      }
+      return Optional.of(Intencion.de(Accion.GRACIAS));
+    }
+    return palabras.stream().anyMatch(NUCLEO_SALUDO::contains)
+        ? Optional.of(Intencion.de(Accion.SALUDO))
+        : Optional.empty();
+  }
+
+  /**
+   * El último mensaje del asistente (firmado: el historial ya viene filtrado) confirmó una reserva.
+   */
+  private static boolean recienAgendado(List<MensajeChat> historial) {
+    return ultimoDelAsistente(historial).contains("quedaste agendado");
+  }
+
+  /** Último mensaje del asistente, normalizado; vacío si aún no ha hablado. */
+  private static String ultimoDelAsistente(List<MensajeChat> historial) {
+    for (int i = historial.size() - 1; i >= 0; i--) {
+      if (!historial.get(i).esDelCliente()) {
+        return normalizar(historial.get(i).texto());
+      }
+    }
+    return "";
+  }
+
+  private static final Set<String> SOLO_GRACIAS =
+      Set.of("gracias", "muchas", "mil", "muy", "amable");
+
+  private static final Set<String> AFIRMACION =
+      Set.of(
+          "si",
+          "ok",
+          "okay",
+          "dale",
+          "listo",
+          "vale",
+          "perfecto",
+          "bueno",
+          "super",
+          "genial",
+          "excelente",
+          "chevere",
+          "de",
+          "acuerdo",
+          "entendido",
+          "claro");
+  private static final Set<String> NUCLEO_SALUDO =
+      Set.of("hola", "holi", "ola", "buenas", "buenos", "buen", "saludos", "hey");
+  private static final Set<String> PALABRAS_CORTESIA =
+      Set.of(
+          "hola",
+          "holi",
+          "ola",
+          "buenas",
+          "buenos",
+          "buen",
+          "saludos",
+          "hey",
+          "dia",
+          "dias",
+          "tardes",
+          "noches",
+          "que",
+          "tal",
+          "como",
+          "estas",
+          "esta",
+          "estan",
+          "va",
+          "todo",
+          "bien",
+          "muy",
+          "gracias",
+          "muchas",
+          "mil",
+          "amable",
+          "listo",
+          "ok",
+          "okay",
+          "vale",
+          "perfecto",
+          "super",
+          "genial",
+          "excelente",
+          "chevere",
+          "dale",
+          "bueno");
+
   public Intencion interpretar(String mensaje, List<MensajeChat> historial) {
     String actual = normalizar(mensaje);
     List<String> anteriores = mensajesAnterioresDelCliente(historial);

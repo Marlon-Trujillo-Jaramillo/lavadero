@@ -1,7 +1,10 @@
 package com.lavadero.bootstrap.demo;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import com.lavadero.messaging.ActividadReciente;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -9,6 +12,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -16,6 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -60,6 +65,7 @@ class RefrescoDatosDemoIntegrationTest {
         reloj,
         new GeneradorDatosDemo(reloj),
         new EscritorDatosDemo(app),
+        new ActividadReciente(reloj, Duration.ZERO),
         "demo",
         "demo@lavadero.app",
         "ClaveDeLaPrueba1",
@@ -75,6 +81,7 @@ class RefrescoDatosDemoIntegrationTest {
         reloj,
         new GeneradorDatosDemo(reloj),
         new EscritorDatosDemo(app),
+        new ActividadReciente(reloj, Duration.ZERO),
         java.util.List.of(
             DemoDefinicion.lavadero("demo", "demo@lavadero.app", "ClaveDeLaPrueba1"),
             DemoDefinicion.barberia("demo-barberia", "demo@barberia.app", "ClaveDeLaPrueba2")),
@@ -265,5 +272,50 @@ class RefrescoDatosDemoIntegrationTest {
     assertThat(contar(tenantDemo(), "fragmento_conocimiento")).isEqualTo(16);
     // Idempotente por tenant.
     assertThat(refrescoAmbos(bogota(6, 11)).refrescarSiHaceFalta()).isFalse();
+  }
+
+  @Test
+  void sinVisitasSoloVaALaBaseCuandoLosDatosVencen() {
+    AtomicInteger consultas = new AtomicInteger();
+    var contadas =
+        new DataSourceTransactionManager(app.getDataSource()) {
+          @Override
+          protected void doBegin(Object transaccion, TransactionDefinition d) {
+            consultas.incrementAndGet();
+            super.doBegin(transaccion, d);
+          }
+        };
+    Clock reloj = mock(Clock.class);
+    when(reloj.instant()).thenReturn(bogota(7, 9));
+    ActividadReciente actividad = new ActividadReciente(reloj, Duration.ofMinutes(5));
+    RefrescoDatosDemo refresco =
+        new RefrescoDatosDemo(
+            app,
+            contadas,
+            new BCryptPasswordEncoder(4),
+            reloj,
+            new GeneradorDatosDemo(reloj),
+            new EscritorDatosDemo(app),
+            actividad,
+            "demo",
+            "demo@lavadero.app",
+            "ClaveDeLaPrueba1",
+            6);
+
+    when(reloj.instant()).thenReturn(bogota(7, 10));
+    refresco.revisar();
+    assertThat(consultas).hasValue(1); // primera revision: siempre
+
+    when(reloj.instant()).thenReturn(bogota(7, 11));
+    refresco.revisar();
+    assertThat(consultas).hasValue(1); // vigentes y sin visitas: no consulta
+
+    actividad.registrar();
+    refresco.revisar();
+    assertThat(consultas).hasValue(2); // hubo una visita: revisa (clave publica, datos fiscales)
+
+    when(reloj.instant()).thenReturn(bogota(7, 17));
+    refresco.revisar();
+    assertThat(consultas).hasValue(3); // vencidos (mas de 6 h): regenera aunque no haya visitas
   }
 }

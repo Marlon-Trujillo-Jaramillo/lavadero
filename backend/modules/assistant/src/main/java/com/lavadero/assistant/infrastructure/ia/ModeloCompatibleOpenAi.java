@@ -148,7 +148,7 @@ public class ModeloCompatibleOpenAi implements ModeloConversacional {
 
   /** Las acciones que el modelo puede elegir, en el orden del esquema. */
   private static List<Accion> accionesDelModelo() {
-    return Arrays.stream(Accion.values()).filter(a -> a != Accion.SALUDO).toList();
+    return Arrays.stream(Accion.values()).filter(a -> !a.soloDeReglas()).toList();
   }
 
   /** La clave JSON de una acción: su nombre en minúsculas ("mis_reservas"). */

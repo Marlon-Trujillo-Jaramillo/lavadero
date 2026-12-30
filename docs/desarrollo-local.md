@@ -56,40 +56,48 @@ con `curl http://localhost:8080/actuator/health` → `{"status":"UP"}`.
 
 ## 4. Datos de prueba
 
-**No existe todavía un flujo de auto-registro de tenants** (crear un tenant
-requiere rol `SUPER_ADMIN`, y no hay ningún `SUPER_ADMIN` sembrado — es un
-hueco real del producto, no solo de desarrollo local). Los datos de abajo
-se sembraron a mano el 2026-07-20 en la base de dev:
+### Crear un lavadero (lo normal)
 
-- Tenant: **`lavadero-demo`** ("Lavadero Demo"), con una sucursal
-  "Principal" (capacidad 2).
-- Usuarios (contraseña `Test1234!` para todos):
+Desde 2026-11-15 un lavadero se registra solo ([spec 008](specs/008-registro-lavaderos.md)): crea
+el tenant, su sucursal principal y el primer `ADMIN_TENANT` en una sola transacción, con plan
+Starter, y devuelve los tokens. Dos formas:
 
-  | Email | Rol(es) | Tenant |
-  |---|---|---|
-  | `admin@demo.com` | `ADMIN_TENANT` + `CLIENTE` | `lavadero-demo` |
-  | `empleado@demo.com` | `EMPLEADO` (con sucursal asignada) | `lavadero-demo` |
-  | `superadmin@lavadero.app` | `SUPER_ADMIN` | Ninguno (login **sin** header `X-Tenant-Slug`) |
+- **Desde `admin_web`**: en el login, enlace **Crear cuenta** (`/registro`). Al terminar, la sesión
+  queda iniciada como `ADMIN_TENANT` y entra al panel.
+- **Por API** (público, sin `X-Tenant-Slug`, con rate limiting estricto):
+  ```bash
+  curl -X POST http://localhost:8080/api/v1/onboarding/tenants \
+    -H 'Content-Type: application/json' \
+    -d '{"tenantNombre":"Lavadero Demo","tenantNit":"900123456","tenantSlug":"lavadero-demo",
+         "adminEmail":"admin@demo.com","adminPassword":"Test1234!","adminNombre":"Admin Demo"}'
+  ```
+  `vertical` es opcional (`LAVADERO` por defecto, o `BARBERIA`). Las reglas de cada campo
+  (contraseña de 8 a 128, slug `^[a-z0-9]+(-[a-z0-9]+)*$`, etc.) están en `LimitesCampos`.
 
-  `SUPER_ADMIN` es una cuenta de plataforma: el dominio (`Usuario.java`)
-  prohíbe que tenga `tenantId` — no se puede simplemente agregarle el rol a
-  un usuario que ya pertenece a un tenant (falla con
-  `IllegalArgumentException: Un SUPER_ADMIN no puede tener tenantId`). Para
-  crear otra, registrar un usuario normal y luego, por SQL: `update usuario
-  set tenant_id = null ...`, quitar el rol `CLIENTE` y agregar
-  `SUPER_ADMIN`.
+Empleados y clientes se crean después desde las apps (empleados desde el panel del dueño, clientes
+con el registro de `mobile_app`).
 
-Si hay que volver a sembrar (p. ej. tras borrar el volumen de Postgres),
-la secuencia es:
-1. Insertar `tenant` + `sucursal` directo por SQL (`docker exec
-   lavadero-postgres psql -U lavadero -d lavadero -c "..."`), usando el
-   plan sembrado `00000000-0000-0000-0000-000000000001`.
-2. Crear el primer usuario con el endpoint REAL `POST /api/v1/auth/register`
-   (con header `X-Tenant-Slug`) — así el hash de contraseña (Argon2, no
-   bcrypt) queda correcto; nunca escribirlo a mano.
-3. Elevar el rol con `insert into usuario_rol (usuario_id, rol) values
-   (..., 'ADMIN_TENANT')` (o `EMPLEADO`, y en ese caso también `update
-   usuario set sucursal_id = ...`).
+### Datos de demo con historial
+
+Para tener agenda, historial, CRM e inventario llenos sin sembrar nada a mano, el perfil `demo`
+genera los tenants `demo` (`demo@lavadero.app` / `LavaderoDemo2026`) y `demo-barberia`
+(`demo@barberia.app` / `BarberiaDemo2026`) al arrancar y cada 30 minutos. Qué genera y cómo
+funciona: [`docs/demo.md`](demo.md).
+
+### Cuenta `SUPER_ADMIN` (plataforma)
+
+El auto-registro no crea cuentas de plataforma, y no hay ninguna sembrada por migración.
+`SUPER_ADMIN` no puede tener `tenantId` (`Usuario.java` lo prohíbe: falla con
+`IllegalArgumentException: Un SUPER_ADMIN no puede tener tenantId`), así que no basta con agregarle
+el rol a un usuario de un tenant. Para crear una:
+
+1. Registrar un usuario normal con el endpoint REAL `POST /api/v1/auth/register` (con header
+   `X-Tenant-Slug` de un tenant existente). Así el hash de contraseña (Argon2, no bcrypt) queda
+   correcto; nunca escribirlo a mano.
+2. Por SQL (`docker exec lavadero-postgres psql -U lavadero -d lavadero -c "..."`): `update usuario
+   set tenant_id = null ...`, quitar el rol `CLIENTE` y agregar `SUPER_ADMIN` en `usuario_rol`.
+
+El login de `SUPER_ADMIN` va **sin** header `X-Tenant-Slug`.
 
 ## 5. Correr `admin_web`
 
@@ -97,7 +105,8 @@ la secuencia es:
 cd admin_web
 flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080
 ```
-En el login, tenant slug = `lavadero-demo`.
+En el login, tenant slug = el del lavadero que creaste (o `demo` / `demo-barberia` con el perfil
+`demo`).
 
 ## 6. Correr `mobile_app`
 
@@ -180,11 +189,9 @@ probado — no existía ninguna cuenta así):
 
 ## 8. Estado / pendientes
 
-- No hay flujo de auto-registro de tenants (ver sección 4) — hueco real de
-  producto, no solo de testing local. (Mitigado parcialmente: ahora sí hay
-  una forma documentada de crear un `SUPER_ADMIN`, ver sección 4.)
-- Vista de agenda en `admin_web` todavía pendiente (Fase 2 solo cubrió
-  `mobile_app`).
+- El auto-registro de lavaderos ya existe (spec 008, ver sección 4). Le falta
+  verificar el correo, elegir plan al registrarse y captcha (fuera de alcance
+  de la spec 008).
 - `SENTRY_DSN` vacío — falta crear las cuentas en sentry.io (ver
   `docs/specs/004-observabilidad.md`).
 - `admin_web` no se pudo verificar visualmente en este entorno (sandbox sin
