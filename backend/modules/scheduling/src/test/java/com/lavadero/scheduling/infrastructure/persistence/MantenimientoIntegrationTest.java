@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.lavadero.scheduling.SchedulingTestApplication;
 import com.lavadero.scheduling.application.command.CorregirKilometrajeCommand;
+import com.lavadero.scheduling.application.usecase.CorregirKilometrajeUseCase;
 import com.lavadero.scheduling.domain.model.mantenimiento.LecturaKilometraje;
 import com.lavadero.scheduling.domain.model.mantenimiento.PlanMantenimiento;
 import com.lavadero.scheduling.domain.model.mantenimiento.UltimoServicioVehiculo;
