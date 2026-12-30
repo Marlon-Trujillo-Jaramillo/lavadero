@@ -37,18 +37,20 @@ class HistorialMantenimientoRepositoryAdapter implements HistorialMantenimientoR
   public List<UltimoServicioVehiculo> ultimosServiciosConPlan(UUID sucursalId) {
     return jdbc.query(
         """
-        select distinct on (r.vehiculo_id, r.servicio_id)
-               r.vehiculo_id, v.placa, v.marca, r.servicio_id, s.nombre as servicio_nombre,
-               r.fecha_hora_inicio, l.kilometraje
-        from reserva r
-        join vehiculo v on v.id = r.vehiculo_id and v.activo
-        join servicio s on s.id = r.servicio_id
-        join plan_mantenimiento p on p.servicio_id = r.servicio_id and p.tenant_id = r.tenant_id
-        left join lectura_kilometraje l on l.reserva_id = r.id
-        where r.tenant_id = :tenant
-          and r.estado = 'COMPLETADA'
-          and (cast(:sucursal as uuid) is null or r.sucursal_id = cast(:sucursal as uuid))
-        order by r.vehiculo_id, r.servicio_id, r.fecha_hora_inicio desc
+        select * from (
+          select distinct on (r.vehiculo_id, r.servicio_id)
+                 r.vehiculo_id, v.placa, v.marca, r.servicio_id, s.nombre as servicio_nombre,
+                 r.fecha_hora_inicio, r.sucursal_id, l.kilometraje
+          from reserva r
+          join vehiculo v on v.id = r.vehiculo_id and v.activo
+          join servicio s on s.id = r.servicio_id
+          join plan_mantenimiento p on p.servicio_id = r.servicio_id and p.tenant_id = r.tenant_id
+          left join lectura_kilometraje l on l.reserva_id = r.id
+          where r.tenant_id = :tenant
+            and r.estado = 'COMPLETADA'
+          order by r.vehiculo_id, r.servicio_id, r.fecha_hora_inicio desc
+        ) ultimos
+        where cast(:sucursal as uuid) is null or sucursal_id = cast(:sucursal as uuid)
         """,
         new MapSqlParameterSource()
             .addValue("tenant", TenantContext.requerido())

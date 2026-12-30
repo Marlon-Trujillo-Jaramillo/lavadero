@@ -6,5 +6,7 @@ public enum EstadoMantenimiento {
   VENCIDO,
   /** Faltan 15 días o menos, o el 10 % del intervalo en km o menos. */
   PROXIMO,
+  /** El plan es solo por km y no hay lectura del último servicio: no se puede saber. */
+  SIN_DATOS,
   AL_DIA
 }

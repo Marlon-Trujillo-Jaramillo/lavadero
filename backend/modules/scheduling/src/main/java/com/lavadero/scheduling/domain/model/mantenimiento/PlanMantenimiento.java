@@ -6,7 +6,7 @@ import java.util.UUID;
 /**
  * Cada cuánto se repite un servicio del catálogo para un mismo vehículo: cada {@code intervaloKm}
  * kilómetros, cada {@code intervaloDias} días, o ambos (vence lo que llegue primero). Ver
- * docs/specs/032-mantenimiento-preventivo.md.
+ * docs/specs/035-mantenimiento-preventivo.md.
  */
 public record PlanMantenimiento(
     UUID tenantId, UUID servicioId, Integer intervaloKm, Integer intervaloDias) {

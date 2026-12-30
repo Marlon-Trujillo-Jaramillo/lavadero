@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Completa la reserva (reusa {@link CompletarReservaUseCase} tal cual) y anota el kilometraje del
  * vehículo, todo en una sola transacción: si la lectura es inválida (p. ej. menor que la anterior),
- * la reserva tampoco queda completada. Ver docs/specs/032-mantenimiento-preventivo.md.
+ * la reserva tampoco queda completada. Ver docs/specs/035-mantenimiento-preventivo.md.
  */
 @Service
 public class CompletarReservaConKilometrajeUseCase

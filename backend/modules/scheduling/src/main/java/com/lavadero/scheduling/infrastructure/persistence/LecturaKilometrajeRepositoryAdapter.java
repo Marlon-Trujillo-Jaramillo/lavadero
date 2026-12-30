@@ -3,6 +3,8 @@ package com.lavadero.scheduling.infrastructure.persistence;
 import com.lavadero.scheduling.domain.model.mantenimiento.LecturaKilometraje;
 import com.lavadero.scheduling.domain.repository.LecturaKilometrajeRepository;
 import com.lavadero.shared.security.TenantContext;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.Collection;
 import java.util.List;
@@ -77,13 +79,43 @@ class LecturaKilometrajeRepositoryAdapter implements LecturaKilometrajeRepositor
         where tenant_id = :tenant and vehiculo_id in (:vehiculos)
         """,
         Map.of("tenant", TenantContext.requerido(), "vehiculos", vehiculoIds),
-        (rs, i) ->
-            new LecturaKilometraje(
-                rs.getObject("id", UUID.class),
-                rs.getObject("tenant_id", UUID.class),
-                rs.getObject("vehiculo_id", UUID.class),
-                rs.getObject("reserva_id", UUID.class),
-                rs.getInt("kilometraje"),
-                rs.getTimestamp("registrada_en").toInstant()));
+        LecturaKilometrajeRepositoryAdapter::fila);
+  }
+
+  @Override
+  @Transactional
+  public void actualizarKilometraje(LecturaKilometraje lectura) {
+    jdbc.update(
+        "update lectura_kilometraje set kilometraje = :km where tenant_id = :tenant and id = :id",
+        Map.of(
+            "km", lectura.kilometraje(),
+            "tenant", TenantContext.requerido(),
+            "id", lectura.id()));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<LecturaKilometraje> deReserva(UUID reservaId) {
+    return jdbc
+        .query(
+            """
+            select id, tenant_id, vehiculo_id, reserva_id, kilometraje, registrada_en
+            from lectura_kilometraje
+            where tenant_id = :tenant and reserva_id = :reserva
+            """,
+            Map.of("tenant", TenantContext.requerido(), "reserva", reservaId),
+            LecturaKilometrajeRepositoryAdapter::fila)
+        .stream()
+        .findFirst();
+  }
+
+  private static LecturaKilometraje fila(ResultSet rs, int i) throws SQLException {
+    return new LecturaKilometraje(
+        rs.getObject("id", UUID.class),
+        rs.getObject("tenant_id", UUID.class),
+        rs.getObject("vehiculo_id", UUID.class),
+        rs.getObject("reserva_id", UUID.class),
+        rs.getInt("kilometraje"),
+        rs.getTimestamp("registrada_en").toInstant());
   }
 }

@@ -1,6 +1,7 @@
 package com.lavadero.scheduling.domain.model.mantenimiento;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -44,5 +45,24 @@ public record LecturaKilometraje(
     }
     return new LecturaKilometraje(
         UUID.randomUUID(), tenantId, vehiculoId, reservaId, kilometraje, ahora);
+  }
+
+  /**
+   * La misma lectura con el kilometraje corregido (error de digitación). Debe seguir cabiendo entre
+   * la anterior y la siguiente del vehículo.
+   */
+  public LecturaKilometraje corregida(int nuevoKm, List<LecturaKilometraje> delVehiculo) {
+    for (LecturaKilometraje otra : delVehiculo) {
+      boolean menorQueAnterior =
+          otra.registradaEn.isBefore(registradaEn) && nuevoKm < otra.kilometraje;
+      boolean mayorQueSiguiente =
+          otra.registradaEn.isAfter(registradaEn) && nuevoKm > otra.kilometraje;
+      if (menorQueAnterior || mayorQueSiguiente) {
+        throw new IllegalArgumentException(
+            "El kilometraje (%d) no cuadra con otra lectura del vehículo (%d)"
+                .formatted(nuevoKm, otra.kilometraje));
+      }
+    }
+    return new LecturaKilometraje(id, tenantId, vehiculoId, reservaId, nuevoKm, registradaEn);
   }
 }

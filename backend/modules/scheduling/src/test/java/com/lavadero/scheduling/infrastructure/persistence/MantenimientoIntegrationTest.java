@@ -1,24 +1,32 @@
 package com.lavadero.scheduling.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.lavadero.scheduling.SchedulingTestApplication;
+import com.lavadero.scheduling.application.command.CorregirKilometrajeCommand;
 import com.lavadero.scheduling.domain.model.mantenimiento.LecturaKilometraje;
 import com.lavadero.scheduling.domain.model.mantenimiento.PlanMantenimiento;
 import com.lavadero.scheduling.domain.model.mantenimiento.UltimoServicioVehiculo;
 import com.lavadero.scheduling.domain.repository.HistorialMantenimientoRepository;
 import com.lavadero.scheduling.domain.repository.LecturaKilometrajeRepository;
 import com.lavadero.scheduling.domain.repository.PlanMantenimientoRepository;
+import com.lavadero.scheduling.domain.repository.ReservaRepository;
+import com.lavadero.shared.application.exception.ForbiddenException;
+import com.lavadero.shared.security.AlcanceSucursal;
+import com.lavadero.shared.security.PrincipalAutenticado;
 import com.lavadero.shared.security.TenantContext;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -29,7 +37,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * Mantenimiento preventivo (spec 032) contra Postgres real con el rol no-superusuario
+ * Mantenimiento preventivo (spec 035) contra Postgres real con el rol no-superusuario
  * `lavadero_app`: RLS de `plan_mantenimiento` y `lectura_kilometraje`, y el modelo de lectura del
  * semáforo (última reserva completada por vehículo y servicio, con su kilometraje).
  */
@@ -57,6 +65,7 @@ class MantenimientoIntegrationTest {
   @Autowired private PlanMantenimientoRepository planRepository;
   @Autowired private LecturaKilometrajeRepository lecturaRepository;
   @Autowired private HistorialMantenimientoRepository historialRepository;
+  @Autowired private ReservaRepository reservaRepository;
   @Autowired private JdbcTemplate jdbcTemplate;
   @Autowired private PlatformTransactionManager transactionManager;
 
@@ -112,7 +121,88 @@ class MantenimientoIntegrationTest {
             });
   }
 
-  private record Negocio(UUID tenant, UUID servicio, UUID vehiculo) {}
+  @Test
+  void elSemaforoUsaElUltimoServicioDeCualquierSucursal() {
+    fixtures = new RlsTestFixtures(jdbcTemplate, transactionManager);
+    Negocio a = negocio("Lavadero D", "DDD444", 1_000);
+    UUID otraSucursal = fixtures.crearSucursal(a.tenant);
+    UUID masReciente =
+        fixtures.crearReserva(a.tenant, otraSucursal, a.servicio, fixtures.crearUsuario(a.tenant));
+    comoTenant(
+        a.tenant,
+        () ->
+            jdbcTemplate.update(
+                "update reserva set estado = 'COMPLETADA', vehiculo_id = ?, vehiculo_placa = 'DDD444',"
+                    + " fecha_hora_inicio = '2026-11-01T10:00:00Z',"
+                    + " fecha_hora_fin = '2026-11-01T10:20:00Z' where id = ?",
+                a.vehiculo,
+                masReciente));
+
+    // Se atendió después en la otra sucursal: allí aparece, y la primera ya no lo da por vencido.
+    assertThat(comoTenant(a.tenant, () -> historialRepository.ultimosServiciosConPlan(a.sucursal)))
+        .isEmpty();
+    assertThat(
+            comoTenant(a.tenant, () -> historialRepository.ultimosServiciosConPlan(otraSucursal)))
+        .singleElement()
+        .satisfies(u -> assertThat(u.ultimo().fecha()).isEqualTo("2026-11-01"));
+  }
+
+  @Test
+  void unTenantNoPuedeReferenciarElVehiculoNiElServicioDeOtro() {
+    fixtures = new RlsTestFixtures(jdbcTemplate, transactionManager);
+    Negocio a = negocio("Lavadero E", "EEE555", 1_000);
+    Negocio b = negocio("Lavadero F", "FFF666", 1_000);
+
+    // Las FK no pasan por RLS: sin (id, tenant_id) Postgres aceptaría el id ajeno.
+    assertThatThrownBy(
+            () ->
+                comoTenant(
+                    a.tenant,
+                    () ->
+                        lecturaRepository.guardar(
+                            new LecturaKilometraje(
+                                UUID.randomUUID(), a.tenant, b.vehiculo, null, 5, Instant.now()))))
+        .isInstanceOf(DataIntegrityViolationException.class);
+    assertThatThrownBy(
+            () ->
+                comoTenant(
+                    a.tenant,
+                    () ->
+                        planRepository.guardar(
+                            new PlanMantenimiento(a.tenant, b.servicio, 5_000, null),
+                            Instant.now())))
+        .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void corregirUnKilometrajeMalDigitadoSoloEnSuSucursal() {
+    fixtures = new RlsTestFixtures(jdbcTemplate, transactionManager);
+    Negocio a = negocio("Lavadero G", "GGG777", 500_000);
+    var adminDeOtraSucursal =
+        new PrincipalAutenticado(
+            UUID.randomUUID(),
+            a.tenant,
+            fixtures.crearSucursal(a.tenant),
+            Set.of("ADMIN_SUCURSAL"),
+            "jti");
+
+    assertThatThrownBy(() -> corregir(a, AlcanceSucursal.de(adminDeOtraSucursal), 50_000))
+        .isInstanceOf(ForbiddenException.class);
+    corregir(a, AlcanceSucursal.todoElTenant(), 50_000);
+
+    assertThat(comoTenant(a.tenant, () -> lecturaRepository.ultimoKilometraje(a.vehiculo)))
+        .contains(50_000);
+  }
+
+  private void corregir(Negocio n, AlcanceSucursal alcance, int km) {
+    comoTenant(
+        n.tenant,
+        () ->
+            new CorregirKilometrajeUseCase(reservaRepository, lecturaRepository)
+                .execute(new CorregirKilometrajeCommand(n.reserva, alcance, km)));
+  }
+
+  private record Negocio(UUID tenant, UUID sucursal, UUID servicio, UUID vehiculo, UUID reserva) {}
 
   /** Tenant con un servicio con plan, un vehículo y una reserva completada con su kilometraje. */
   private Negocio negocio(String nombre, String placa, int km) {
@@ -150,7 +240,7 @@ class MantenimientoIntegrationTest {
                   Timestamp.valueOf("2026-08-01 10:30:00").toInstant()));
           return null;
         });
-    return new Negocio(tenant, servicio, vehiculo);
+    return new Negocio(tenant, sucursal, servicio, vehiculo, reserva);
   }
 
   private <T> T comoTenant(UUID tenant, Supplier<T> accion) {

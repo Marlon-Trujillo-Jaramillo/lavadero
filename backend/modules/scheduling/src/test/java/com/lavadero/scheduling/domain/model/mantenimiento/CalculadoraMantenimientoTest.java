@@ -129,4 +129,33 @@ class CalculadoraMantenimientoTest {
     assertThat(LecturaKilometraje.nueva(TENANT, VEHICULO, null, 10_000, Instant.now(), 10_000))
         .isNotNull();
   }
+
+  @Test
+  void unPlanSoloPorKmSinLecturaNoSePuedeEvaluarYNoSaleAlDia() {
+    var e =
+        CalculadoraMantenimiento.evaluar(
+            plan(5_000, null),
+            new ServicioRealizado(LocalDate.of(2025, 1, 6), null),
+            List.of(),
+            HOY);
+
+    assertThat(e.estado().name()).isEqualTo("SIN_DATOS");
+  }
+
+  @Test
+  void unaLecturaCorregidaDebeCaberEntreLaAnteriorYLaSiguiente() {
+    var anterior = lectura("2026-10-01", 10_000);
+    var errada = lectura("2026-11-01", 11_900);
+    var siguiente = lectura("2026-12-01", 12_000);
+    var todas = List.of(siguiente, errada, anterior);
+
+    var corregida = errada.corregida(11_000, todas);
+
+    assertThat(corregida.kilometraje()).isEqualTo(11_000);
+    assertThat(corregida.id()).isEqualTo(errada.id());
+    assertThatThrownBy(() -> errada.corregida(9_999, todas))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> errada.corregida(12_001, todas))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
 }

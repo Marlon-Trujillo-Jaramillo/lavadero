@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * El dueño define cada cuánto se repite un servicio (spec 032). El servicio se resuelve por la capa
+ * El dueño define cada cuánto se repite un servicio (spec 035). El servicio se resuelve por la capa
  * `application` de `catalog` (no por su tabla): si no existe en este tenant, falla con 404.
  */
 @Service

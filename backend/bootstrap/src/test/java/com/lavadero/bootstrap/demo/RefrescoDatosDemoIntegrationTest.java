@@ -152,6 +152,30 @@ class RefrescoDatosDemoIntegrationTest {
   }
 
   @Test
+  void regeneraAunqueAlguienHayaCreadoPlanesYLecturasDeMantenimiento() {
+    refresco(bogota(8, 10)).refrescarSiHaceFalta();
+    UUID demo = tenantDemo();
+    comoTenant(
+        demo,
+        () -> {
+          app.update(
+              "insert into plan_mantenimiento (tenant_id, servicio_id, intervalo_km, actualizado_en)"
+                  + " select tenant_id, id, 5000, now() from servicio limit 1");
+          return app.update(
+              "insert into lectura_kilometraje"
+                  + " (id, tenant_id, vehiculo_id, reserva_id, kilometraje, registrada_en)"
+                  + " select gen_random_uuid(), tenant_id, vehiculo_id, id, 1000, now()"
+                  + " from reserva where vehiculo_id is not null limit 1");
+        });
+    assertThat(contar(demo, "lectura_kilometraje")).isEqualTo(1);
+
+    assertThat(refresco(bogota(9, 10)).refrescarSiHaceFalta()).isTrue();
+
+    assertThat(contar(demo, "lectura_kilometraje")).isZero();
+    assertThat(contar(demo, "plan_mantenimiento")).isZero();
+  }
+
+  @Test
   void noTocaLosDatosDeOtrosTenants() {
     UUID otro = UUID.randomUUID();
     app.update(

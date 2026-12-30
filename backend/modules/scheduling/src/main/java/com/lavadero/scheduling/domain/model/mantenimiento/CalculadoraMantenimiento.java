@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Regla pura (sin Spring ni base de datos) que decide el semáforo de mantenimiento de un vehículo
- * para un plan. Ver docs/specs/032-mantenimiento-preventivo.md.
+ * para un plan. Ver docs/specs/035-mantenimiento-preventivo.md.
  *
  * <ol>
  *   <li>Vencimiento por km = km del último servicio + intervalo. Vencimiento por tiempo = fecha del
@@ -17,7 +17,7 @@ import java.util.List;
  *   <li>Fecha estimada = lo que llegue primero entre la fecha por tiempo y hoy + km restantes /
  *       ritmo.
  *   <li>VENCIDO si ya se pasó el km o la fecha; PRÓXIMO si faltan ≤ 15 días (estimados) o ≤ 10 %
- *       del intervalo en km; si no, AL_DÍA.
+ *       del intervalo en km; si no, AL_DÍA. Un plan solo por km sin lectura queda SIN_DATOS.
  * </ol>
  */
 public final class CalculadoraMantenimiento {
@@ -69,6 +69,9 @@ public final class CalculadoraMantenimiento {
       Integer kmRestantes,
       LocalDate vencimientoFecha,
       LocalDate fechaEstimada) {
+    if (kmRestantes == null && vencimientoFecha == null) {
+      return EstadoMantenimiento.SIN_DATOS;
+    }
     boolean vencidoPorKm = kmRestantes != null && kmRestantes <= 0;
     boolean vencidoPorFecha = vencimientoFecha != null && !vencimientoFecha.isAfter(hoy);
     if (vencidoPorKm || vencidoPorFecha) {

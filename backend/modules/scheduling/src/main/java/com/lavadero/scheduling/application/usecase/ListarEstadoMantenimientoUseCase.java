@@ -24,7 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Semáforo de mantenimiento preventivo (spec 032): por cada vehículo y servicio con plan, si está
+ * Semáforo de mantenimiento preventivo (spec 035): por cada vehículo y servicio con plan, si está
  * vencido, próximo o al día, y cuándo se estima que le toca. Primero los vencidos, luego los
  * próximos, cada grupo por fecha estimada. Tres consultas en total, sin importar cuántos vehículos
  * haya (sin N+1).
