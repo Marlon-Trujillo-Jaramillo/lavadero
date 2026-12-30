@@ -40,7 +40,7 @@ final class IntencionJson {
   }
 
   private static List<Accion> accionesDelModelo() {
-    return Arrays.stream(Accion.values()).filter(a -> a != Accion.SALUDO).toList();
+    return Arrays.stream(Accion.values()).filter(a -> !a.soloDeReglas()).toList();
   }
 
   private static String clave(Accion accion) {

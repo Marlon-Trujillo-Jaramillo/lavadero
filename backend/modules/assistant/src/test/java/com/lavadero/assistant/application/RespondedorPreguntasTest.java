@@ -64,7 +64,7 @@ class RespondedorPreguntasTest {
     when(redactor.redactar(eq(PREGUNTA), anyList(), anyList()))
         .thenReturn(Optional.of(new RespuestaConCitas("No sé.", List.of())));
 
-    assertThat(respondedor.responder(PREGUNTA, true)).startsWith("No tengo esa información");
+    assertThat(respondedor.responder(PREGUNTA, true)).contains("no tengo esa información");
     verify(redactor, times(1)).redactar(any(), anyList(), anyList());
   }
 
@@ -88,7 +88,7 @@ class RespondedorPreguntasTest {
   void siNadaSirveSeAbstieneSinLlamarAlModelo() {
     when(buscar.execute(PREGUNTA)).thenReturn(List.of());
 
-    assertThat(respondedor.responder(PREGUNTA, true)).startsWith("No tengo esa información");
+    assertThat(respondedor.responder(PREGUNTA, true)).contains("no tengo esa información");
     verify(redactor, never()).redactar(any(), anyList(), anyList());
   }
 

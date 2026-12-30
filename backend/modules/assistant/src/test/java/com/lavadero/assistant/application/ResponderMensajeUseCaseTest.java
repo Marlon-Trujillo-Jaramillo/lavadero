@@ -697,4 +697,19 @@ class ResponderMensajeUseCaseTest {
   private static ResponderMensajeCommand comando(String mensaje, boolean simulado) {
     return new ResponderMensajeCommand(CLIENTE, List.of(), mensaje, simulado);
   }
+
+  @Test
+  void unSaludoSoloLoRespondenLasReglasSinGastarCuotaNiLlamarAlModelo() {
+    Intencion saludo = Intencion.de(Accion.SALUDO);
+    when(interprete.cortesia(eq("hola buenas"), anyList())).thenReturn(Optional.of(saludo));
+    when(ejecutor.actuar(CLIENTE, saludo)).thenReturn("¡Hola! 👋");
+
+    RespuestaAsistenteDto respuesta = useCase.execute(comando("hola buenas", false));
+
+    assertThat(respuesta.texto()).isEqualTo("¡Hola! 👋");
+    assertThat(respuesta.motor()).isEqualTo(RespuestaAsistenteDto.MOTOR_REGLAS);
+    verify(cuota, never()).consumir(any(), any());
+    verify(modelo, never()).intencion(anyList(), anyList());
+    verify(grafo, never()).decidir(any(), anyList(), anyList(), any(), any());
+  }
 }
