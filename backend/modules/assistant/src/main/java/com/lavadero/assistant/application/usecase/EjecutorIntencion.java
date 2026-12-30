@@ -162,23 +162,24 @@ public class EjecutorIntencion {
   }
 
   private String reservar(UUID clienteId, ServicioDto servicio, LocalDate fecha, LocalTime hora) {
-    List<Instant> libres = herramientas.horariosLibres(servicio.id(), fecha, null);
     Instant pedido = fecha.atTime(hora).atZone(FormatoAsistente.ZONA).toInstant();
+    // Un "sí" después de "¡Listo! Quedaste agendado" vuelve a pedir lo mismo: se confirma la que ya
+    // tiene (spec 032). Va antes de mirar el cupo: con capacidad > 1 el horario sigue libre y la
+    // reserva se duplicaría.
+    Optional<ReservaDto> yaLaTiene =
+        herramientas.proximasReservas(clienteId).stream()
+            .filter(r -> r.servicioId().equals(servicio.id()))
+            .filter(r -> r.fechaHoraInicio().equals(pedido))
+            .findFirst();
+    if (yaLaTiene.isPresent()) {
+      return "No te preocupes, ya quedaste agendado:\n%s\n%s\nPrecio: %s\n\nTe esperamos."
+          .formatted(
+              servicio.nombre(),
+              capitalizar(FormatoAsistente.diaYHora(yaLaTiene.get().fechaHoraInicio())),
+              FormatoAsistente.precio(yaLaTiene.get().precio()));
+    }
+    List<Instant> libres = herramientas.horariosLibres(servicio.id(), fecha, null);
     if (!libres.contains(pedido)) {
-      // Un "sí" después de "¡Listo! Quedaste agendado" vuelve a pedir lo mismo: ese cupo lo ocupa
-      // su propia reserva, así que se confirma en vez de decir que no hay cupo (spec 032).
-      Optional<ReservaDto> yaLaTiene =
-          herramientas.proximasReservas(clienteId).stream()
-              .filter(r -> r.servicioId().equals(servicio.id()))
-              .filter(r -> r.fechaHoraInicio().equals(pedido))
-              .findFirst();
-      if (yaLaTiene.isPresent()) {
-        return "No te preocupes, ya quedaste agendado:\n%s\n%s\nPrecio: %s\n\nTe esperamos."
-            .formatted(
-                servicio.nombre(),
-                capitalizar(FormatoAsistente.diaYHora(yaLaTiene.get().fechaHoraInicio())),
-                FormatoAsistente.precio(yaLaTiene.get().precio()));
-      }
       return "Qué pena, a las %s no tengo cupo para %s el %s. %s"
           .formatted(
               FormatoAsistente.hora(pedido),

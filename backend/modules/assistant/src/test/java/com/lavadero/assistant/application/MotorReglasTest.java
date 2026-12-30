@@ -397,4 +397,48 @@ class MotorReglasTest {
   void unSiConOtroPedidoDespuesDeAgendarNoEsCortesia() {
     assertThat(interprete.cortesia("si, y otro para el sábado", RECIEN_AGENDADO)).isEmpty();
   }
+
+  @Test
+  void pedirOtraVezLaMismaReservaNoLaDuplicaAunqueQuedeCupo() {
+    // Con capacidad > 1 el horario sigue libre después de su propia reserva.
+    Instant tres = MANANA.atTime(15, 0).atZone(BOGOTA).toInstant();
+    when(herramientas.proximasReservas(CLIENTE)).thenReturn(List.of(reserva(moto, tres)));
+    when(herramientas.horariosLibres(moto.id(), MANANA, null)).thenReturn(List.of(tres));
+    when(herramientas.reservar(any(), any(), any(), any())).thenReturn(reserva(moto, tres));
+
+    String respuesta =
+        ejecutor.actuar(
+            CLIENTE,
+            new Intencion(Accion.RESERVAR, "Lavado de moto", MANANA, LocalTime.of(15, 0), null));
+
+    assertThat(respuesta).contains("ya quedaste agendado");
+    verify(herramientas, never()).reservar(any(), any(), any(), any());
+  }
+
+  private static final List<MensajeChat> PREGUNTO_SI_CANCELA =
+      List.of(
+          new MensajeChat(Autor.CLIENTE, "cancela la de mañana"),
+          new MensajeChat(
+              Autor.ASISTENTE,
+              "¿Confirmas que cancelo tu reserva del miércoles 2 de diciembre a las 3:00 p.m."
+                  + " (Lavado de moto)? Responde sí o no."));
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"listo, gracias", "ok gracias", "dale, muchas gracias", "está bien, gracias"})
+  void aceptarConGraciasUnaPreguntaPendienteNoEsCortesia(String mensaje) {
+    assertThat(interprete.cortesia(mensaje, PREGUNTO_SI_CANCELA)).isEmpty();
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"gracias", "muchas gracias, muy amable"})
+  void soloGraciasEsCortesiaAunqueHayaUnaPreguntaPendiente(String mensaje) {
+    List<MensajeChat> dioElPrecio =
+        List.of(
+            new MensajeChat(
+                Autor.ASISTENTE, "Lavado de moto cuesta $15.000. ¿Para qué día te gustaría?"));
+
+    assertThat(interprete.cortesia(mensaje, dioElPrecio)).contains(Intencion.de(Accion.GRACIAS));
+  }
 }

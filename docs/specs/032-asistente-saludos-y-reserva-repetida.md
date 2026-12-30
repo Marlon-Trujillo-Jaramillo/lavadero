@@ -21,7 +21,8 @@
    modelo a veces lo tomaba como reservar otra vez y a veces volvía a preguntar el servicio.
 3. **Reserva repetida.** Al reservar, si el cliente ya tiene una reserva próxima de ese servicio
    que empieza a esa misma hora, no se intenta otra: "Ya quedaste agendado ✅" con el detalle.
-   Vale para los dos motores (modelo y reglas), porque está en el ejecutor.
+   Vale para los dos motores (modelo y reglas), porque está en el ejecutor. Se busca **antes** de
+   mirar el cupo: con capacidad mayor que 1 el horario sigue libre y la reserva se duplicaría.
 
 ## Qué no cambia
 - El prompt y el esquema JSON del modelo: las 70 respuestas grabadas de las evals siguen sirviendo.
@@ -31,6 +32,8 @@
 - "hola" con mayúsculas, tildes, signos o emoji ("¡Hola! 👋") → saludo.
 - "buenas, cuánto vale el lavado" → no es solo saludo: camino normal.
 - "gracias, pero cancela mi reserva" → camino normal.
+- "listo, gracias" cuando el asistente dejó una pregunta ("¿Confirmas que cancelo…?") → es una
+  respuesta, no una despedida: camino normal. "Gracias" a secas sigue siendo cortesía.
 - Misma hora pero **otro** servicio → no es la misma reserva: sigue la validación de cupo normal.
 
 ## Verificación

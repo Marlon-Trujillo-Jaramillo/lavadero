@@ -110,6 +110,11 @@ public class InterpreteReglas {
       return Optional.empty();
     }
     if (palabras.contains("gracias")) {
+      // "listo, gracias" a "¿Confirmas que cancelo…?" es un sí, no una despedida: lo resuelve el
+      // camino normal. Un "gracias" a secas sí es cortesía aunque haya una pregunta pendiente.
+      if (!SOLO_GRACIAS.containsAll(palabras) && ultimoDelAsistente(historial).contains("?")) {
+        return Optional.empty();
+      }
       return Optional.of(Intencion.de(Accion.GRACIAS));
     }
     return palabras.stream().anyMatch(NUCLEO_SALUDO::contains)
@@ -121,13 +126,21 @@ public class InterpreteReglas {
    * El último mensaje del asistente (firmado: el historial ya viene filtrado) confirmó una reserva.
    */
   private static boolean recienAgendado(List<MensajeChat> historial) {
+    return ultimoDelAsistente(historial).contains("quedaste agendado");
+  }
+
+  /** Último mensaje del asistente, normalizado; vacío si aún no ha hablado. */
+  private static String ultimoDelAsistente(List<MensajeChat> historial) {
     for (int i = historial.size() - 1; i >= 0; i--) {
       if (!historial.get(i).esDelCliente()) {
-        return normalizar(historial.get(i).texto()).contains("quedaste agendado");
+        return normalizar(historial.get(i).texto());
       }
     }
-    return false;
+    return "";
   }
+
+  private static final Set<String> SOLO_GRACIAS =
+      Set.of("gracias", "muchas", "mil", "muy", "amable");
 
   private static final Set<String> AFIRMACION =
       Set.of(
