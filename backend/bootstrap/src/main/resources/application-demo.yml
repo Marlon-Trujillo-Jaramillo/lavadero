@@ -1,6 +1,9 @@
 # Perfil del despliegue de demostración (Render). Se activa con SPRING_PROFILES_ACTIVE=demo
 # (ver render.yaml). Sin este perfil NADA del paquete com.lavadero.bootstrap.demo existe.
 lavadero:
+  mensajeria:
+    # Sin peticiones a /api/** en este tiempo, el relay del outbox deja de consultar la base.
+    reposo-tras: PT5M
   demo:
     # Segundo seguro además del perfil: sin esta bandera en true el refresco no se crea.
     refresco-habilitado: true
@@ -26,3 +29,14 @@ lavadero:
 spring:
   main:
     lazy-initialization: true
+  datasource:
+    hikari:
+      # Sin conexiones ociosas: renovarlas cada 30 min despertaría la base (spec 034).
+      minimum-idle: 0
+
+# La salud del demo no consulta la base: el keepalive y Render la piden todo el día, y Neon solo se
+# suspende tras 5 min sin consultas (spec 034: despierta todo el mes agota la cuota gratis).
+management:
+  health:
+    db:
+      enabled: false

@@ -1,6 +1,7 @@
 # Mantiene despierto el backend del demo público (Render, plan gratuito), que se duerme tras
 # ~15 min sin tráfico y tarda más de un minuto en volver: así el primer visitante del demo no
-# espera. Solo hace GET a /actuator/health.
+# espera. Solo hace GET a /actuator/health, que en el demo no consulta la base: si lo hiciera, Neon
+# no se suspendería nunca y agotaría su cuota gratis (caída del 26 dic 2026, spec 034).
 #
 # Antes era un cron cada 10 min, pero GitHub ejecutaba ese cron unas dos veces al día (10 dic
 # 2026: corridas cada ~12 h) y el demo pasaba casi todo el día dormido. Ahora es una cadena: cada
